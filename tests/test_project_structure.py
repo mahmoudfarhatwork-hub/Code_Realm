@@ -37,15 +37,18 @@ class ProjectStructureTests(unittest.TestCase):
             self.assertEqual(lesson["id"], lesson_id)
             self.assertEqual(lesson["schema_version"], 1)
             self.assertGreaterEqual(lesson["xp_reward"], 0)
-            self.assertIn("en", lesson["translations"])
-            self.assertTrue(lesson["translations"]["en"]["title"])
+            self.assertEqual(set(lesson["translations"]), {"ar", "en"})
+            for locale in ["ar", "en"]:
+                for field in ["title", "content", "hint", "initial_code", "expected_output"]:
+                    self.assertTrue(lesson["translations"][locale][field])
             lessons[lesson_id] = lesson
         self.assertEqual(lessons["lesson_01"]["exercise_type"], "print_string")
         self.assertEqual(lessons["lesson_02"]["exercise_type"], "variable_print")
         self.assertEqual(lessons["lesson_03"]["exercise_type"], "integer_addition")
         self.assertEqual(lessons["lesson_02"]["requires"], ["lesson_01"])
         self.assertEqual(lessons["lesson_03"]["requires"], ["lesson_02"])
-        self.assertEqual(lessons["lesson_01"]["expected_output"], "مرحباً بالعالم!")
+        self.assertEqual(lessons["lesson_01"]["translations"]["ar"]["expected_output"], "مرحباً بالعالم!")
+        self.assertEqual(lessons["lesson_01"]["translations"]["en"]["expected_output"], "Hello, World!")
 
     def test_gameplay_services_are_separated(self):
         required = [
@@ -79,6 +82,7 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn('"ar"', locale)
         self.assertIn('"en"', locale)
         self.assertIn('if mode == "light"', theme)
+        self.assertIn("Noto Sans Arabic", theme)
         self.assertIn('"mouse_sensitivity"', manager)
         self.assertIn('"language"', manager)
         self.assertIn('"theme"', manager)
@@ -118,6 +122,12 @@ class ProjectStructureTests(unittest.TestCase):
         for key in ["achievement_01", "achievement_02", "achievement_03"]:
             self.assertIn(key, menu)
             self.assertIn(key, locale)
+
+    def test_lesson_manager_localizes_start_code_and_expected_output(self):
+        manager = (ROOT / "scripts/lesson_manager.gd").read_text(encoding="utf-8")
+        self.assertIn('code_edit.text = _localized("initial_code")', manager)
+        self.assertIn('var expected_output := _localized("expected_output")', manager)
+        self.assertIn('var lesson_id := _next_available_lesson_id() if requested_id == "next" else requested_id', manager)
 
 
 if __name__ == "__main__":
