@@ -1,30 +1,40 @@
 extends RefCounted
-## Shared UI palette and control theme for all V1 screens.
+## Shared UI palette, multilingual fallback fonts, and accessible focus states.
 
 static func palette(mode: String) -> Dictionary:
 	if mode == "light":
 		return {
 			"background": Color("#edf3fb"), "surface": Color("#ffffff"), "surface_alt": Color("#e2ebf8"),
 			"text": Color("#14243a"), "muted": Color("#52647e"), "accent": Color("#087eae"),
-			"accent_hover": Color("#0b9acb"), "gold": Color("#a86b05"), "border": Color("#bfd0e5"),
-			"danger": Color("#b43d56"), "success": Color("#19865a")
+			"accent_hover": Color("#075d85"), "gold": Color("#a86b05"), "border": Color("#bfd0e5"),
+			"danger": Color("#b43d56"), "success": Color("#19865a"), "on_accent": Color("#ffffff")
 		}
 	return {
 		"background": Color("#081326"), "surface": Color("#101f37"), "surface_alt": Color("#1a2e4d"),
 		"text": Color("#edf5ff"), "muted": Color("#a8bbd6"), "accent": Color("#16b9d5"),
 		"accent_hover": Color("#32d4ed"), "gold": Color("#f5bd55"), "border": Color("#294568"),
-		"danger": Color("#d65b72"), "success": Color("#49c995")
+		"danger": Color("#d65b72"), "success": Color("#49c995"), "on_accent": Color("#061326")
 	}
 
 static func make_theme(mode: String) -> Theme:
 	var colors := palette(mode)
 	var theme := Theme.new()
+	var ui_font := SystemFont.new()
+	ui_font.font_names = PackedStringArray(["Noto Sans Arabic", "Noto Sans", "Segoe UI", "Tahoma", "Arial", "DejaVu Sans"])
+	theme.default_font = ui_font
+	theme.default_font_size = 17
+
+	var code_font := SystemFont.new()
+	code_font.font_names = PackedStringArray(["Cascadia Code", "Consolas", "Courier New", "DejaVu Sans Mono"])
+	theme.set_font("font", "TextEdit", code_font)
+	theme.set_font_size("font_size", "TextEdit", 18)
+
 	theme.set_color("font_color", "Label", colors["text"])
 	theme.set_color("font_color", "Button", colors["text"])
-	theme.set_color("font_hover_color", "Button", colors["text"])
-	theme.set_color("font_pressed_color", "Button", colors["text"])
+	theme.set_color("font_hover_color", "Button", colors["on_accent"])
+	theme.set_color("font_pressed_color", "Button", colors["on_accent"])
 	theme.set_color("font_color", "LineEdit", colors["text"])
-	theme.set_color("font_color", "CodeEdit", colors["text"])
+	theme.set_color("font_color", "TextEdit", colors["text"])
 	theme.set_color("font_placeholder_color", "LineEdit", colors["muted"])
 	theme.set_font_size("font_size", "Label", 17)
 	theme.set_font_size("font_size", "Button", 17)
@@ -52,8 +62,12 @@ static func make_theme(mode: String) -> Theme:
 	normal.content_margin_bottom = 11
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = colors["accent"]
+	hover.border_color = colors["gold"]
+	hover.set_border_width_all(2)
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = colors["accent_hover"]
+	pressed.border_color = colors["gold"]
+	pressed.set_border_width_all(2)
 	theme.set_stylebox("normal", "Button", normal)
 	theme.set_stylebox("hover", "Button", hover)
 	theme.set_stylebox("pressed", "Button", pressed)
@@ -70,8 +84,8 @@ static func make_theme(mode: String) -> Theme:
 	input.content_margin_bottom = 10
 	theme.set_stylebox("normal", "LineEdit", input)
 	theme.set_stylebox("focus", "LineEdit", hover)
-	theme.set_stylebox("normal", "CodeEdit", input)
-	theme.set_stylebox("focus", "CodeEdit", input)
+	theme.set_stylebox("normal", "TextEdit", input)
+	theme.set_stylebox("focus", "TextEdit", input)
 	return theme
 
 static func apply(control: Control, mode: String) -> void:
