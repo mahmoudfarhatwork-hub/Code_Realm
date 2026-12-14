@@ -12,6 +12,7 @@ var _master_slider: HSlider
 var _sfx_slider: HSlider
 var _title: Label
 var _close_button: Button
+var _is_refreshing := false
 
 func _ready() -> void:
 	_build()
@@ -20,6 +21,7 @@ func _ready() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.03, 0.08, 0.78)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -79,6 +81,7 @@ func _labelled_slider(key: String, slider: HSlider) -> Control:
 func _refresh() -> void:
 	if not is_node_ready() or _title == null:
 		return
+	_is_refreshing = true
 	var language := str(GameManager.settings.get("language", "ar"))
 	var theme_mode := str(GameManager.settings.get("theme", "dark"))
 	TEXTS.apply_direction(self, language)
@@ -93,6 +96,7 @@ func _refresh() -> void:
 		if label != null:
 			label.text = TEXTS.text(key, language)
 	apply_theme()
+	_is_refreshing = false
 
 func apply_theme() -> void:
 	UI_THEME.apply(self, str(GameManager.settings.get("theme", "dark")))
@@ -108,10 +112,12 @@ func _toggle_theme() -> void:
 	_refresh()
 
 func _on_master_changed(value: float) -> void:
-	GameManager.update_settings({"master_volume": value})
+	if not _is_refreshing:
+		GameManager.update_settings({"master_volume": value})
 
 func _on_sfx_changed(value: float) -> void:
-	GameManager.update_settings({"sfx_volume": value})
+	if not _is_refreshing:
+		GameManager.update_settings({"sfx_volume": value})
 
 func _on_close() -> void:
 	closed.emit()
