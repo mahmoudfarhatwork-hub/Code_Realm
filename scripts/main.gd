@@ -1,5 +1,5 @@
 extends Node3D
-## Connects the gameplay scene's actors and UI without hard-coded cross-lookups.
+## Connects gameplay actors and UI through signals, without cross-scene node-path lookups.
 
 @onready var player: CharacterBody3D = $Player
 @onready var mentor: CharacterBody3D = $NPC
@@ -12,10 +12,10 @@ func _ready() -> void:
 	GameManager.release_all_control_locks()
 	GameManager.set_gameplay_active(true)
 	player.global_position = spawn_point.global_position
-	player.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
-	player.pause_requested.connect(pause_menu.open)
-	mentor.lesson_requested.connect(lesson_manager.start_lesson)
-	pause_menu.main_menu_requested.connect(_return_to_menu)
+	player.connect("interaction_prompt_changed", Callable(self, "_on_interaction_prompt_changed"))
+	player.connect("pause_requested", Callable(pause_menu, "open"))
+	mentor.connect("lesson_requested", Callable(lesson_manager, "start_lesson"))
+	pause_menu.connect("main_menu_requested", Callable(self, "_return_to_menu"))
 	GameManager.save_state_changed.connect(_on_save_state_changed)
 
 func _on_interaction_prompt_changed(visible: bool, message: String) -> void:
