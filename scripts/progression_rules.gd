@@ -1,11 +1,12 @@
 extends RefCounted
-## Pure progression rules. XP thresholds are cumulative blocks of 100, matching V1's original rule.
+## Pure progression rules. XP thresholds are cumulative blocks of 100.
 
 const MAX_LEVEL := 9999
 const XP_PER_LEVEL := 100
 
 static func level_for_xp(total_xp: int) -> int:
-	return clampi(maxi(total_xp, 0) / XP_PER_LEVEL + 1, 1, MAX_LEVEL)
+	var non_negative := maxi(total_xp, 0)
+	return clampi(floori(float(non_negative) / float(XP_PER_LEVEL)) + 1, 1, MAX_LEVEL)
 
 static func xp_into_level(total_xp: int) -> int:
 	return maxi(total_xp, 0) % XP_PER_LEVEL
