@@ -117,7 +117,6 @@ func start_lesson(requested_id: String) -> void:
 	if not lessons.has(lesson_id):
 		push_warning("Unknown lesson ID: %s" % lesson_id)
 		return
-
 	current_lesson = lessons[lesson_id]
 	current_lesson_id = lesson_id
 	for required_id in current_lesson.get("requires", []):
@@ -126,7 +125,7 @@ func start_lesson(requested_id: String) -> void:
 			return
 	title_label.text = _localized("title")
 	content_label.text = _localized("content")
-	code_edit.text = str(current_lesson.get("initial_code", ""))
+	code_edit.text = _localized("initial_code")
 	output_label.text = ""
 	hint_label.text = ""
 	_result_overlay.visible = false
@@ -147,26 +146,22 @@ func run_code() -> void:
 		output_label.text = message
 		_show_result(TEXTS.text("wrong", language), message)
 		return
-
 	var actual_output := str(evaluation.get("output", ""))
 	output_label.text = "%s: %s" % [TEXTS.text("output", language), actual_output]
-	var expected_output := str(current_lesson.get("expected_output", ""))
+	var expected_output := _localized("expected_output")
 	if actual_output != expected_output:
 		var retry_message := TEXTS.text("try_again", language)
 		output_label.text += "\n" + retry_message
 		_show_result(TEXTS.text("wrong", language), retry_message)
 		return
-
 	if GameManager.completed_lessons.has(current_lesson_id):
 		_show_result(TEXTS.text("success", language), TEXTS.text("completed", language))
 		return
-
 	var completion: Dictionary = GameManager.complete_lesson(current_lesson_id, int(current_lesson.get("xp_reward", 50)))
 	if not completion.get("completed", false):
 		var failure_message := TEXTS.text("save_error", language) if not completion.get("saved", true) else TEXTS.text("completed", language)
 		_show_result(TEXTS.text("wrong", language), failure_message)
 		return
-
 	var reward_message := TEXTS.text("reward", language) % int(completion.get("reward", 0))
 	if GameManager.completed_lessons.size() == LESSON_ORDER.size():
 		reward_message += "\n" + TEXTS.text("path_complete", language)
