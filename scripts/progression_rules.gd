@@ -1,7 +1,6 @@
 extends RefCounted
-## Pure progression rules. XP thresholds are cumulative blocks of 100.
 
-const MAX_LEVEL := 9999
+const MAX_LEVEL := 100001
 const XP_PER_LEVEL := 100
 
 static func level_for_xp(total_xp: int) -> int:
