@@ -11,9 +11,10 @@ A desktop-first, single-player learning RPG vertical slice with one academy zone
 - [ ] Player name is bounded and saved before entering the world.
 - [ ] Player can move, jump, look around, and interact with the mentor.
 - [ ] Dialogue, lesson, pause, and settings acquire/release only their own input locks.
-- [ ] Lesson catalog loads all three lessons, rejects missing/unsupported schema, invalid exercise type, and duplicate lesson IDs.
+- [ ] Lesson catalog loads all three lessons, rejects missing/unsupported schema, invalid exercise type, duplicate IDs, invalid prerequisites, and incomplete Arabic/English translations.
 - [ ] Lesson 2 is locked until lesson 1 is complete; lesson 3 is locked until lesson 2 is complete.
 - [ ] The checker validates literal string print, a two-line string-variable assignment/print, and one positive-integer addition; all other forms are rejected.
+- [ ] Arabic and English each use their own prompt, starter code, hint, and expected output.
 - [ ] Each correct lesson is rewarded only once; incorrect answers grant nothing.
 - [ ] XP and level are derived from one authoritative XP value.
 - [ ] Save writes use a temporary file, rotate a backup, and recover from a corrupt primary save.
