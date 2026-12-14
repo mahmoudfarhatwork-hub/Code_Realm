@@ -1,5 +1,4 @@
 extends Node
-## The single authoritative owner of player progress, preferences, and control-lock ownership.
 
 signal xp_changed(new_xp: int)
 signal level_changed(new_level: int)
@@ -160,7 +159,7 @@ func reset_progress() -> bool:
 	var old_name := player_name
 	var old_xp := player_xp
 	var old_level := player_level
-	var old_lessons := completed_lessons.duplicate()
+	var old_lessons: Array[String] = completed_lessons.duplicate()
 	player_name = ""
 	player_xp = 0
 	player_level = 1
