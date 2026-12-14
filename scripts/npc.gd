@@ -2,10 +2,14 @@ extends CharacterBody3D
 
 signal lesson_requested(lesson_id: String)
 
+const TEXTS = preload("res://scripts/localization.gd")
+const UI_THEME = preload("res://scripts/ui_theme.gd")
+
 @export var npc_name: String = "المعلم أحمد"
 @export_multiline var npc_dialogue: String = "مرحباً! أنا دليلك في أكاديمية الشفرات. ابدأ بأول تحدٍ لتتعرف إلى عالم البرمجة."
 
 @onready var dialogue_ui: CanvasLayer = $DialogueUI
+@onready var dialogue_panel: PanelContainer = $DialogueUI/Panel
 @onready var name_label: Label = $DialogueUI/Panel/Content/NameLabel
 @onready var text_label: Label = $DialogueUI/Panel/Content/TextLabel
 @onready var start_lesson_button: Button = $DialogueUI/Panel/Content/Buttons/StartLessonButton
@@ -25,6 +29,8 @@ func _refresh_dialogue() -> void:
 	text_label.text = "Welcome to the Code Academy. Your first challenge is ready." if language == "en" else npc_dialogue
 	start_lesson_button.text = "Start lesson" if language == "en" else "ابدأ الدرس 📚"
 	close_button.text = "Close" if language == "en" else "إغلاق"
+	TEXTS.apply_direction(dialogue_panel, language)
+	UI_THEME.apply(dialogue_panel, str(GameManager.settings.get("theme", "dark")))
 
 func _on_settings_changed(_settings: Dictionary) -> void:
 	_refresh_dialogue()
