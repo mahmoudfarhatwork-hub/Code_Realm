@@ -1,5 +1,4 @@
 extends RefCounted
-## Versioned local persistence with a temporary write and one recoverable backup.
 
 const SAVE_VERSION := 1
 const DEFAULT_SAVE_PATH := "user://save_game.json"
@@ -32,12 +31,18 @@ static func write_save(data: Dictionary, path: String = DEFAULT_SAVE_PATH) -> bo
 	if file == null:
 		push_error("Could not create temporary save: %s" % FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify(normalized["data"], "\t"))
+	file.store_string(JSON.stringify(normalized["data"], "\\t"))
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
+		push_error("Could not flush the temporary save.")
+		return false
 
 	var verify_file := FileAccess.open(temp_path, FileAccess.READ)
 	if verify_file == null:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 		return false
 	var verify_data: Variant = JSON.parse_string(verify_file.get_as_text())
 	verify_file.close()
