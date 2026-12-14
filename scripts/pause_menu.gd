@@ -19,12 +19,16 @@ func _ready() -> void:
 	visible = false
 	GameManager.settings_changed.connect(_refresh)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("pause"):
+		close()
+		get_viewport().set_input_as_handled()
+
 func _build() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.02, 0.07, 0.82)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -40,15 +44,12 @@ func _build() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 30)
 	column.add_child(_title)
-
 	_resume = Button.new()
 	_resume.pressed.connect(close)
 	column.add_child(_resume)
-
 	_settings = Button.new()
 	_settings.pressed.connect(_open_settings)
 	column.add_child(_settings)
-
 	_main_menu = Button.new()
 	_main_menu.pressed.connect(_go_to_menu)
 	column.add_child(_main_menu)
