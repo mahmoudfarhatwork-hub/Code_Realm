@@ -1,151 +1,163 @@
 extends Node
 
 const LESSON_PATHS: Array[String] = ["res://data/lessons/lesson_01.json"]
+const CATALOG = preload("res://scripts/lesson_catalog.gd")
+const VALIDATOR = preload("res://scripts/lesson_validator.gd")
+const TEXTS = preload("res://scripts/localization.gd")
+const UI_THEME = preload("res://scripts/ui_theme.gd")
 
 @onready var lesson_ui: CanvasLayer = $LessonUI
+@onready var panel: PanelContainer = $LessonUI/Panel
 @onready var title_label: Label = $LessonUI/Panel/Margin/VBox/TitleLabel
 @onready var content_label: Label = $LessonUI/Panel/Margin/VBox/ContentLabel
 @onready var code_edit: CodeEdit = $LessonUI/Panel/Margin/VBox/CodeEdit
 @onready var output_label: Label = $LessonUI/Panel/Margin/VBox/OutputLabel
 @onready var hint_label: Label = $LessonUI/Panel/Margin/VBox/HintLabel
-@onready var complete_button: Button = $LessonUI/Panel/Margin/VBox/Buttons/CompleteButton
+@onready var run_button: Button = $LessonUI/Panel/Margin/VBox/Buttons/RunButton
+@onready var hint_button: Button = $LessonUI/Panel/Margin/VBox/Buttons/HintButton
+@onready var close_button: Button = $LessonUI/Panel/Margin/VBox/Buttons/CloseButton
 
 var current_lesson: Dictionary = {}
 var current_lesson_id: String = ""
 var lessons: Dictionary = {}
-
+var _result_overlay: Control
+var _result_title: Label
+var _result_message: Label
+var _result_button: Button
 
 func _ready() -> void:
-	load_lessons()
+	var catalog_result: Dictionary = CATALOG.load_paths(LESSON_PATHS)
+	lessons = catalog_result.get("lessons", {})
+	if not catalog_result.get("success", false):
+		for error_message in catalog_result.get("errors", []):
+			push_error(str(error_message))
 	lesson_ui.visible = false
-	$LessonUI/Panel/Margin/VBox/Buttons/RunButton.pressed.connect(run_code)
-	$LessonUI/Panel/Margin/VBox/Buttons/HintButton.pressed.connect(show_hint)
-	complete_button.pressed.connect(complete_lesson)
-	$LessonUI/Panel/Margin/VBox/Buttons/CloseButton.pressed.connect(close_lesson)
+	run_button.pressed.connect(run_code)
+	hint_button.pressed.connect(show_hint)
+	close_button.pressed.connect(close_lesson)
+	_build_result_overlay()
+	_refresh_labels()
 
+func _build_result_overlay() -> void:
+	_result_overlay = Control.new()
+	_result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_overlay.visible = false
+	_result_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	lesson_ui.add_child(_result_overlay)
 
-func load_lessons() -> void:
-	lessons.clear()
-	for file_path: String in LESSON_PATHS:
-		if not FileAccess.file_exists(file_path):
-			push_error("Lesson file is missing: %s" % file_path)
-			continue
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.03, 0.08, 0.82)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_overlay.add_child(shade)
 
-		var file := FileAccess.open(file_path, FileAccess.READ)
-		if file == null:
-			push_error("Could not open lesson file: %s" % file_path)
-			continue
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_overlay.add_child(center)
 
-		var parsed: Variant = JSON.parse_string(file.get_as_text())
-		file.close()
-		if typeof(parsed) != TYPE_DICTIONARY:
-			push_error("Lesson JSON must contain an object: %s" % file_path)
-			continue
+	var result_panel := PanelContainer.new()
+	result_panel.custom_minimum_size = Vector2(440, 0)
+	center.add_child(result_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	result_panel.add_child(column)
 
-		var lesson_data: Dictionary = parsed
-		if not _is_valid_lesson(lesson_data):
-			push_error("Lesson file has missing or invalid required fields: %s" % file_path)
-			continue
+	_result_title = Label.new()
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_title.add_theme_font_size_override("font_size", 30)
+	column.add_child(_result_title)
 
-		lessons[lesson_data["id"]] = lesson_data
+	_result_message = Label.new()
+	_result_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_result_message)
 
+	_result_button = Button.new()
+	_result_button.pressed.connect(close_lesson)
+	column.add_child(_result_button)
 
-func _is_valid_lesson(data: Dictionary) -> bool:
-	for key: String in ["id", "title", "content", "initial_code", "expected_output", "hint"]:
-		if not data.has(key) or not (data[key] is String):
-			return false
-	if data["id"].strip_edges().is_empty():
-		return false
-	if data.has("xp_reward") and not (data["xp_reward"] is int or data["xp_reward"] is float):
-		return false
-	return true
+func _refresh_labels() -> void:
+	var language := str(GameManager.settings.get("language", "ar"))
+	TEXTS.apply_direction(panel, language)
+	UI_THEME.apply(panel, str(GameManager.settings.get("theme", "dark")))
+	run_button.text = TEXTS.text("run", language)
+	hint_button.text = TEXTS.text("hint", language)
+	close_button.text = TEXTS.text("close", language)
+	code_edit.text_direction = Control.TEXT_DIRECTION_LTR
 
+func _localized(field: String, fallback: String = "") -> String:
+	var language := str(GameManager.settings.get("language", "ar"))
+	var translations: Dictionary = current_lesson.get("translations", {})
+	var localized: Dictionary = translations.get(language, {})
+	return str(localized.get(field, current_lesson.get(field, fallback)))
 
 func start_lesson(lesson_id: String) -> void:
 	if not lessons.has(lesson_id):
 		push_warning("Unknown lesson ID: %s" % lesson_id)
 		return
-
 	current_lesson = lessons[lesson_id]
 	current_lesson_id = lesson_id
-	title_label.text = current_lesson["title"]
-	content_label.text = current_lesson["content"]
-	code_edit.text = current_lesson["initial_code"]
+	title_label.text = _localized("title")
+	content_label.text = _localized("content")
+	code_edit.text = str(current_lesson.get("initial_code", ""))
 	output_label.text = ""
 	hint_label.text = ""
-	complete_button.visible = false
+	_result_overlay.visible = false
 	lesson_ui.visible = true
-	GameManager.set_controls_locked(true)
-
+	_refresh_labels()
+	GameManager.acquire_control_lock("lesson")
 
 func run_code() -> void:
 	if current_lesson.is_empty():
 		return
-
-	var evaluation := _evaluate_single_print(code_edit.text)
-	if not evaluation["success"]:
-		output_label.text = evaluation["message"]
-		complete_button.visible = false
+	var evaluation: Dictionary = VALIDATOR.evaluate_single_print(code_edit.text)
+	var language := str(GameManager.settings.get("language", "ar"))
+	if not evaluation.get("success", false):
+		var message := str(evaluation.get("message", ""))
+		if language == "en":
+			message = "Use exactly one simple print(\"text\") statement with matching quotation marks."
+		output_label.text = message
+		_show_result(TEXTS.text("wrong", language), message)
 		return
 
-	var actual_output: String = evaluation["output"]
-	output_label.text = "الناتج: %s" % actual_output
-	if actual_output == current_lesson["expected_output"]:
-		var reward := int(current_lesson.get("xp_reward", 50))
-		var newly_completed: bool = GameManager.complete_lesson(current_lesson_id, reward)
-		if newly_completed:
-			output_label.text += "\n\n✅ إجابة صحيحة! حصلت على %d XP." % reward
-		else:
-			output_label.text += "\n\n✅ إجابة صحيحة. سبق إكمال هذا الدرس ولن تتكرر المكافأة."
-		complete_button.visible = true
-	else:
-		output_label.text += "\n\n❌ الناتج غير مطابق. راجع النص وعلامات التنصيص."
-		complete_button.visible = false
+	var actual_output := str(evaluation.get("output", ""))
+	output_label.text = "%s: %s" % [TEXTS.text("output", language), actual_output]
+	var expected_output := str(current_lesson.get("expected_output", ""))
+	if actual_output != expected_output:
+		var retry_message := TEXTS.text("try_again", language)
+		output_label.text += "\n" + retry_message
+		_show_result(TEXTS.text("wrong", language), retry_message)
+		return
 
+	if GameManager.completed_lessons.has(current_lesson_id):
+		_show_result(TEXTS.text("success", language), TEXTS.text("completed", language))
+		return
 
-func _evaluate_single_print(source_code: String) -> Dictionary:
-	var meaningful_lines: Array[String] = []
-	for raw_line: String in source_code.split("\n"):
-		var trimmed := raw_line.strip_edges()
-		if trimmed.is_empty() or trimmed.begins_with("#"):
-			continue
-		meaningful_lines.append(trimmed)
+	var completion: Dictionary = GameManager.complete_lesson(current_lesson_id, int(current_lesson.get("xp_reward", 50)))
+	if not completion.get("completed", false):
+		_show_result(TEXTS.text("success", language), TEXTS.text("completed", language))
+		return
 
-	if meaningful_lines.size() != 1:
-		return {"success": false, "message": "في هذا الدرس اكتب تعليمة print واحدة فقط."}
+	var reward_message := TEXTS.text("reward", language) % int(completion.get("reward", 0))
+	if not completion.get("saved", false):
+		reward_message += "\n" + TEXTS.text("save_error", language)
+	_show_result(TEXTS.text("success", language), reward_message)
 
-	var statement := meaningful_lines[0]
-	if not statement.begins_with("print(") or not statement.ends_with(")"):
-		return {"success": false, "message": "الصيغة المطلوبة: print(\"النص\") أو print('النص')."}
-
-	var argument := statement.substr(6, statement.length() - 7).strip_edges()
-	if argument.length() < 2:
-		return {"success": false, "message": "ضع النص بين علامتي تنصيص داخل print()."}
-
-	var quote := argument.substr(0, 1)
-	if quote != "\"" and quote != "'":
-		return {"success": false, "message": "يجب أن يبدأ النص بعلامة تنصيص مفردة أو مزدوجة."}
-	if argument.substr(argument.length() - 1, 1) != quote:
-		return {"success": false, "message": "علامتا التنصيص غير متطابقتين."}
-
-	var output := argument.substr(1, argument.length() - 2)
-	if output.contains(quote) or output.contains("\\"):
-		return {"success": false, "message": "هذا النموذج الأولي يدعم النصوص البسيطة فقط دون escape sequences."}
-
-	return {"success": true, "output": output, "message": ""}
-
+func _show_result(title: String, message: String) -> void:
+	_result_title.text = title
+	_result_message.text = message
+	_result_button.text = TEXTS.text("continue", str(GameManager.settings.get("language", "ar")))
+	UI_THEME.apply(_result_overlay, str(GameManager.settings.get("theme", "dark")))
+	TEXTS.apply_direction(_result_overlay, str(GameManager.settings.get("language", "ar")))
+	_result_overlay.visible = true
 
 func show_hint() -> void:
-	if not current_lesson.is_empty():
-		hint_label.text = "💡 تلميح: " + current_lesson.get("hint", "")
-
-
-func complete_lesson() -> void:
-	close_lesson()
-
+	if current_lesson.is_empty():
+		return
+	hint_label.text = "💡 " + _localized("hint")
 
 func close_lesson() -> void:
 	lesson_ui.visible = false
+	_result_overlay.visible = false
 	current_lesson.clear()
 	current_lesson_id = ""
-	GameManager.set_controls_locked(false)
+	GameManager.release_control_lock("lesson")
