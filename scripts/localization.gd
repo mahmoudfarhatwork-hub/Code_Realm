@@ -1,5 +1,5 @@
 extends RefCounted
-## V1 ships Arabic and English UI. Lesson content uses the same locale keys.
+## Arabic-first and English UI copy, with recursive RTL/LTR text and alignment handling.
 
 const TEXT := {
 	"ar": {
@@ -41,4 +41,18 @@ static func text(key: String, language: String = "ar") -> String:
 	return str(TEXT.get(locale, {}).get(key, TEXT["ar"].get(key, key)))
 
 static func apply_direction(control: Control, language: String) -> void:
-	control.layout_direction = Control.LAYOUT_DIRECTION_LTR if language == "en" else Control.LAYOUT_DIRECTION_RTL
+	var is_english := language == "en"
+	control.layout_direction = Control.LAYOUT_DIRECTION_LTR if is_english else Control.LAYOUT_DIRECTION_RTL
+	control.text_direction = Control.TEXT_DIRECTION_LTR if is_english else Control.TEXT_DIRECTION_RTL
+
+	if control is CodeEdit:
+		control.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		control.text_direction = Control.TEXT_DIRECTION_LTR
+	elif control is Label:
+		var label := control as Label
+		if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT or label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if is_english else HORIZONTAL_ALIGNMENT_RIGHT
+
+	for child in control.get_children():
+		if child is Control:
+			apply_direction(child as Control, language)
