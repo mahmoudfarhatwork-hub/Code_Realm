@@ -8,18 +8,26 @@ signal lesson_requested(lesson_id: String)
 @onready var dialogue_ui: CanvasLayer = $DialogueUI
 @onready var name_label: Label = $DialogueUI/Panel/Content/NameLabel
 @onready var text_label: Label = $DialogueUI/Panel/Content/TextLabel
+@onready var start_lesson_button: Button = $DialogueUI/Panel/Content/Buttons/StartLessonButton
+@onready var close_button: Button = $DialogueUI/Panel/Content/Buttons/CloseButton
 
 var is_interacting: bool = false
 
 func _ready() -> void:
 	add_to_group("npc")
 	dialogue_ui.visible = false
+	GameManager.settings_changed.connect(_on_settings_changed)
 	_refresh_dialogue()
 
 func _refresh_dialogue() -> void:
 	var language := str(GameManager.settings.get("language", "ar"))
 	name_label.text = "Mentor Ahmed" if language == "en" else npc_name
 	text_label.text = "Welcome to the Code Academy. Your first challenge is ready." if language == "en" else npc_dialogue
+	start_lesson_button.text = "Start lesson" if language == "en" else "ابدأ الدرس 📚"
+	close_button.text = "Close" if language == "en" else "إغلاق"
+
+func _on_settings_changed(_settings: Dictionary) -> void:
+	_refresh_dialogue()
 
 func start_interaction() -> void:
 	if is_interacting:
@@ -28,9 +36,6 @@ func start_interaction() -> void:
 	_refresh_dialogue()
 	dialogue_ui.visible = true
 	GameManager.acquire_control_lock("dialogue")
-	var language := str(GameManager.settings.get("language", "ar"))
-	$DialogueUI/Panel/Content/Buttons/StartLessonButton.text = "Start lesson" if language == "en" else "ابدأ الدرس 📚"
-	$DialogueUI/Panel/Content/Buttons/CloseButton.text = "Close" if language == "en" else "إغلاق"
 
 func end_interaction() -> void:
 	if not is_interacting:
