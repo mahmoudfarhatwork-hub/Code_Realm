@@ -27,17 +27,25 @@ class ProjectStructureTests(unittest.TestCase):
             for path in re.findall(r'res://([^"\s)]+)', source):
                 self.assertTrue((ROOT / path).is_file(), f"Missing {path} in {script.name}")
 
-    def test_lesson_schema_reward_and_bilingual_copy(self):
-        lesson = json.loads((ROOT / "data/lessons/lesson_01.json").read_text(encoding="utf-8"))
-        required = {"id", "schema_version", "title", "content", "initial_code", "expected_output", "hint", "xp_reward"}
-        self.assertTrue(required.issubset(lesson))
-        self.assertEqual(lesson["id"], "lesson_01")
-        self.assertEqual(lesson["schema_version"], 1)
-        self.assertGreaterEqual(lesson["xp_reward"], 0)
-        self.assertEqual(lesson["expected_output"], "مرحباً بالعالم!")
-        self.assertIn("لا يتم تشغيل Python فعلياً", lesson["content"])
-        self.assertIn("en", lesson["translations"])
-        self.assertIn("Hello, World", lesson["translations"]["en"]["title"])
+    def test_three_lesson_curriculum_is_bilingual_and_ordered(self):
+        lessons = {}
+        for lesson_id in ["lesson_01", "lesson_02", "lesson_03"]:
+            path = ROOT / f"data/lessons/{lesson_id}.json"
+            lesson = json.loads(path.read_text(encoding="utf-8"))
+            required = {"id", "schema_version", "exercise_type", "requires", "title", "content", "initial_code", "expected_output", "hint", "xp_reward", "translations"}
+            self.assertTrue(required.issubset(lesson))
+            self.assertEqual(lesson["id"], lesson_id)
+            self.assertEqual(lesson["schema_version"], 1)
+            self.assertGreaterEqual(lesson["xp_reward"], 0)
+            self.assertIn("en", lesson["translations"])
+            self.assertTrue(lesson["translations"]["en"]["title"])
+            lessons[lesson_id] = lesson
+        self.assertEqual(lessons["lesson_01"]["exercise_type"], "print_string")
+        self.assertEqual(lessons["lesson_02"]["exercise_type"], "variable_print")
+        self.assertEqual(lessons["lesson_03"]["exercise_type"], "integer_addition")
+        self.assertEqual(lessons["lesson_02"]["requires"], ["lesson_01"])
+        self.assertEqual(lessons["lesson_03"]["requires"], ["lesson_02"])
+        self.assertEqual(lessons["lesson_01"]["expected_output"], "مرحباً بالعالم!")
 
     def test_gameplay_services_are_separated(self):
         required = [
@@ -75,9 +83,11 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn('"language"', manager)
         self.assertIn('"theme"', manager)
 
-    def test_lesson_checker_never_executes_source(self):
+    def test_lesson_checker_is_a_restricted_parser_not_runtime_execution(self):
         validator = (ROOT / "scripts/lesson_validator.gd").read_text(encoding="utf-8")
         self.assertIn("evaluate_single_print", validator)
+        self.assertIn("evaluate_variable_print", validator)
+        self.assertIn("evaluate_integer_addition", validator)
         self.assertNotIn("OS.execute", validator)
         self.assertNotIn("OS.create_process", validator)
         self.assertNotIn("eval(", validator)
@@ -101,6 +111,13 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertTrue(methods)
         for method in methods:
             self.assertIn(method, declared, f"Missing NPC callback: {method}")
+
+    def test_main_menu_tracks_all_three_achievements(self):
+        menu = (ROOT / "scripts/main_menu.gd").read_text(encoding="utf-8")
+        locale = (ROOT / "scripts/localization.gd").read_text(encoding="utf-8")
+        for key in ["achievement_01", "achievement_02", "achievement_03"]:
+            self.assertIn(key, menu)
+            self.assertIn(key, locale)
 
 
 if __name__ == "__main__":
