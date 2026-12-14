@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[node name="LessonUI" type="CanvasLayer"]
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -510.0
+offset_top = -320.0
+offset_right = 510.0
+offset_bottom = 320.0
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "عنوان الدرس"
+horizontal_alignment = 1
+
+[node name="ContentLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+text = "شرح الدرس"
+autowrap_mode = 2
+
+[node name="CodeEdit" type="CodeEdit" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "اكتب كود Python هنا"
+
+[node name="OutputLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+text = "الناتج سيظهر هنا"
+autowrap_mode = 2
+
+[node name="HintLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="RunButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "تشغيل الكود"
+
+[node name="HintButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "تلميح"
+
+[node name="CompleteButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
+visible = false
+layout_mode = 2
+text = "متابعة"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "إغلاق الدرس"
