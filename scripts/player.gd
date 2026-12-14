@@ -1,34 +1,33 @@
 extends CharacterBody3D
 
-@export var speed: float = 5.0
+signal pause_requested
+signal interaction_prompt_changed(visible: bool, message: String)
+
+@export var speed: float = 5.2
 @export var acceleration: float = 18.0
 @export var jump_velocity: float = 4.5
 @export var mouse_sensitivity: float = 0.002
 
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+var _prompt_visible := false
 
 @onready var camera: Camera3D = $Camera3D
 @onready var interaction_ray: RayCast3D = $Camera3D/RayCast3D
 
-
 func _ready() -> void:
 	add_to_group("player")
-	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and not GameManager.controls_locked:
+		pause_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if GameManager.controls_locked:
 		return
-
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera.rotate_x(-event.relative.y * mouse_sensitivity)
 		camera.rotation.x = clampf(camera.rotation.x, -PI / 2.0, PI / 2.0)
-
-	if event.is_action_pressed("ui_cancel"):
-		var next_mode := Input.MOUSE_MODE_VISIBLE if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-		Input.set_mouse_mode(next_mode)
-
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -38,6 +37,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
 		move_and_slide()
+		_set_prompt(false)
 		return
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -45,42 +45,27 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-	var target_x := direction.x * speed
-	var target_z := direction.z * speed
-	velocity.x = move_toward(velocity.x, target_x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, target_z, acceleration * delta)
+	velocity.x = move_toward(velocity.x, direction.x * speed, acceleration * delta)
+	velocity.z = move_toward(velocity.z, direction.z * speed, acceleration * delta)
 	move_and_slide()
 
-	_update_interaction_prompt()
-	if Input.is_action_just_pressed("interact"):
-		_try_interact()
-
+	var target := _get_target_npc()
+	_set_prompt(target != null)
+	if target != null and Input.is_action_just_pressed("interact"):
+		target.call("start_interaction")
 
 func _get_target_npc() -> Node:
 	if not interaction_ray.is_colliding():
 		return null
-
 	var collider: Object = interaction_ray.get_collider()
 	if collider is Node and (collider as Node).is_in_group("npc"):
 		return collider as Node
 	return null
 
-
-func _update_interaction_prompt() -> void:
-	var current_scene := get_tree().current_scene
-	if current_scene == null:
+func _set_prompt(visible: bool) -> void:
+	if visible == _prompt_visible:
 		return
-	var hud := current_scene.get_node_or_null("HUD")
-	if hud == null:
-		return
-
-	if _get_target_npc() != null:
-		hud.call("show_interact_prompt", "اضغط E للتحدث مع المعلم")
-	else:
-		hud.call("hide_interact_prompt")
-
-
-func _try_interact() -> void:
-	var target := _get_target_npc()
-	if target != null and target.has_method("start_interaction"):
-		target.call("start_interaction")
+	_prompt_visible = visible
+	var language := str(GameManager.settings.get("language", "ar"))
+	var message := "Press E to talk to the mentor" if language == "en" else "اضغط E للتحدث مع المعلم"
+	interaction_prompt_changed.emit(visible, message)
