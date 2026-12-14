@@ -16,7 +16,7 @@ static func default_data() -> Dictionary:
 			"language": "ar",
 			"theme": "dark",
 			"master_volume": 0.8,
-			"sfx_volume": 0.8
+			"mouse_sensitivity": 0.002
 		}
 	}
 
@@ -32,7 +32,6 @@ static func write_save(data: Dictionary, path: String = DEFAULT_SAVE_PATH) -> bo
 	if file == null:
 		push_error("Could not create temporary save: %s" % FileAccess.get_open_error())
 		return false
-
 	file.store_string(JSON.stringify(normalized["data"], "\t"))
 	file.flush()
 	file.close()
@@ -132,7 +131,7 @@ static func _normalize_data(raw: Dictionary) -> Dictionary:
 		return {"valid": false, "data": default_data()}
 	var lessons: Array[String] = []
 	for item: Variant in lessons_value:
-		if not (item is String) or not _is_valid_id(item):
+		if not (item is String) or not is_valid_id(item):
 			return {"valid": false, "data": default_data()}
 		if not lessons.has(item):
 			lessons.append(item)
@@ -144,11 +143,15 @@ static func _normalize_data(raw: Dictionary) -> Dictionary:
 	var language_value: Variant = settings_value.get("language", defaults["language"])
 	var theme_value: Variant = settings_value.get("theme", defaults["theme"])
 	var master_value: Variant = settings_value.get("master_volume", defaults["master_volume"])
-	var sfx_value: Variant = settings_value.get("sfx_volume", defaults["sfx_volume"])
+	var sensitivity_value: Variant = settings_value.get("mouse_sensitivity", defaults["mouse_sensitivity"])
 	var language := "en" if language_value == "en" else "ar"
 	var theme := "light" if theme_value == "light" else "dark"
-	var master := clampf(float(master_value), 0.0, 1.0) if master_value is int or master_value is float else 0.8
-	var sfx := clampf(float(sfx_value), 0.0, 1.0) if sfx_value is int or sfx_value is float else 0.8
+	var master := 0.8
+	if master_value is int or master_value is float:
+		master = clampf(float(master_value), 0.0, 1.0)
+	var sensitivity := 0.002
+	if sensitivity_value is int or sensitivity_value is float:
+		sensitivity = clampf(float(sensitivity_value), 0.0005, 0.006)
 
 	return {
 		"valid": true,
@@ -161,12 +164,12 @@ static func _normalize_data(raw: Dictionary) -> Dictionary:
 				"language": language,
 				"theme": theme,
 				"master_volume": master,
-				"sfx_volume": sfx
+				"mouse_sensitivity": sensitivity
 			}
 		}
 	}
 
-static func _is_valid_id(value: String) -> bool:
+static func is_valid_id(value: String) -> bool:
 	if value.is_empty() or value.length() > 64:
 		return false
 	for character_index in range(value.length()):
