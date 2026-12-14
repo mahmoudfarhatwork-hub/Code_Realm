@@ -9,7 +9,7 @@ const UI_THEME = preload("res://scripts/ui_theme.gd")
 var _language_button: Button
 var _theme_button: Button
 var _master_slider: HSlider
-var _sfx_slider: HSlider
+var _sensitivity_slider: HSlider
 var _title: Label
 var _close_button: Button
 var _is_refreshing := false
@@ -57,12 +57,12 @@ func _build() -> void:
 	_master_slider.value_changed.connect(_on_master_changed)
 	column.add_child(_labelled_slider("master_volume", _master_slider))
 
-	_sfx_slider = HSlider.new()
-	_sfx_slider.min_value = 0.0
-	_sfx_slider.max_value = 1.0
-	_sfx_slider.step = 0.05
-	_sfx_slider.value_changed.connect(_on_sfx_changed)
-	column.add_child(_labelled_slider("sfx_volume", _sfx_slider))
+	_sensitivity_slider = HSlider.new()
+	_sensitivity_slider.min_value = 0.0005
+	_sensitivity_slider.max_value = 0.006
+	_sensitivity_slider.step = 0.0001
+	_sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
+	column.add_child(_labelled_slider("mouse_sensitivity", _sensitivity_slider))
 
 	_close_button = Button.new()
 	_close_button.pressed.connect(_on_close)
@@ -89,9 +89,9 @@ func _refresh() -> void:
 	_language_button.text = "%s: %s" % [TEXTS.text("language", language), "English" if language == "ar" else "العربية"]
 	_theme_button.text = "%s: %s" % [TEXTS.text("theme", language), TEXTS.text(theme_mode, language)]
 	_master_slider.value = float(GameManager.settings.get("master_volume", 0.8))
-	_sfx_slider.value = float(GameManager.settings.get("sfx_volume", 0.8))
+	_sensitivity_slider.value = float(GameManager.settings.get("mouse_sensitivity", 0.002))
 	_close_button.text = TEXTS.text("back", language)
-	for key in ["master_volume", "sfx_volume"]:
+	for key in ["master_volume", "mouse_sensitivity"]:
 		var label := find_child(key, true, false) as Label
 		if label != null:
 			label.text = TEXTS.text(key, language)
@@ -115,9 +115,9 @@ func _on_master_changed(value: float) -> void:
 	if not _is_refreshing:
 		GameManager.update_settings({"master_volume": value})
 
-func _on_sfx_changed(value: float) -> void:
+func _on_sensitivity_changed(value: float) -> void:
 	if not _is_refreshing:
-		GameManager.update_settings({"sfx_volume": value})
+		GameManager.update_settings({"mouse_sensitivity": value})
 
 func _on_close() -> void:
 	closed.emit()
