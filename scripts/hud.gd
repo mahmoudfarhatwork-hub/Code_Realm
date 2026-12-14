@@ -24,10 +24,12 @@ func _ready() -> void:
 	_progress_bar = ProgressBar.new()
 	_progress_bar.custom_minimum_size = Vector2(150, 10)
 	_progress_bar.show_percentage = false
+	_progress_bar.max_value = 100
 	$TopBar/Row.add_child(_progress_bar)
 	_save_indicator = Label.new()
 	_save_indicator.text = "●"
 	$TopBar/Row.add_child(_save_indicator)
+	interact_label.add_theme_font_size_override("font_size", 20)
 	_on_settings_changed(GameManager.settings)
 
 func update_display() -> void:
@@ -67,6 +69,11 @@ func set_save_indicator(success: bool) -> void:
 
 func _on_settings_changed(_settings: Dictionary) -> void:
 	var language := str(GameManager.settings.get("language", "ar"))
+	var mode := str(GameManager.settings.get("theme", "dark"))
 	TEXTS.apply_direction($TopBar, language)
-	UI_THEME.apply($TopBar, str(GameManager.settings.get("theme", "dark")))
+	TEXTS.apply_direction(interact_label, language)
+	TEXTS.apply_direction(level_up_message, language)
+	UI_THEME.apply($TopBar, mode)
+	UI_THEME.apply(interact_label, mode)
+	UI_THEME.apply(level_up_message, mode)
 	update_display()
