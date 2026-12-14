@@ -50,6 +50,12 @@ static func write_save(data: Dictionary, path: String = DEFAULT_SAVE_PATH) -> bo
 	var backup_absolute := ProjectSettings.globalize_path(backup_path)
 
 	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup_path):
+			var old_backup_error := DirAccess.remove_absolute(backup_absolute)
+			if old_backup_error != OK:
+				DirAccess.remove_absolute(temp_absolute)
+				push_error("Could not rotate the previous backup; save was not replaced.")
+				return false
 		var backup_error := DirAccess.copy_absolute(final_absolute, backup_absolute)
 		if backup_error != OK:
 			push_error("Could not protect the previous save; new save was not installed.")
@@ -80,13 +86,23 @@ static func load_save(path: String = DEFAULT_SAVE_PATH) -> Dictionary:
 	if FileAccess.file_exists(backup_path):
 		var backup := _read_and_normalize(backup_path)
 		if backup.get("valid", false):
-			DirAccess.copy_absolute(ProjectSettings.globalize_path(backup_path), ProjectSettings.globalize_path(path))
+			var final_absolute := ProjectSettings.globalize_path(path)
+			var backup_absolute := ProjectSettings.globalize_path(backup_path)
+			var restore_error := OK
+			if FileAccess.file_exists(path):
+				restore_error = DirAccess.remove_absolute(final_absolute)
+			if restore_error == OK:
+				restore_error = DirAccess.copy_absolute(backup_absolute, final_absolute)
+			var restore_message := "تم استرجاع آخر نسخة احتياطية سليمة."
+			if restore_error != OK:
+				restore_message += " تعذر استبدال الملف التالف تلقائياً."
 			return {
 				"ok": true,
 				"found": true,
 				"recovered": true,
+				"restored": restore_error == OK,
 				"data": backup["data"],
-				"message": "تم استرجاع آخر نسخة احتياطية سليمة."
+				"message": restore_message
 			}
 
 	return {
@@ -117,6 +133,8 @@ static func _normalize_data(raw: Dictionary) -> Dictionary:
 
 	var xp_value: Variant = raw.get("player_xp", 0)
 	if not (xp_value is int or xp_value is float):
+		return {"valid": false, "data": default_data()}
+	if xp_value is float and not is_equal_approx(float(xp_value), floorf(float(xp_value))):
 		return {"valid": false, "data": default_data()}
 	var xp := int(xp_value)
 	if xp < 0 or xp > MAX_XP:
