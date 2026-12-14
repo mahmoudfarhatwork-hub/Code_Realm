@@ -1,6 +1,11 @@
 extends Node
 
-const LESSON_PATHS: Array[String] = ["res://data/lessons/lesson_01.json"]
+const LESSON_PATHS: Array[String] = [
+	"res://data/lessons/lesson_01.json",
+	"res://data/lessons/lesson_02.json",
+	"res://data/lessons/lesson_03.json"
+]
+const LESSON_ORDER: Array[String] = ["lesson_01", "lesson_02", "lesson_03"]
 const CATALOG = preload("res://scripts/lesson_catalog.gd")
 const VALIDATOR = preload("res://scripts/lesson_validator.gd")
 const TEXTS = preload("res://scripts/localization.gd")
@@ -77,6 +82,7 @@ func _refresh_labels() -> void:
 	hint_button.text = TEXTS.text("hint", language)
 	close_button.text = TEXTS.text("close", language)
 	code_edit.text_direction = Control.TEXT_DIRECTION_LTR
+	code_edit.layout_direction = Control.LAYOUT_DIRECTION_LTR
 
 func _localized(field: String, fallback: String = "") -> String:
 	var language := str(GameManager.settings.get("language", "ar"))
@@ -84,12 +90,40 @@ func _localized(field: String, fallback: String = "") -> String:
 	var localized: Dictionary = translations.get(language, {})
 	return str(localized.get(field, current_lesson.get(field, fallback)))
 
-func start_lesson(lesson_id: String) -> void:
+func _next_available_lesson_id() -> String:
+	for lesson_id in LESSON_ORDER:
+		if GameManager.completed_lessons.has(lesson_id) or not lessons.has(lesson_id):
+			continue
+		var requires: Array = lessons[lesson_id].get("requires", [])
+		var requirements_met := true
+		for required_id in requires:
+			if not GameManager.completed_lessons.has(str(required_id)):
+				requirements_met = false
+				break
+		if requirements_met:
+			return lesson_id
+	return ""
+
+func start_lesson(requested_id: String) -> void:
+	var lesson_id := _next_available_lesson_id() if requested_id == "next" else requested_id
+	if lesson_id.is_empty():
+		current_lesson.clear()
+		current_lesson_id = ""
+		lesson_ui.visible = true
+		_refresh_labels()
+		GameManager.acquire_control_lock("lesson")
+		_show_result(TEXTS.text("success", str(GameManager.settings.get("language", "ar"))), TEXTS.text("path_complete", str(GameManager.settings.get("language", "ar"))))
+		return
 	if not lessons.has(lesson_id):
 		push_warning("Unknown lesson ID: %s" % lesson_id)
 		return
+
 	current_lesson = lessons[lesson_id]
 	current_lesson_id = lesson_id
+	for required_id in current_lesson.get("requires", []):
+		if not GameManager.completed_lessons.has(str(required_id)):
+			push_warning("Lesson prerequisite is incomplete: %s" % required_id)
+			return
 	title_label.text = _localized("title")
 	content_label.text = _localized("content")
 	code_edit.text = str(current_lesson.get("initial_code", ""))
@@ -103,12 +137,13 @@ func start_lesson(lesson_id: String) -> void:
 func run_code() -> void:
 	if current_lesson.is_empty():
 		return
-	var evaluation: Dictionary = VALIDATOR.evaluate_single_print(code_edit.text)
+	var exercise_type := str(current_lesson.get("exercise_type", ""))
+	var evaluation: Dictionary = VALIDATOR.evaluate(code_edit.text, exercise_type)
 	var language := str(GameManager.settings.get("language", "ar"))
 	if not evaluation.get("success", false):
 		var message := str(evaluation.get("message", ""))
 		if language == "en":
-			message = "Use exactly one simple print(\"text\") statement with matching quotation marks."
+			message = "Check the required format and try again."
 		output_label.text = message
 		_show_result(TEXTS.text("wrong", language), message)
 		return
@@ -133,6 +168,8 @@ func run_code() -> void:
 		return
 
 	var reward_message := TEXTS.text("reward", language) % int(completion.get("reward", 0))
+	if GameManager.completed_lessons.size() == LESSON_ORDER.size():
+		reward_message += "\n" + TEXTS.text("path_complete", language)
 	_show_result(TEXTS.text("success", language), reward_message)
 
 func _show_result(title: String, message: String) -> void:
