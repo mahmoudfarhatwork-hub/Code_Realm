@@ -2,8 +2,8 @@
   "id": "lesson_01",
   "schema_version": 1,
   "title": "الدرس الأول: مرحباً بالعالم! 👋",
-  "content": "أهلاً بك في أكاديمية الشفرات!\\n\\nفي هذا التدريب ستتعلم كيف تعرض رسالة باستخدام print().\\n\\nاكتب تعليمة واحدة تطبع النص المطلوب تماماً.\\n\\nملاحظة: هذا تدريب محدود للتحقق من نص print؛ لا يتم تشغيل Python فعلياً في V1.",
-  "initial_code": "# اكتب تعليمة print هنا\\n",
+  "content": "أهلاً بك في أكاديمية الشفرات!\n\nفي هذا التدريب ستتعلم كيف تعرض رسالة باستخدام print().\n\nاكتب تعليمة واحدة تطبع النص المطلوب تماماً.\n\nملاحظة: هذا تدريب محدود للتحقق من نص print؛ لا يتم تشغيل Python فعلياً في V1.",
+  "initial_code": "# اكتب تعليمة print هنا\n",
   "expected_output": "مرحباً بالعالم!",
   "hint": "اكتب print ثم ضع الرسالة بين علامتي تنصيص.",
   "xp_reward": 50,
@@ -11,7 +11,7 @@
   "translations": {
     "en": {
       "title": "Lesson 01: Hello, World!",
-      "content": "Welcome to the Code Academy!\\n\\nIn this practice you will display a message using print().\\n\\nWrite one statement that prints the exact requested text.\\n\\nNote: This is a limited print-text checker; Python is not executed in V1.",
+      "content": "Welcome to the Code Academy!\n\nIn this practice you will display a message using print().\n\nWrite one statement that prints the exact requested text.\n\nNote: This is a limited print-text checker; Python is not executed in V1.",
       "hint": "Write print and put the message inside quotation marks."
     }
   }
