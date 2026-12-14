@@ -12,7 +12,8 @@ const TEXT := {
 		"success": "إجابة صحيحة!", "wrong": "حاول مرة أخرى", "completed": "أُنجز هذا الدرس من قبل.",
 		"reward": "حصلت على %d نقطة خبرة.", "save_error": "تعذر حفظ التقدم؛ تحقق من مساحة التخزين.",
 		"locked": "قريباً", "no_achievements": "أكمل الدروس لفتح إنجازاتك الأولى.",
-		"progress": "التقدم", "path_complete": "أكملت المسار التمهيدي! فتحت بوابة الأكاديمية التالية.",
+		"progress": "التقدم", "path_complete": "أكملت المسار التمهيدي! أنت جاهز للمنطقة التالية عند صدورها.",
+		"lesson_unavailable": "الدرس التالي غير متاح الآن. تحقق من ترتيب الدروس أو ملفات المحتوى.",
 		"achievement_01": "كاتب الرسائل", "achievement_02": "سيد المتغيرات", "achievement_03": "حارس بوابة الحساب",
 		"next_lesson": "الدرس التالي", "output": "الناتج", "try_again": "عدّل الكود ثم تحقق مرة أخرى."
 	},
@@ -27,7 +28,8 @@ const TEXT := {
 		"success": "Correct answer!", "wrong": "Try again", "completed": "You have already completed this lesson.",
 		"reward": "You earned %d XP.", "save_error": "Progress could not be saved; check available storage.",
 		"locked": "Coming soon", "no_achievements": "Complete lessons to unlock your first achievements.",
-		"progress": "Progress", "path_complete": "You completed the starter path! The next academy gate is now open.",
+		"progress": "Progress", "path_complete": "You completed the starter path! The next academy zone will arrive in a future release.",
+		"lesson_unavailable": "The next lesson is unavailable. Check the lesson order and content files.",
 		"achievement_01": "First Message", "achievement_02": "Variable Keeper", "achievement_03": "Math Gatekeeper",
 		"next_lesson": "Next lesson", "output": "Output", "try_again": "Edit your code and check again."
 	}
