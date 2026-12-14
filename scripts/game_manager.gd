@@ -15,7 +15,7 @@ var player_name: String = ""
 var player_xp: int = 0
 var player_level: int = 1
 var completed_lessons: Array[String] = []
-var settings: Dictionary = {"language": "ar", "theme": "dark", "master_volume": 0.8, "sfx_volume": 0.8}
+var settings: Dictionary = {"language": "ar", "theme": "dark", "master_volume": 0.8, "mouse_sensitivity": 0.002}
 var _control_lock_owners: Dictionary = {}
 var _gameplay_active := false
 
@@ -102,7 +102,7 @@ func add_xp(amount: int) -> bool:
 	return save_game()
 
 func complete_lesson(lesson_id: String, xp_reward: int = 50) -> Dictionary:
-	if not SAVE_MANAGER._is_valid_id(lesson_id) or completed_lessons.has(lesson_id):
+	if not SAVE_MANAGER.is_valid_id(lesson_id) or completed_lessons.has(lesson_id):
 		return {"completed": false, "saved": true, "reward": 0, "level_up": false}
 	var old_level := player_level
 	completed_lessons.append(lesson_id)
@@ -124,8 +124,8 @@ func update_settings(patch: Dictionary) -> void:
 		updated["theme"] = "light" if patch["theme"] == "light" else "dark"
 	if patch.has("master_volume"):
 		updated["master_volume"] = clampf(float(patch["master_volume"]), 0.0, 1.0)
-	if patch.has("sfx_volume"):
-		updated["sfx_volume"] = clampf(float(patch["sfx_volume"]), 0.0, 1.0)
+	if patch.has("mouse_sensitivity"):
+		updated["mouse_sensitivity"] = clampf(float(patch["mouse_sensitivity"]), 0.0005, 0.006)
 	settings = updated
 	_apply_audio_settings()
 	settings_changed.emit(settings)
