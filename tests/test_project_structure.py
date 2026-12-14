@@ -11,7 +11,7 @@ class ProjectStructureTests(unittest.TestCase):
         project = (ROOT / "project.godot").read_text(encoding="utf-8")
         self.assertIn('run/main_scene="res://scenes/main_menu.tscn"', project)
         self.assertIn('GameManager="*res://scripts/game_manager.gd"', project)
-        for resource_path in re.findall(r'res://([^"\\s]+)', project):
+        for resource_path in re.findall(r'res://([^"\s]+)', project):
             self.assertTrue((ROOT / resource_path).is_file(), resource_path)
         self.assertTrue((ROOT / "scenes/main_menu.tscn").is_file())
         self.assertTrue((ROOT / "scripts/game_manager.gd").is_file())
@@ -44,15 +44,15 @@ class ProjectStructureTests(unittest.TestCase):
     def test_all_subresource_references_are_declared(self):
         for scene in (ROOT / "scenes").glob("*.tscn"):
             source = scene.read_text(encoding="utf-8")
-            declared = set(re.findall(r'^\\[sub_resource [^\\]]+ id="([^"]+)"\\]$', source, re.MULTILINE))
-            referenced = set(re.findall(r'SubResource\\("([^"]+)"\\)', source))
+            declared = set(re.findall(r'^\[sub_resource [^\]]+ id="([^"]+)"\]$', source, re.MULTILINE))
+            referenced = set(re.findall(r'SubResource\("([^"]+)"\)', source))
             self.assertLessEqual(referenced, declared, f"Undefined subresources in {scene.name}")
 
     def test_npc_signal_connections_match_script_methods(self):
         scene = (ROOT / "scenes/npc.tscn").read_text(encoding="utf-8")
         script = (ROOT / "scripts/npc.gd").read_text(encoding="utf-8")
-        connected_methods = re.findall(r'\\[connection signal="[^"]+" from="[^"]+" to="\\." method="([^"]+)"\\]', scene)
-        declared_methods = set(re.findall(r'^func ([A-Za-z_][A-Za-z0-9_]*)\\(', script, re.MULTILINE))
+        connected_methods = re.findall(r'\[connection signal="[^"]+" from="[^"]+" to="\." method="([^"]+)"\]', scene)
+        declared_methods = set(re.findall(r'^func ([A-Za-z_][A-Za-z0-9_]*)\(', script, re.MULTILINE))
         self.assertTrue(connected_methods, "NPC scene should connect its dialogue buttons")
         for method in connected_methods:
             self.assertIn(method, declared_methods, f"Missing NPC callback: {method}")
