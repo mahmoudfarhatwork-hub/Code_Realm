@@ -1,144 +1,150 @@
 extends Node
+## The single authoritative owner of player progress, preferences, and control-lock ownership.
 
 signal xp_changed(new_xp: int)
-signal level_up(new_level: int)
+signal level_changed(new_level: int)
+signal player_name_changed(new_name: String)
 signal lesson_completed(lesson_id: String)
+signal settings_changed(settings: Dictionary)
+signal save_state_changed(success: bool, message: String)
 
-const SAVE_PATH := "user://save_game.json"
-const SAVE_VERSION := 1
-const MAX_PLAYER_LEVEL := 9999
+const SAVE_MANAGER = preload("res://scripts/save_manager.gd")
+const PROGRESSION = preload("res://scripts/progression_rules.gd")
 
 var player_name: String = ""
 var player_xp: int = 0
 var player_level: int = 1
 var completed_lessons: Array[String] = []
-var controls_locked: bool = false
+var settings: Dictionary = {"language": "ar", "theme": "dark", "master_volume": 0.8, "sfx_volume": 0.8}
+var _control_lock_owners: Dictionary = {}
+var _gameplay_active := false
 
+var controls_locked: bool:
+	get:
+		return not _control_lock_owners.is_empty()
 
 func _ready() -> void:
 	load_game()
 
+func set_gameplay_active(active: bool) -> void:
+	_gameplay_active = active
+	_update_mouse_mode()
 
-func add_xp(amount: int) -> void:
-	if amount <= 0:
+func acquire_control_lock(owner_id: String) -> void:
+	if owner_id.strip_edges().is_empty():
 		return
+	_control_lock_owners[owner_id] = true
+	_update_mouse_mode()
 
-	player_xp += amount
-	xp_changed.emit(player_xp)
-	_check_level_progression()
-	save_game()
+func release_control_lock(owner_id: String) -> void:
+	_control_lock_owners.erase(owner_id)
+	_update_mouse_mode()
 
+func release_all_control_locks() -> void:
+	_control_lock_owners.clear()
+	_update_mouse_mode()
 
-func _check_level_progression() -> void:
-	while player_level < MAX_PLAYER_LEVEL and player_xp >= player_level * 100:
-		player_level += 1
-		level_up.emit(player_level)
-		print("Level up: ", player_level)
-
-
-func complete_lesson(lesson_id: String, xp_reward: int = 50) -> bool:
-	var normalized_id := lesson_id.strip_edges()
-	if normalized_id.is_empty() or completed_lessons.has(normalized_id):
-		return false
-
-	completed_lessons.append(normalized_id)
-	lesson_completed.emit(normalized_id)
-	var reward := maxi(xp_reward, 0)
-	if reward > 0:
-		player_xp += reward
-		xp_changed.emit(player_xp)
-		_check_level_progression()
-	save_game()
-	return true
-
-
-func set_controls_locked(locked: bool) -> void:
-	controls_locked = locked
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if locked else Input.MOUSE_MODE_CAPTURED)
-
-
-func save_game() -> bool:
-	var save_data := {
-		"save_version": SAVE_VERSION,
-		"player_name": player_name,
-		"player_xp": player_xp,
-		"player_level": player_level,
-		"completed_lessons": completed_lessons
-	}
-
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		push_error("Could not open save file for writing: %s" % FileAccess.get_open_error())
-		return false
-
-	file.store_string(JSON.stringify(save_data, "\t"))
-	file.close()
-	return true
-
+func _update_mouse_mode() -> void:
+	if controls_locked or not _gameplay_active:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if file == null:
-		push_warning("Save file exists but could not be opened.")
-		return
-
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_warning("Save file is invalid JSON or has an unsupported shape; starting with fresh progress.")
-		return
-
-	var save_data: Dictionary = parsed
-	var raw_save_version: Variant = save_data.get("save_version", 0)
-	if not (raw_save_version is int or raw_save_version is float):
-		push_warning("Save version is invalid; starting with fresh progress.")
-		return
-	var loaded_save_version := int(raw_save_version)
-	if loaded_save_version < 0 or loaded_save_version > SAVE_VERSION:
-		push_warning("Save version is newer than or incompatible with this build.")
-		return
-
-	var loaded_name: Variant = save_data.get("player_name", "")
-	player_name = loaded_name if loaded_name is String else ""
-
-	var loaded_xp: Variant = save_data.get("player_xp", 0)
-	if loaded_xp is int or loaded_xp is float:
-		player_xp = maxi(int(loaded_xp), 0)
-	else:
-		player_xp = 0
-
-	var loaded_level: Variant = save_data.get("player_level", 1)
-	if loaded_level is int or loaded_level is float:
-		player_level = clampi(int(loaded_level), 1, MAX_PLAYER_LEVEL)
-	else:
-		player_level = 1
-
+	var result: Dictionary = SAVE_MANAGER.load_save()
+	var data: Dictionary = result.get("data", SAVE_MANAGER.default_data())
+	player_name = str(data.get("player_name", ""))
+	player_xp = int(data.get("player_xp", 0))
+	player_level = PROGRESSION.level_for_xp(player_xp)
 	completed_lessons.clear()
-	var loaded_lessons: Variant = save_data.get("completed_lessons", [])
-	if loaded_lessons is Array:
-		for lesson_id: Variant in loaded_lessons:
-			if lesson_id is String:
-				var normalized_id := lesson_id.strip_edges()
-				if not normalized_id.is_empty() and not completed_lessons.has(normalized_id):
-					completed_lessons.append(normalized_id)
+	for lesson_id: Variant in data.get("completed_lessons", []):
+		if lesson_id is String and not completed_lessons.has(lesson_id):
+			completed_lessons.append(lesson_id)
+	settings = data.get("settings", settings).duplicate(true)
+	_apply_audio_settings()
+	if result.get("recovered", false):
+		push_warning(str(result.get("message", "Recovered backup save.")))
+	elif not result.get("ok", true):
+		push_warning(str(result.get("message", "Save data was reset.")))
+	xp_changed.emit(player_xp)
+	level_changed.emit(player_level)
+	settings_changed.emit(settings)
 
-	_check_level_progression()
-	if loaded_save_version == 0:
-		# The original prototype stored the same fields without a schema version.
-		# Keep its progress and rewrite it using the versioned format.
-		push_warning("Migrated a legacy Code Realm save to schema version 1.")
-		save_game()
+func save_game() -> bool:
+	var data := {
+		"save_version": SAVE_MANAGER.SAVE_VERSION,
+		"player_name": player_name,
+		"player_xp": player_xp,
+		"completed_lessons": completed_lessons,
+		"settings": settings
+	}
+	var success: bool = SAVE_MANAGER.write_save(data)
+	save_state_changed.emit(success, "" if success else "Save operation failed.")
+	return success
 
+func set_player_name(value: String) -> bool:
+	var normalized := value.strip_edges()
+	if normalized.length() > 40:
+		normalized = normalized.substr(0, 40)
+	player_name = normalized
+	player_name_changed.emit(player_name)
+	return save_game()
 
-func reset_game() -> void:
+func add_xp(amount: int) -> bool:
+	if amount <= 0 or player_xp + amount > SAVE_MANAGER.MAX_XP:
+		return false
+	var old_level := player_level
+	player_xp += amount
+	player_level = PROGRESSION.level_for_xp(player_xp)
+	xp_changed.emit(player_xp)
+	if player_level != old_level:
+		level_changed.emit(player_level)
+	return save_game()
+
+func complete_lesson(lesson_id: String, xp_reward: int = 50) -> Dictionary:
+	if not SAVE_MANAGER._is_valid_id(lesson_id) or completed_lessons.has(lesson_id):
+		return {"completed": false, "saved": true, "reward": 0, "level_up": false}
+	var old_level := player_level
+	completed_lessons.append(lesson_id)
+	var reward := clampi(xp_reward, 0, 1000)
+	player_xp = mini(player_xp + reward, SAVE_MANAGER.MAX_XP)
+	player_level = PROGRESSION.level_for_xp(player_xp)
+	lesson_completed.emit(lesson_id)
+	xp_changed.emit(player_xp)
+	if player_level != old_level:
+		level_changed.emit(player_level)
+	var saved := save_game()
+	return {"completed": true, "saved": saved, "reward": reward, "level_up": player_level > old_level}
+
+func update_settings(patch: Dictionary) -> void:
+	var updated := settings.duplicate(true)
+	if patch.has("language"):
+		updated["language"] = "en" if patch["language"] == "en" else "ar"
+	if patch.has("theme"):
+		updated["theme"] = "light" if patch["theme"] == "light" else "dark"
+	if patch.has("master_volume"):
+		updated["master_volume"] = clampf(float(patch["master_volume"]), 0.0, 1.0)
+	if patch.has("sfx_volume"):
+		updated["sfx_volume"] = clampf(float(patch["sfx_volume"]), 0.0, 1.0)
+	settings = updated
+	_apply_audio_settings()
+	settings_changed.emit(settings)
+	save_game()
+
+func _apply_audio_settings() -> void:
+	var master_index := AudioServer.get_bus_index("Master")
+	if master_index >= 0:
+		var master := maxf(float(settings.get("master_volume", 0.8)), 0.001)
+		AudioServer.set_bus_volume_db(master_index, linear_to_db(master))
+
+func reset_progress() -> bool:
 	player_name = ""
 	player_xp = 0
 	player_level = 1
 	completed_lessons.clear()
-	controls_locked = false
-	save_game()
 	xp_changed.emit(player_xp)
+	level_changed.emit(player_level)
+	return save_game()
+
+func has_progress() -> bool:
+	return player_xp > 0 or not completed_lessons.is_empty()
