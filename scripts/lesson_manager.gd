@@ -44,33 +44,27 @@ func _build_result_overlay() -> void:
 	_result_overlay.visible = false
 	_result_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	lesson_ui.add_child(_result_overlay)
-
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.03, 0.08, 0.82)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_overlay.add_child(shade)
-
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_overlay.add_child(center)
-
 	var result_panel := PanelContainer.new()
 	result_panel.custom_minimum_size = Vector2(440, 0)
 	center.add_child(result_panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
 	result_panel.add_child(column)
-
 	_result_title = Label.new()
 	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result_title.add_theme_font_size_override("font_size", 30)
 	column.add_child(_result_title)
-
 	_result_message = Label.new()
 	_result_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_result_message)
-
 	_result_button = Button.new()
 	_result_button.pressed.connect(close_lesson)
 	column.add_child(_result_button)
@@ -134,12 +128,11 @@ func run_code() -> void:
 
 	var completion: Dictionary = GameManager.complete_lesson(current_lesson_id, int(current_lesson.get("xp_reward", 50)))
 	if not completion.get("completed", false):
-		_show_result(TEXTS.text("success", language), TEXTS.text("completed", language))
+		var failure_message := TEXTS.text("save_error", language) if not completion.get("saved", true) else TEXTS.text("completed", language)
+		_show_result(TEXTS.text("wrong", language), failure_message)
 		return
 
 	var reward_message := TEXTS.text("reward", language) % int(completion.get("reward", 0))
-	if not completion.get("saved", false):
-		reward_message += "\n" + TEXTS.text("save_error", language)
 	_show_result(TEXTS.text("success", language), reward_message)
 
 func _show_result(title: String, message: String) -> void:
