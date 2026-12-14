@@ -104,6 +104,12 @@ func _next_available_lesson_id() -> String:
 			return lesson_id
 	return ""
 
+func _all_lessons_completed() -> bool:
+	for lesson_id in LESSON_ORDER:
+		if not GameManager.completed_lessons.has(lesson_id):
+			return false
+	return true
+
 func start_lesson(requested_id: String) -> void:
 	var lesson_id := _next_available_lesson_id() if requested_id == "next" else requested_id
 	if lesson_id.is_empty():
@@ -112,7 +118,9 @@ func start_lesson(requested_id: String) -> void:
 		lesson_ui.visible = true
 		_refresh_labels()
 		GameManager.acquire_control_lock("lesson")
-		_show_result(TEXTS.text("success", str(GameManager.settings.get("language", "ar"))), TEXTS.text("path_complete", str(GameManager.settings.get("language", "ar"))))
+		var language := str(GameManager.settings.get("language", "ar"))
+		var message_key := "path_complete" if _all_lessons_completed() else "lesson_unavailable"
+		_show_result(TEXTS.text("success" if _all_lessons_completed() else "wrong", language), TEXTS.text(message_key, language))
 		return
 	if not lessons.has(lesson_id):
 		push_warning("Unknown lesson ID: %s" % lesson_id)
@@ -163,7 +171,7 @@ func run_code() -> void:
 		_show_result(TEXTS.text("wrong", language), failure_message)
 		return
 	var reward_message := TEXTS.text("reward", language) % int(completion.get("reward", 0))
-	if GameManager.completed_lessons.size() == LESSON_ORDER.size():
+	if _all_lessons_completed():
 		reward_message += "\n" + TEXTS.text("path_complete", language)
 	_show_result(TEXTS.text("success", language), reward_message)
 
