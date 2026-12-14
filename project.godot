@@ -1,11 +1,11 @@
-; Code Realm — V1 foundation
+; Code Realm — V1 vertical slice
 ; Engine baseline: Godot 4.8 stable
 
 config_version=5
 
 [application]
 config/name="Code Realm"
-config/description="Arabic-first educational 3D programming RPG prototype"
+config/description="Arabic-first fantasy-tech RPG for learning programming"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -18,6 +18,7 @@ window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/size/window_mode=0
+window/stretch/mode="canvas_items"
 
 [input]
 move_forward={
@@ -43,6 +44,10 @@ interact={
 jump={
 "deadzone": 0.2,
 "events": [Object(InputEventKey, "physical_keycode": 32)]
+}
+pause={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194305)]
 }
 
 [rendering]
