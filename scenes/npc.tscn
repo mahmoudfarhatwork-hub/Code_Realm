@@ -19,9 +19,9 @@ script = ExtResource("1_npc")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
-shape = SubResource("CapsuleShape_ground_npc")
+shape = SubResource("CapsuleShape3D_npc")
 
-[node name="MetalMesh" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_npc")
 
@@ -64,4 +64,5 @@ text = "ابدأ الدرس 📚"
 layout_mode = 2
 text = "إغلاق"
 
-[connection signal="pressed" from="DialogueUI/Panel/Content/Buttons/StartLessonButton" to="." method="_on_start_lesson0_pressed"]
+[connection signal="pressed" from="DialogueUI/Panel/Content/Buttons/StartLessonButton" to="." method="_on_start_lesson_pressed"]
+[connection signal="pressed" from="DialogueUI/Panel/Content/Buttons/CloseButton" to="." method="_on_close_dialogue_pressed"]
