@@ -1,0 +1,20 @@
+{
+  "id": "lesson_03",
+  "schema_version": 1,
+  "exercise_type": "integer_addition",
+  "requires": ["lesson_02"],
+  "title": "الدرس الثالث: بوابة الحساب ✨",
+  "content": "وصلت إلى البوابة الأخيرة في المسار التمهيدي.\n\nيمكنك استخدام + لجمع عددين صحيحين.\n\nعدّل العملية داخل print() حتى يكون الناتج 12. استخدم عملية جمع واحدة فقط.",
+  "initial_code": "print(7 + 4)\n",
+  "expected_output": "12",
+  "hint": "غيّر أحد العددين حتى يصبح مجموعهما 12.",
+  "xp_reward": 50,
+  "difficulty": "سهل",
+  "translations": {
+    "en": {
+      "title": "Lesson 03: The Arithmetic Gate ✨",
+      "content": "You have reached the final gate of the starter path.\n\nUse + to add two integers.\n\nEdit the expression inside print() so that the output is 12. Use one addition only.",
+      "hint": "Change one of the numbers so their sum is 12."
+    }
+  }
+}
