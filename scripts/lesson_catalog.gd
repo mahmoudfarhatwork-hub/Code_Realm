@@ -53,13 +53,11 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 	if not data.has("translations") or not (data["translations"] is Dictionary):
 		return {"valid": false, "message": "translations must be a dictionary."}
 	var translations: Dictionary = data["translations"]
-	if not translations.has("ar") and not translations.has("en"):
-		return {"valid": false, "message": "At least one supported translation is required."}
-	for language in translations.keys():
-		var translated: Variant = translations[language]
-		if not (translated is Dictionary):
-			return {"valid": false, "message": "Each translation must be a dictionary."}
-		for field in ["title", "content", "hint"]:
+	for language in ["ar", "en"]:
+		if not translations.has(language) or not (translations[language] is Dictionary):
+			return {"valid": false, "message": "Both Arabic and English translations are required."}
+		var translated: Dictionary = translations[language]
+		for field in ["title", "content", "hint", "initial_code", "expected_output"]:
 			if not translated.has(field) or not (translated[field] is String):
 				return {"valid": false, "message": "Translation %s is missing %s." % [language, field]}
 	return {"valid": true, "message": ""}
