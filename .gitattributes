@@ -1,0 +1,17 @@
+# Normalize text files across operating systems
+* text=auto eol=lf
+
+# Common binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.glb binary
+*.gltf text
+*.blend binary
+*.ttf binary
+*.otf binary
