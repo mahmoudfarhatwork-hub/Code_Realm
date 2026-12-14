@@ -25,8 +25,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if GameManager.controls_locked:
 		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera.rotate_x(-event.relative.y * mouse_sensitivity)
+		var sensitivity := float(GameManager.settings.get("mouse_sensitivity", mouse_sensitivity))
+		rotate_y(-event.relative.x * sensitivity)
+		camera.rotate_x(-event.relative.y * sensitivity)
 		camera.rotation.x = clampf(camera.rotation.x, -PI / 2.0, PI / 2.0)
 
 func _physics_process(delta: float) -> void:
