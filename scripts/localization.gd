@@ -6,7 +6,7 @@ const TEXT := {
 		"title": "Code Realm", "tagline": "تعلّم البرمجة. ابنِ عالمك.", "start": "ابدأ المغامرة",
 		"continue": "تابع رحلتك", "settings": "الإعدادات", "achievements": "الإنجازات", "quit": "خروج",
 		"name": "اسم اللاعب", "language": "اللغة", "theme": "المظهر", "dark": "داكن", "light": "فاتح",
-		"master_volume": "الصوت العام", "sfx_volume": "المؤثرات", "save": "حفظ", "back": "رجوع",
+		"master_volume": "الصوت العام", "mouse_sensitivity": "حساسية حركة الكاميرا", "save": "حفظ", "back": "رجوع",
 		"pause": "إيقاف مؤقت", "resume": "متابعة اللعب", "main_menu": "القائمة الرئيسية",
 		"level": "المستوى", "xp": "الخبرة", "mentor": "المعلم", "talk": "اضغط E للتحدث مع المعلم",
 		"lesson": "الدرس", "run": "تحقق من الإجابة", "hint": "تلميح", "close": "إغلاق",
@@ -22,7 +22,7 @@ const TEXT := {
 		"title": "Code Realm", "tagline": "Learn to code. Build your world.", "start": "Start Adventure",
 		"continue": "Continue Journey", "settings": "Settings", "achievements": "Achievements", "quit": "Quit",
 		"name": "Player name", "language": "Language", "theme": "Appearance", "dark": "Dark", "light": "Light",
-		"master_volume": "Master volume", "sfx_volume": "Sound effects", "save": "Save", "back": "Back",
+		"master_volume": "Master volume", "mouse_sensitivity": "Camera sensitivity", "save": "Save", "back": "Back",
 		"pause": "Paused", "resume": "Resume game", "main_menu": "Main menu",
 		"level": "Level", "xp": "XP", "mentor": "Mentor", "talk": "Press E to talk to the mentor",
 		"lesson": "Lesson", "run": "Check answer", "hint": "Hint", "close": "Close",
@@ -30,7 +30,7 @@ const TEXT := {
 		"reward": "You earned %d XP.", "save_error": "Progress could not be saved; check available storage.",
 		"locked": "Coming soon", "no_achievements": "Complete lessons to unlock your first achievements.",
 		"progress": "Progress", "lesson_name": "Hello, World!", "lesson_content": "Use print() to display a message on the screen.",
-		"lesson_hint": "Write print and place the message inside quotation marks.",
+		"lesson_hint": "Write print and put the message inside quotation marks.",
 		"lesson_note": "This is a limited print-text checker; Python is not executed in V1.",
 		"output": "Output", "try_again": "Edit your code and check again."
 	}
