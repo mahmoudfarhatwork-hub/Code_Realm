@@ -6,7 +6,7 @@ Code Realm is an Arabic-first 3D learning RPG set in a fantasy-tech academy. It 
 
 ## Current implementation status
 
-**V1 desktop vertical slice is implemented on the open draft branch and awaits runtime verification.** The branch contains an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
+**V1 desktop vertical slice is implemented on the open draft branch and awaits runtime verification.** The branch contains an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson bilingual starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
 
 The project is not release-approved until Godot import, automated logic tests, startup checks, a complete manual playthrough, and desktop export all pass. The lesson checker is a deterministic parser for a small exercise subset. It does not execute Python.
 
