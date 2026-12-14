@@ -2,32 +2,33 @@
 
 **Learn to Code. Build Your World.**
 
-Code Realm is an Arabic-first 3D learning RPG with a fantasy-tech academy setting. The project is built as a connected game experience: branded entry screen, player journey, mentor interaction, lesson flow, progress, save recovery, and shared presentation rules.
+Code Realm is an Arabic-first 3D learning RPG set in a fantasy-tech academy. It is developed as one connected experience: branded title screen, player journey, mentor interaction, a prerequisite-based lesson path, achievements, saved progression, and shared interface rules.
 
 ## Current implementation status
 
-**V1 vertical-slice implementation is in progress and under automated verification.** The implementation branch now contains a branded bilingual menu, original SVG identity and background art, a procedural academy courtyard, player and mentor scenes, lesson/result flow, settings, pause menu, XP progression, and recoverable local persistence.
+**V1 desktop vertical slice is implemented on the open draft branch and awaits runtime verification.** The branch contains an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
 
-The repository is not marked release-complete until Godot import, automated logic tests, startup checks, a full manual playthrough, and target-platform export all pass. The current lesson validator is intentionally limited to one simple literal print() statement. It does not execute Python.
+The project is not release-approved until Godot import, automated logic tests, startup checks, a complete manual playthrough, and desktop export all pass. The lesson checker is a deterministic parser for a small exercise subset. It does not execute Python.
 
 ## V1 playable loop
 
 1. Launch the branded title screen and choose a player name.
 2. Enter the academy courtyard and move with WASD.
-3. Look toward the mentor and press E to open the dialogue.
-4. Open the first lesson, enter a print() statement, and check the answer.
-5. Receive the one-time XP reward, see the result, and return to the world.
-6. Pause, change language/theme/camera sensitivity, exit, and resume from saved progress.
+3. Talk to the mentor to receive the next unlocked challenge.
+4. Complete the three-step introduction: literal print output, a variable assignment and print, then integer addition.
+5. Receive 50 XP for each correct lesson. Each lesson reward is one-time and saved before the success screen is shown.
+6. Unlock the three achievement marks, pause, change language/theme/camera sensitivity, and continue from saved progress.
 
-## Presentation and accessibility direction
+## Presentation and accessibility
 
 - **Languages:** Arabic (default, RTL) and English (LTR).
-- **Themes:** Dark and light palettes applied through one shared UI theme.
+- **Themes:** dark and light palettes, applied through one shared UI theme.
+- **Fonts:** system font fallback prioritizes Noto Sans Arabic, Noto Sans, Segoe UI, Tahoma, and DejaVu Sans; code uses a monospace stack.
 - **Brand palette:** midnight navy, luminous cyan, and warm gold.
 - **Desktop controls:** WASD movement, mouse camera, Space to jump, E to interact, Escape to pause.
-- **Target for the first verified release:** desktop PC. Mobile controls and Android export are a later acceptance track.
+- **First release target:** desktop PC. Mobile touch controls and Android export remain later platform work.
 
-See [ART_DIRECTION.md](docs/art/ART_DIRECTION.md) for the shared visual rules.
+See [ART_DIRECTION.md](docs/art/ART_DIRECTION.md) and [the V1 starter curriculum](docs/curriculum/v1-starter-path.md).
 
 ## Engine baseline
 
@@ -49,7 +50,7 @@ The engine baseline is recorded in project.godot and [ADR 0002](docs/development
 ├── data/lessons/ # Versioned bilingual lesson content (JSON)
 ├── tests/        # Python structure checks and Godot logic/persistence checks
 ├── .github/      # Godot CI workflow
-└── docs/         # Product, technical, curriculum, art, and testing documents
+└── docs/         # Product, curriculum, art, and testing documents
 \`\`\`
 
 ## Run locally
@@ -70,7 +71,7 @@ Run Godot logic and persistence tests after importing the project:
 godot --headless --path . --script res://tests/run_godot_tests.gd
 \`\`\`
 
-The CI workflow additionally imports/parses the project and launches both the title and gameplay scenes headlessly.
+The CI workflow imports/parses the project, runs the logic tests, and attempts headless startup of the title and gameplay scenes.
 
 ## Product blueprint
 
@@ -78,13 +79,13 @@ See [ROADMAP.md](ROADMAP.md), [the documentation index](docs/README.md), [PROJEC
 
 ## Explicit V1 limits
 
-- Only the first introductory lesson is implemented in this vertical slice.
-- The lesson checker is a constrained text validator, not a Python interpreter.
-- The world uses procedural lightweight geometry and original SVG art; final character models, animations, voice acting, and sound effects remain future art tasks.
-- Arabic and English UI are supported; additional languages are not claimed.
-- The first release target is desktop PC. No Android APK or mobile-device validation is claimed.
-- No backend, accounts, online services, cloud save, multiplayer, or payment system is implemented.
+- The playable curriculum currently has three introductory lessons in one starter zone.
+- The exercise checker supports only literal string printing, one string variable plus print, and addition of two positive integers. It never executes arbitrary Python source.
+- The world uses procedural lightweight geometry and original SVG art. Final character models, animations, voice acting, and sound design remain future art tasks.
+- Arabic and English are supported; other languages are not claimed.
+- The first target is desktop PC. No Android APK or mobile-device validation is claimed.
+- No backend, accounts, cloud save, multiplayer, or payment system is implemented.
 
 ---
 
-**Status:** V1 implementation in progress — release approval waits for the CI and manual acceptance gates.
+**Status:** V1 implementation awaits Godot runtime and manual acceptance; no release tag has been created.
