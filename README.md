@@ -90,7 +90,7 @@ The current implementation is a prototype, not the complete product. The deliver
 - **Game engine:** Godot 4.8.
 - **Game scripting:** GDScript.
 - **V1 renderer:** Compatibility renderer, subject to Windows performance validation.
-- **AI in V1:** LimboAI 1.9.0 BehaviorTrees for NPC/enemy decision logic; Godot NavigationAgent3D for pathfinding. The Windows GDExtension DLLs are downloaded from the official release and SHA-256 verified by the setup script.
+- **AI in V1:** LimboAI 1.9.0 BehaviorTrees for NPC/enemy decision logic; Godot NavigationAgent3D for pathfinding. The Windows GDExtension DLLs are downloaded from the official release and SHA-256 verified by the setup script on each provisioning/check run.
 - **Future code evaluation:** isolated, ephemeral execution workers with strict resource, filesystem, network, and time limits.
 - **Quality:** automated tests plus manual gameplay, accessibility, performance, security, and learning-outcome reviews.
 
@@ -98,7 +98,7 @@ No credentials, API keys, private learner data, or production secrets belong in 
 
 ## Windows V1 setup and checks
 
-Use Godot 4.8.x on Windows x86_64. Before opening the editor, run the pinned LimboAI dependency setup (internet required for the first setup):
+Use Godot 4.8.x on Windows x86_64. Before opening the editor, run the pinned LimboAI dependency setup (internet required whenever the dependency check runs):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1
@@ -110,7 +110,7 @@ To run the automated import and integration checks:
 powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\run_v1_windows_checks.ps1 -GodotConsolePath "C:\PATH\TO\Godot_v4.8-stable_win64_console.exe"
 ```
 
-The check script verifies the Godot 4.8 version, provisions the pinned Windows LimboAI libraries, imports the project, and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
+The check script verifies the Godot 4.8 version, re-downloads the pinned official archive and compares installed DLL hashes, imports the project, and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
 
 ## Getting involved
 
