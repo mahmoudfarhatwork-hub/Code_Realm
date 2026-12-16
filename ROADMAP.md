@@ -49,7 +49,7 @@ The final vision is broad; the first release is intentionally narrow. Do not con
 Add and retire curricula, languages, tools, realms, and projects based on evidence. Optimize for learning outcomes rather than session length alone.
 
 ## Current status
-Phase 0 is in progress. No playable client, production backend, multiplayer service, or code execution service is represented as complete.
+Phase 1 (Learning Prototype) has an early Godot 4.8 playable foundation in the repository, including a shared hub, player movement, mentor/NPC prototypes, lessons, local progression, and LimboAI-driven prototype behavior. It has not passed a clean, reproducible acceptance run and is not yet a complete vertical slice. No production backend, multiplayer service, or real learner-code execution service is represented as complete.
 
 
 ---
@@ -60,8 +60,8 @@ The phases above describe the product's delivery sequence. This section maps the
 
 | Release | Name | Main outcome | Planned status |
 |---|---|---|---|
-| V1 | Foundation / Vertical Slice | One complete playable learning loop | In progress; not approved |
-| V2 | Realm Expansion | More regions, lessons, quests, and progression | Planned |
+| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | In progress; not approved |
+| V2 | Mobile Adaptation + Realm Expansion | Android/iOS support, touch UI, then broader regions and lessons | Planned |
 | V3 | Real Coding & Advanced Learning | Secure real code evaluation and deeper learning paths | Planned |
 | V4 | Connected World | Accounts, social features, and multiplayer | Planned |
 | V5 | Learning Ecosystem | AI learning assistant, creator tools, and content platform | Long-term vision |
@@ -157,7 +157,7 @@ This is a target structure, not a claim that every listed file currently exists.
 
 **V1 exit:** all mandatory checks pass, known limitations are documented, and a release tag such as `v1.0.0` is created.
 
-### V2 — Mobile adaptation and Realm Expansion
+### V2 — Mobile adaptation (Android/iOS) and Realm Expansion
 
 **Goal:** adapt the accepted Windows V1 game to Android/iOS with touch controls and responsive layouts, then expand content after the core learning loop is reliable.
 
