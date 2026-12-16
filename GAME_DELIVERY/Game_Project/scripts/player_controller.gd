@@ -24,6 +24,18 @@ func _ready() -> void:
 	_add_camera()
 	_add_input_actions()
 
+func _input(event: InputEvent) -> void:
+	if not can_control or _camera_pivot == null:
+		return
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		var motion := event as InputEventMouseMotion
+		_camera_pivot.rotation.y -= motion.relative.x * 0.004
+		_camera_pivot.rotation.x = clampf(
+			_camera_pivot.rotation.x - motion.relative.y * 0.004,
+			deg_to_rad(-35.0),
+			deg_to_rad(45.0)
+		)
+
 func _physics_process(delta: float) -> void:
 	if not can_control:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 7.0 * delta)
@@ -34,6 +46,8 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if _camera_pivot != null:
+		direction = direction.rotated(Vector3.UP, _camera_pivot.global_rotation.y)
 	if direction.length_squared() > 1.0:
 		direction = direction.normalized()
 	velocity.x = direction.x * SPEED
