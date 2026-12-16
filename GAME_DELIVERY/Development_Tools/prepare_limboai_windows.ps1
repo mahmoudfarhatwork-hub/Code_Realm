@@ -34,7 +34,7 @@ function Test-LimboWindowsInstall {
 
 if (-not $Force -and (Test-LimboWindowsInstall)) {
     Write-Output "LIMBOAI_WINDOWS_DEPENDENCY=READY | version=$Version"
-    exit 0
+    return
 }
 
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("code-realm-limboai-" + [guid]::NewGuid().ToString("N"))
