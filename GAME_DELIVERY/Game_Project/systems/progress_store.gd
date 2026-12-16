@@ -34,7 +34,7 @@ func _backup_path() -> String:
 	return _primary_path() + ".bak"
 
 func complete_world(world_id: int, reward_stars: int = 1) -> bool:
-	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
+	if world_id < 0 or world_id >= GameCatalog.WORLDS.size() or world_id > unlocked_world:
 		return false
 	if completed_worlds.has(world_id):
 		return true
@@ -54,7 +54,7 @@ func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 
 func collect_item(item_id: String, reward_gems: int = 1) -> bool:
 	var normalized_id := item_id.strip_edges()
-	if normalized_id.is_empty() or inventory.has(normalized_id):
+	if normalized_id.is_empty() or normalized_id.length() > 96 or inventory.has(normalized_id):
 		return false
 	var before := to_save_data()
 	inventory.append(normalized_id)
@@ -73,7 +73,7 @@ func set_preference(key: String, value: Variant) -> bool:
 				return false
 			language = String(value)
 		"text_scale":
-			if not _is_number(value):
+			if not _is_number(value) or not is_finite(float(value)):
 				return false
 			text_scale = clampf(float(value), 0.85, 1.5)
 		"high_contrast":
