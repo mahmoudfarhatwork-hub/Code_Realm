@@ -36,12 +36,12 @@ $Result = if ($Overall) { "PASS" } else { "FAIL" }
 $Report = @"
 # Windows V1 Godot test report
 
-- Engine: `$Version`
+- Engine: $Version
 - Target: Windows desktop V1
-- Import exit code: `$ImportExit`
-- Test runner exit code: `$TestExit`
-- Passed checks: `$Passed`
-- Failed checks: `$Failed`
+- Import exit code: $ImportExit
+- Test runner exit code: $TestExit
+- Passed checks: $Passed
+- Failed checks: $Failed
 - Overall result: **$Result**
 
 Raw local logs:
