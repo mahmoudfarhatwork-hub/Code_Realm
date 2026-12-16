@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ProgressStoreScript = preload("res://systems/progress_store.gd")
+const LimboAIFactory = preload("res://systems/limbo_ai_factory.gd")
 
 var _passed := 0
 var _failed := 0
@@ -14,7 +15,16 @@ func _run() -> void:
 	print("Code Realm Godot runtime tests starting")
 	_progress = root.get_node_or_null("ProgressStore")
 	_check(_progress != null, "project progress autoload initializes")
-	_check(root.get_node_or_null("ExtensionBootstrap") == null, "V1 does not load the deferred LimboAI extension; native Godot AI is used")
+	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
+	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
+	_check(ClassDB.class_exists("BTSelector"), "LimboAI selector native class registers")
+	_check(ClassDB.class_exists("BTSequence"), "LimboAI sequence native class registers")
+	_check(ClassDB.class_exists("LimboHSM"), "LimboAI hierarchical state-machine class registers")
+	var enemy_tree_probe: BehaviorTree = LimboAIFactory.make_enemy_tree()
+	_check(enemy_tree_probe != null and enemy_tree_probe.root_task is BTSelector, "enemy AI builds a LimboAI selector tree")
+	_check(enemy_tree_probe != null and enemy_tree_probe.root_task.get_child_count() == 3, "enemy tree includes attack, chase, and idle branches")
+	var npc_tree_probe: BehaviorTree = LimboAIFactory.make_npc_tree()
+	_check(npc_tree_probe != null and npc_tree_probe.root_task is BTAction, "NPC AI builds a LimboAI wander action")
 	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
 	for id in GameCatalog.WORLDS.size():
 		var definition := GameCatalog.world(id)
@@ -32,8 +42,24 @@ func _run() -> void:
 	var decoded_save: Variant = JSON.parse_string(JSON.stringify(save_snapshot))
 	_check(bool(_progress.call("load_from_data", decoded_save)), "versioned save data round-trips through JSON")
 	_check(not bool(_progress.call("load_from_data", {"version": 999})), "save loader rejects unknown future versions")
+	var missing_fields := {"version": 1}
+	_check(not bool(_progress.call("load_from_data", missing_fields)), "save loader rejects incomplete profiles")
+	var fractional_world := save_snapshot.duplicate(true)
+	fractional_world["current_world"] = 0.5
+	_check(not bool(_progress.call("load_from_data", fractional_world)), "save loader rejects fractional world identifiers")
+	var negative_rewards := save_snapshot.duplicate(true)
+	negative_rewards["stars"] = -1
+	_check(not bool(_progress.call("load_from_data", negative_rewards)), "save loader rejects negative reward totals")
+	var invalid_completed_world := save_snapshot.duplicate(true)
+	invalid_completed_world["completed_worlds"] = [GameCatalog.WORLDS.size()]
+	_check(not bool(_progress.call("load_from_data", invalid_completed_world)), "save loader rejects out-of-range completed worlds")
+	var invalid_inventory := save_snapshot.duplicate(true)
+	invalid_inventory["inventory"] = [""]
+	_check(not bool(_progress.call("load_from_data", invalid_inventory)), "save loader rejects empty inventory identifiers")
 	_progress.call("load_from_data", save_snapshot)
-	_check(not bool(_progress.call("load_from_data", {"version": 1, "completed_worlds": "invalid"})), "save loader rejects invalid field types")
+	var invalid_types := save_snapshot.duplicate(true)
+	invalid_types["completed_worlds"] = "invalid"
+	_check(not bool(_progress.call("load_from_data", invalid_types)), "save loader rejects invalid field types")
 	_test_disk_save_recovery()
 	var main_scene := load("res://scenes/main.tscn") as PackedScene
 	_check(main_scene != null, "main scene is importable")
@@ -56,6 +82,8 @@ func _run() -> void:
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
 	_check(app.find_child("RealmEnemy_01", true, false) is RealmEnemy, "runtime creates a navigation-driven enemy per world")
+	var limbo_enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
+	_check(limbo_enemy != null and limbo_enemy.get_node_or_null("LimboAI") is BTPlayer, "runtime attaches an active LimboAI BTPlayer to the enemy")
 	var enemy_visual := app.find_child("OriginalStaticEnemyAsset", true, false)
 	_check(enemy_visual != null and bool(enemy_visual.get_meta("source_asset_static", false)), "enemy source GLB remains a separate static visual")
 	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
@@ -67,6 +95,8 @@ func _run() -> void:
 		player.health = health_before
 		enemy.position = Vector3(6.0, 0.1, 5.8)
 	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
+	var limbo_mentor := app.find_child("MentorNPC", true, false) as NPCNavigation
+	_check(limbo_mentor != null and limbo_mentor.get_node_or_null("LimboAI") is BTPlayer, "runtime attaches a LimboAI wander tree to the mentor")
 	if player != null:
 		var rig := player.get_node_or_null("PlayerHumanoidRig")
 		_check(rig != null and rig.get_node_or_null("Skeleton3D") is Skeleton3D, "segmented source character builds a separate humanoid skeleton")
