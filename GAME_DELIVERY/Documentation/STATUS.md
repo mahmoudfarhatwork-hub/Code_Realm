@@ -16,7 +16,7 @@
 - Engine used in the previous local test report: Godot `4.8.stable.official.6b1d9928d`.
 - Renderer: Godot Compatibility renderer.
 - **V1 AI framework: LimboAI v1.9.0**, targeting Godot 4.8. Enemy BehaviorTrees select attack/chase/idle actions; NPCs use a wander tree. Godot `NavigationAgent3D` remains the pathfinding layer. The `.gdextension` is auto-discovered by Godot; no `ExtensionBootstrap` autoload is needed.
-- The Windows editor and release DLLs are provisioned by `Development_Tools/prepare_limboai_windows.ps1` from the official Godot 4.8 release archive. The script pins and verifies SHA-256 `c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53`. The DLLs are not currently committed in the reviewed tree; first-time setup needs internet access.
+- The Windows editor and release DLLs are provisioned by `Development_Tools/prepare_limboai_windows.ps1` from the official Godot 4.8 release archive. The script pins and verifies SHA-256 `c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53`. The DLLs are not currently committed in the reviewed tree; each invocation of the dependency setup/test script needs internet access so the local DLLs can be compared with the pinned official release archive.
 
 ## Implemented prototype scope
 
@@ -48,7 +48,7 @@ The previous local test report stated 81 checks passed and one LimboAI load asse
 
 Important limitation: the previous `.log` files were excluded by Git ignore rules and were not present in the reviewed Git tree. Therefore, the earlier 81/1 result is a historical local report, not independently reproducible from a clean GitHub clone.
 
-After the current LimboAI and save-validation changes, the updated test runner still requires execution with Godot 4.8 on Windows. No new test pass count is claimed until the dependency is provisioned and the run is performed. Use `Development_Tools/run_v1_windows_checks.ps1`; it prepares the pinned DLLs, validates the Godot 4.8 version, imports the project, and runs the integration test harness.
+After the current LimboAI and save-validation changes, the updated test runner still requires execution with Godot 4.8 on Windows. No new test pass count is claimed until the dependency is provisioned and the run is performed. Use `Development_Tools/run_v1_windows_checks.ps1`; it downloads and SHA-256 verifies the pinned archive, compares both installed DLLs with the extracted official binaries, validates the Godot 4.8 version, imports the project, and runs the integration test harness.
 
 ## Delivery status
 
