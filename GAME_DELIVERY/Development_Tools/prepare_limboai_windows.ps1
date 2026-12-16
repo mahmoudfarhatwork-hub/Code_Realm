@@ -1,8 +1,4 @@
 [CmdletBinding()]
-param(
-    [switch]$Force
-)
-
 $ErrorActionPreference = "Stop"
 $Version = "v1.9.0"
 $ExpectedSha256 = "c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53"
@@ -30,11 +26,6 @@ function Test-LimboWindowsInstall {
         $extensionText.Contains("windows.debug.x86_64 = `"res://addons/limboai/bin/liblimboai.windows.editor.x86_64.dll`"") -and
         $extensionText.Contains("windows.release.x86_64 = `"res://addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll`"")
     )
-}
-
-if (-not $Force -and (Test-LimboWindowsInstall)) {
-    Write-Output "LIMBOAI_WINDOWS_DEPENDENCY=READY | version=$Version"
-    return
 }
 
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("code-realm-limboai-" + [guid]::NewGuid().ToString("N"))
@@ -70,15 +61,32 @@ try {
         throw "Official archive is missing the Windows template_release x86_64 library."
     }
 
+    # Compare the installed binaries to the files extracted from the pinned,
+    # SHA-256-verified official archive. Do not trust a stale DLL just because it exists.
+    $ExpectedEditorDllHash = (Get-FileHash -LiteralPath $SourceEditorDll -Algorithm SHA256).Hash.ToLowerInvariant()
+    $ExpectedReleaseDllHash = (Get-FileHash -LiteralPath $SourceReleaseDll -Algorithm SHA256).Hash.ToLowerInvariant()
+    $InstalledEditorDllHash = if (Test-Path -LiteralPath $EditorDll -PathType Leaf) { (Get-FileHash -LiteralPath $EditorDll -Algorithm SHA256).Hash.ToLowerInvariant() } else { "" }
+    $InstalledReleaseDllHash = if (Test-Path -LiteralPath $ReleaseDll -PathType Leaf) { (Get-FileHash -LiteralPath $ReleaseDll -Algorithm SHA256).Hash.ToLowerInvariant() } else { "" }
+
     New-Item -ItemType Directory -Force -Path $BinRoot | Out-Null
-    Copy-Item -LiteralPath $SourceEditorDll -Destination $EditorDll -Force
-    Copy-Item -LiteralPath $SourceReleaseDll -Destination $ReleaseDll -Force
+    if ($InstalledEditorDllHash -ne $ExpectedEditorDllHash) {
+        Copy-Item -LiteralPath $SourceEditorDll -Destination $EditorDll -Force
+    }
+    if ($InstalledReleaseDllHash -ne $ExpectedReleaseDllHash) {
+        Copy-Item -LiteralPath $SourceReleaseDll -Destination $ReleaseDll -Force
+    }
 
     if (-not (Test-LimboWindowsInstall)) {
         throw "LimboAI files were copied, but the Windows x86_64 installation did not pass the post-copy checks."
     }
+    if ((Get-FileHash -LiteralPath $EditorDll -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedEditorDllHash) {
+        throw "Installed LimboAI editor DLL does not match the verified official archive."
+    }
+    if ((Get-FileHash -LiteralPath $ReleaseDll -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedReleaseDllHash) {
+        throw "Installed LimboAI release DLL does not match the verified official archive."
+    }
 
-    Write-Output "LIMBOAI_WINDOWS_DEPENDENCY=READY | version=$Version | sha256=$ActualSha256"
+    Write-Output "LIMBOAI_WINDOWS_DEPENDENCY=READY | version=$Version | archive_sha256=$ActualSha256 | editor_dll_sha256=$ExpectedEditorDllHash | release_dll_sha256=$ExpectedReleaseDllHash"
     Write-Output "Editor DLL: $EditorDll"
     Write-Output "Release DLL: $ReleaseDll"
 }
