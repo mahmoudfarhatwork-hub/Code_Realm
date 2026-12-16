@@ -2,7 +2,7 @@ extends CharacterBody3D
 class_name NPCNavigation
 ## LimboAI chooses wander/idle behavior; NavigationAgent3D handles path queries.
 
-const LimboAIFactory = preload("res://systems/limbo_ai_factory.gd")
+const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 
 @export var walk_speed := 1.5
 @export var pause_min := 1.5
@@ -34,7 +34,7 @@ func _ready() -> void:
 	_agent.radius = 0.35
 	add_child(_agent)
 
-	_limbo_player = LimboAIFactory.attach_player(self, LimboAIFactory.make_npc_tree())
+	_limbo_player = _LimboAIFactoryScript.attach_player(self, _LimboAIFactoryScript.make_npc_tree())
 
 
 func set_active(value: bool) -> void:
