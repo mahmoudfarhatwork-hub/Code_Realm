@@ -49,12 +49,15 @@ node_modules/
 coverage/
 .npm/
 
-# Generated native binaries are not source assets.
-# V1 uses Godot-native AI and intentionally does not load LimboAI.
+# Generated native binaries are ignored by default.
 *.exe
 *.dll
 *.so
 *.dylib
+
+# Required pinned LimboAI 1.9.0 / Godot 4.8 Windows V1 libraries.
+!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
+!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
 *.7z
 *.zip
 
