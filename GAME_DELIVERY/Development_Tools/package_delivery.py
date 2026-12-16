@@ -25,8 +25,10 @@ for raw in result.stdout.split(b"\0"):
     if not relative.startswith("GAME_DELIVERY/"):
         continue
     path = repo_root / Path(relative)
-    if not path.is_file() or path.resolve() == output:
+    if path.resolve() == output:
         continue
+    if not path.is_file():
+        raise SystemExit(f"Tracked delivery file is missing from workspace: {relative}")
     if ".godot" in path.parts or "__pycache__" in path.parts or path.suffix.lower() == ".log":
         continue
     paths.append(path)
