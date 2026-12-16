@@ -90,11 +90,27 @@ The current implementation is a prototype, not the complete product. The deliver
 - **Game engine:** Godot 4.8.
 - **Game scripting:** GDScript.
 - **V1 renderer:** Compatibility renderer, subject to Windows performance validation.
-- **AI in V1:** Godot-native navigation and state logic. LimboAI is not an active runtime dependency in the V1 project.
+- **AI in V1:** LimboAI 1.9.0 BehaviorTrees for NPC/enemy decision logic; Godot NavigationAgent3D for pathfinding. The Windows GDExtension DLLs are downloaded from the official release and SHA-256 verified by the setup script.
 - **Future code evaluation:** isolated, ephemeral execution workers with strict resource, filesystem, network, and time limits.
 - **Quality:** automated tests plus manual gameplay, accessibility, performance, security, and learning-outcome reviews.
 
 No credentials, API keys, private learner data, or production secrets belong in this repository.
+
+## Windows V1 setup and checks
+
+Use Godot 4.8.x on Windows x86_64. Before opening the editor, run the pinned LimboAI dependency setup (internet required for the first setup):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1
+```
+
+To run the automated import and integration checks:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\run_v1_windows_checks.ps1 -GodotConsolePath "C:\PATH\TO\Godot_v4.8-stable_win64_console.exe"
+```
+
+The check script verifies the Godot 4.8 version, provisions the pinned Windows LimboAI libraries, imports the project, and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
 
 ## Getting involved
 
@@ -106,7 +122,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROJECT_RULES.md](PROJECT_RULES.md)
 - Current lessons are deterministic instruction-tile puzzles; they do not execute Python or provide a full code editor.
 - The current ten realm models are presented through a shared hub scene; distinct, authored levels and quests remain to be built.
 - Current humanoid rigs are rigid-part visual approximations, not weighted production rigs.
-- LimboAI is preserved as a reference dependency but is not loaded by V1.
+- LimboAI 1.9.0 is the selected V1 AI framework. The integration code is in the project; the Windows native DLLs must be provisioned with the setup script before the project is opened. Runtime tests have not yet been rerun against the provisioned DLLs.
 - No backend, account service, payment, cloud save, or isolated code runner is implemented.
 - No Windows installer or final production build is currently claimed.
 - Android/iOS delivery belongs to V2, not V1.
