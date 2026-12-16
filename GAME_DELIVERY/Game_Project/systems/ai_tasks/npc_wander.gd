@@ -11,7 +11,7 @@ func _enter() -> void:
 
 func _tick(delta: float) -> Status:
 	var actor := agent as CharacterBody3D
-	if actor == null or not is_instance_valid(agent):
+	if not is_instance_valid(agent) or actor == null:
 		return FAILURE
 	var navigation := agent.get("_agent") as NavigationAgent3D
 	if navigation == null:
@@ -70,10 +70,9 @@ func _tick(delta: float) -> Status:
 
 func _arrive(actor: CharacterBody3D, delta: float) -> void:
 	agent.set("_has_destination", false)
-	agent.set("_destination_timer", randf_range(
-		maxf(0.2, float(agent.get("pause_min"))),
-		maxf(float(agent.get("pause_min")), float(agent.get("pause_max")))
-	))
+	var min_pause := maxf(0.2, float(agent.get("pause_min")))
+	var max_pause := maxf(min_pause, float(agent.get("pause_max")))
+	agent.set("_destination_timer", randf_range(min_pause, max_pause))
 	_path_wait_frames = 0
 	_stop_and_idle(actor, delta)
 
