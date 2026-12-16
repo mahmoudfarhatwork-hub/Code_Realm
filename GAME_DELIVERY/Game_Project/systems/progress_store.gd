@@ -185,7 +185,22 @@ func save_game() -> bool:
 		return false
 	return true
 
+func _reset_profile() -> void:
+	unlocked_world = 0
+	current_world = 0
+	completed_worlds.clear()
+	stars = 0
+	gems = 0
+	inventory.clear()
+	language = "ar"
+	text_scale = 1.0
+	high_contrast = false
+	sound_enabled = true
+	tutorial_seen = false
+
+
 func load_game() -> void:
+	_reset_profile()
 	var primary_path := _primary_path()
 	var backup_path := _backup_path()
 	if _load_from_path(primary_path):
@@ -239,27 +254,53 @@ func _is_valid_save_data(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var data: Dictionary = value
-	if typeof(data.get("version", null)) != TYPE_INT or int(data.get("version", 0)) != SAVE_VERSION:
+	var required_keys := [
+		"version", "current_world", "unlocked_world",
+		"completed_worlds", "stars", "gems", "inventory"
+	]
+	for key in required_keys:
+		if not data.has(key):
+			return false
+	if typeof(data.version) != TYPE_INT or int(data.version) != SAVE_VERSION:
 		return false
 	for key in ["current_world", "unlocked_world", "stars", "gems"]:
-		if not _is_number(data.get(key, 0)):
+		if typeof(data[key]) != TYPE_INT:
 			return false
-	if data.has("completed_worlds"):
-		if not data.completed_worlds is Array:
+	if int(data.current_world) < 0 or int(data.unlocked_world) < 0:
+		return false
+	if int(data.unlocked_world) >= GameCatalog.WORLDS.size():
+		return false
+	if int(data.current_world) > int(data.unlocked_world):
+		return false
+	if int(data.stars) < 0 or int(data.gems) < 0:
+		return false
+	if not data.completed_worlds is Array or data.completed_worlds.size() > GameCatalog.WORLDS.size():
+		return false
+	var seen_worlds: Array[int] = []
+	for item in data.completed_worlds:
+		if typeof(item) != TYPE_INT:
 			return false
-		for item in data.completed_worlds:
-			if not _is_number(item):
-				return false
-	if data.has("inventory"):
-		if not data.inventory is Array:
+		var world_id := int(item)
+		if world_id < 0 or world_id >= GameCatalog.WORLDS.size() or seen_worlds.has(world_id):
 			return false
-		for item in data.inventory:
-			if typeof(item) != TYPE_STRING:
-				return false
+		seen_worlds.append(world_id)
+	if not data.inventory is Array or data.inventory.size() > 10000:
+		return false
+	var seen_items: Array[String] = []
+	for item in data.inventory:
+		if typeof(item) != TYPE_STRING:
+			return false
+		var item_id := String(item).strip_edges()
+		if item_id.is_empty() or item_id.length() > 96 or seen_items.has(item_id):
+			return false
+		seen_items.append(item_id)
 	if data.has("language") and (typeof(data.language) != TYPE_STRING or not ["ar", "en"].has(data.language)):
 		return false
-	if data.has("text_scale") and not _is_number(data.text_scale):
-		return false
+	if data.has("text_scale"):
+		if not _is_number(data.text_scale) or not is_finite(float(data.text_scale)):
+			return false
+		if float(data.text_scale) < 0.85 or float(data.text_scale) > 1.5:
+			return false
 	for key in ["high_contrast", "sound_enabled", "tutorial_seen"]:
 		if data.has(key) and typeof(data[key]) != TYPE_BOOL:
 			return false
