@@ -70,8 +70,9 @@ try {
         throw "Official archive is missing the Windows template_release x86_64 library."
     }
 
-    New-Item -ItemType Directory -Force -Path $AddonRoot | Out-Null
-    Copy-Item -Path (Join-Path $SourceAddonRoot "*") -Destination $AddonRoot -Recurse -Force
+    New-Item -ItemType Directory -Force -Path $BinRoot | Out-Null
+    Copy-Item -LiteralPath $SourceEditorDll -Destination $EditorDll -Force
+    Copy-Item -LiteralPath $SourceReleaseDll -Destination $ReleaseDll -Force
 
     if (-not (Test-LimboWindowsInstall)) {
         throw "LimboAI files were copied, but the Windows x86_64 installation did not pass the post-copy checks."
