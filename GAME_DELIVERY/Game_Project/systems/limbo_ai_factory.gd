@@ -41,7 +41,7 @@ static func attach_player(agent: Node, behavior_tree: BehaviorTree) -> BTPlayer:
 	player.name = "LimboAI"
 	player.agent_node = NodePath("..")
 	player.behavior_tree = behavior_tree
-	player.update_mode = 1
+	player.update_mode = BTPlayer.PHYSICS
 
 	var scene_root: Node = agent.get_tree().current_scene
 	if scene_root == null:
