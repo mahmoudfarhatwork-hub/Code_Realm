@@ -46,6 +46,11 @@ func _run() -> void:
 	await physics_frame
 	var player := app.get_node_or_null("Player") as PlayerController
 	_check(player != null, "runtime creates a physics player")
+	if player != null:
+		_check(InputMap.action_get_events("move_left").size() >= 2, "desktop left movement binds A and Left Arrow")
+		_check(InputMap.action_get_events("move_right").size() >= 2, "desktop right movement binds D and Right Arrow")
+		_check(InputMap.action_get_events("jump").size() >= 1, "desktop jump action is bound")
+		_check(InputMap.action_get_events("interact").size() >= 1, "desktop interact action is bound")
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
@@ -83,6 +88,17 @@ func _run() -> void:
 			for _frame in 10:
 				await process_frame
 			_check(playback.get_current_node() == "Idle", "animation state machine can return to Idle")
+			playback.travel("Walk")
+			for _frame in 10:
+				await process_frame
+			playback.travel("Celebrate")
+			for _frame in 10:
+				await process_frame
+			_check(playback.get_current_node() == "Celebrate", "animation state machine can enter Celebrate from Walk")
+			player.celebrate()
+			for _frame in 90:
+				await process_frame
+			_check(playback.get_current_node() == "Idle", "non-looping celebration returns to Idle automatically")
 		var summary: Dictionary = player.get_meta("rig_summary", {})
 		_check(int(summary.get("mapped_meshes", 0)) > 0, "automatic rigid-part mapping attaches named player meshes")
 		_check(not bool(summary.get("source_skin_weights", true)), "test records that source GLB has no skin weights")
@@ -151,6 +167,9 @@ func _test_disk_save_recovery() -> void:
 	var restored := ProgressStoreScript.new()
 	restored.save_path_override = test_path
 	save_test.stars = 17
+	_check(save_test.collect_item("test_pickup", 2), "pickup reward is persisted before collection")
+	var gems_after_pickup := save_test.gems
+	_check(not save_test.collect_item("test_pickup", 2) and save_test.gems == gems_after_pickup, "duplicate pickup cannot grant duplicate gems")
 	_check(save_test.save_game(), "isolated save writes to disk")
 	var first_saved_stars := save_test.stars
 	save_test.stars += 1
