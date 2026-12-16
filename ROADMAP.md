@@ -137,7 +137,7 @@ This is a target structure, not a claim that every listed file currently exists.
 - XP, level progression, and duplicate-reward prevention.
 - Local save/resume with validation and safe handling of missing or corrupt data.
 - Basic audio and usable placeholder visuals.
-- Android export configuration and a tested APK if Android is part of the agreed V1 target.
+- Windows x86_64 export configuration, tested EXE, installer, and clean-machine validation. Android and iOS export, touch controls, and mobile device testing are explicitly V2 work.
 
 **V1 acceptance checklist**
 - [ ] Project opens in the selected Godot 4 version without critical errors.
@@ -156,7 +156,7 @@ This is a target structure, not a claim that every listed file currently exists.
 
 **V1 exit:** all mandatory checks pass, known limitations are documented, and a release tag such as `v1.0.0` is created.
 
-### V2 — Realm Expansion
+### V2 — Mobile adaptation and Realm Expansion
 
 **Goal:** expand content only after V1's core learning loop is reliable.
 
