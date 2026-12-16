@@ -151,16 +151,21 @@ This is a target structure, not a claim that every listed file currently exists.
 - [ ] Invalid or outdated save data is handled without crashing.
 - [ ] Arabic text and layout are readable.
 - [ ] No critical runtime errors during a documented smoke-test session.
-- [ ] Exported Android APK installs and launches on a real target device, if Android is in V1 scope.
+- [ ] Exported Windows x86_64 build installs and launches on a clean Windows machine.
+- [ ] Windows installer completes install, launch, and uninstall checks.
 - [ ] Build, export, and test steps are documented.
 
 **V1 exit:** all mandatory checks pass, known limitations are documented, and a release tag such as `v1.0.0` is created.
 
 ### V2 — Mobile adaptation and Realm Expansion
 
-**Goal:** expand content only after V1's core learning loop is reliable.
+**Goal:** adapt the accepted Windows V1 game to Android/iOS with touch controls and responsive layouts, then expand content after the core learning loop is reliable.
 
 **Planned systems**
+- Mobile touch joystick or equivalent movement controls and touch action buttons.
+- Responsive portrait/landscape UI, safe-area handling, and touch-friendly lesson interactions.
+- Android/iOS lifecycle handling, pause/resume, and save recovery.
+- Android and iOS export presets, signing, packaging, and real-device validation.
 - Multiple explorable regions connected through clear transitions.
 - Main and side quests with explicit states and non-repeatable rewards.
 - Additional reviewed lessons (initial target: at least four new lessons).
@@ -178,7 +183,10 @@ This is a target structure, not a claim that every listed file currently exists.
 - [ ] New lessons have tested instructions, validators, and feedback.
 - [ ] Map, inventory, achievements, and customization persist correctly.
 - [ ] V1 save migration is tested against representative save files.
-- [ ] Performance is measured on the agreed target devices.
+- [ ] Android and iOS builds install and launch on representative real devices.
+- [ ] Touch movement, jump, interaction, map, pause, and lesson workflows pass device tests.
+- [ ] Responsive layouts pass portrait/landscape and safe-area checks.
+- [ ] Performance, memory, thermal load, and battery usage are measured on the agreed target devices.
 - [ ] No critical progression blockers remain.
 
 **V2 exit:** acceptance checks pass and `v2.0.0` is tagged.
