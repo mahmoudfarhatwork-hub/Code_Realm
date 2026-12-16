@@ -98,19 +98,19 @@ No credentials, API keys, private learner data, or production secrets belong in 
 
 ## Windows V1 setup and checks
 
-Use Godot 4.8.x on Windows x86_64. Before opening the editor, run the pinned LimboAI dependency setup (internet required whenever the dependency check runs):
+Use Godot 4.8.x on Windows x86_64. For opening the editor without running the full test suite, provision LimboAI from the pinned official release:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1
 ```
 
-To run the automated import and integration checks:
+For full automated validation, run only the combined check script below; it invokes the same dependency setup itself, so there is no need to run the setup command first:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\run_v1_windows_checks.ps1 -GodotConsolePath "C:\PATH\TO\Godot_v4.8-stable_win64_console.exe"
 ```
 
-The check script verifies the Godot 4.8 version, re-downloads the pinned official archive and compares installed DLL hashes, imports the project, and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
+Both scripts download the pinned official archive and compare the installed DLL hashes, so each invocation requires internet access. The combined check then imports the project and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
 
 Before packaging, stage both provisioned LimboAI DLLs explicitly:
 
