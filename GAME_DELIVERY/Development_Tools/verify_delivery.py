@@ -41,6 +41,8 @@ with manifest.open(newline="", encoding="utf-8-sig") as source:
             errors.append(f"Duplicate manifest entry: {relative}")
             continue
         listed.add(relative)
+        if "GAME_DELIVERY/" + relative not in tracked:
+            errors.append(f"Manifest file is not tracked by Git: {relative}")
         file_path = delivery_root / Path(relative)
         if not file_path.is_file():
             errors.append(f"Missing file: {relative}")
