@@ -1,9 +1,11 @@
 extends Node
-## Small, versioned save file for world unlocks, rewards, preferences, and inventory.
+## Versioned local profile with validated JSON, temp writes, and one rotating backup.
 
 signal progress_changed
 
 const SAVE_PATH := "user://code_realm_save.json"
+const TEMP_PATH := "user://code_realm_save.json.tmp"
+const BACKUP_PATH := "user://code_realm_save.json.bak"
 const SAVE_VERSION := 1
 
 var unlocked_world: int = 0
@@ -21,34 +23,86 @@ var tutorial_seen: bool = false
 func _ready() -> void:
 	load_game()
 
-func complete_world(world_id: int, reward_stars: int = 1) -> void:
+func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
-		return
-	if not completed_worlds.has(world_id):
-		completed_worlds.append(world_id)
-		stars += maxi(1, reward_stars)
-		gems += 3
-		var collectible := "crystal_%02d" % world_id
-		if not inventory.has(collectible):
-			inventory.append(collectible)
-		unlocked_world = mini(GameCatalog.WORLDS.size() - 1, maxi(unlocked_world, world_id + 1))
-	save_game()
+		return false
+	if completed_worlds.has(world_id):
+		return true
+	var before := to_save_data()
+	completed_worlds.append(world_id)
+	stars += maxi(1, reward_stars)
+	gems += 3
+	var collectible := "crystal_%02d" % world_id
+	if not inventory.has(collectible):
+		inventory.append(collectible)
+	unlocked_world = mini(GameCatalog.WORLDS.size() - 1, maxi(unlocked_world, world_id + 1))
+	if not save_game():
+		load_from_data(before)
+		return false
 	progress_changed.emit()
+	return true
 
-func set_preference(key: String, value: Variant) -> void:
+func collect_item(item_id: String, reward_gems: int = 1) -> bool:
+	var normalized_id := item_id.strip_edges()
+	if normalized_id.is_empty() or inventory.has(normalized_id):
+		return false
+	var before := to_save_data()
+	inventory.append(normalized_id)
+	gems += maxi(0, reward_gems)
+	if not save_game():
+		load_from_data(before)
+		return false
+	progress_changed.emit()
+	return true
+
+func set_preference(key: String, value: Variant) -> bool:
+	var before := to_save_data()
 	match key:
-		"language": language = "ar" if String(value) == "ar" else "en"
-		"text_scale": text_scale = clampf(float(value), 0.85, 1.5)
-		"high_contrast": high_contrast = bool(value)
-		"sound_enabled": sound_enabled = bool(value)
-	save_game()
+		"language":
+			if typeof(value) != TYPE_STRING or not ["ar", "en"].has(value):
+				return false
+			language = String(value)
+		"text_scale":
+			if not _is_number(value):
+				return false
+			text_scale = clampf(float(value), 0.85, 1.5)
+		"high_contrast":
+			if typeof(value) != TYPE_BOOL:
+				return false
+			high_contrast = value
+		"sound_enabled":
+			if typeof(value) != TYPE_BOOL:
+				return false
+			sound_enabled = value
+		_:
+			return false
+	if not save_game():
+		load_from_data(before)
+		return false
 	progress_changed.emit()
+	return true
 
-func set_current_world(world_id: int) -> void:
+func set_tutorial_seen(value: bool) -> bool:
+	var before := to_save_data()
+	tutorial_seen = value
+	if not save_game():
+		load_from_data(before)
+		return false
+	progress_changed.emit()
+	return true
+
+func set_current_world(world_id: int) -> bool:
 	if world_id < 0 or world_id > unlocked_world:
-		return
+		return false
+	if current_world == world_id:
+		return true
+	var before := to_save_data()
 	current_world = world_id
-	save_game()
+	if not save_game():
+		load_from_data(before)
+		return false
+	progress_changed.emit()
+	return true
 
 func to_save_data() -> Dictionary:
 	return {
@@ -66,41 +120,141 @@ func to_save_data() -> Dictionary:
 		"tutorial_seen": tutorial_seen
 	}
 
-func save_game() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+func save_game() -> bool:
+	var target_abs := ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
+	var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
+	var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
 	if file == null:
-		push_error("Could not open save file: " + error_string(FileAccess.get_open_error()))
-		return
+		push_error("Could not open temporary save file: " + error_string(FileAccess.get_open_error()))
+		return false
 	file.store_string(JSON.stringify(to_save_data(), "\t"))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		_remove_file_absolute(temp_abs)
+		push_error("Could not write temporary save file: " + error_string(write_error))
+		return false
+
+	# Read the temporary file back before replacing the last known-good save.
+	var verification_file := FileAccess.open(TEMP_PATH, FileAccess.READ)
+	if verification_file == null:
+		_remove_file_absolute(temp_abs)
+		return false
+	var verified_data: Variant = JSON.parse_string(verification_file.get_as_text())
+	verification_file.close()
+	if not _is_valid_save_data(verified_data):
+		_remove_file_absolute(temp_abs)
+		push_error("Temporary save verification failed.")
+		return false
+
+	var had_previous_save := FileAccess.file_exists(SAVE_PATH)
+	if had_previous_save:
+		_remove_file_absolute(backup_abs)
+		var copy_error := DirAccess.copy_absolute(target_abs, backup_abs)
+		if copy_error != OK:
+			_remove_file_absolute(temp_abs)
+			push_error("Could not preserve previous save: " + error_string(copy_error))
+			return false
+		var remove_error := DirAccess.remove_absolute(target_abs)
+		if remove_error != OK:
+			_remove_file_absolute(temp_abs)
+			push_error("Could not replace previous save: " + error_string(remove_error))
+			return false
+
+	var rename_error := DirAccess.rename_absolute(temp_abs, target_abs)
+	if rename_error != OK:
+		if had_previous_save and FileAccess.file_exists(BACKUP_PATH):
+			DirAccess.copy_absolute(backup_abs, target_abs)
+		_remove_file_absolute(temp_abs)
+		push_error("Could not finalize save file: " + error_string(rename_error))
+		return false
+	return true
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if _load_from_path(SAVE_PATH):
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+		push_warning("Primary save was invalid; restored the last valid backup.")
+		var target_abs := ProjectSettings.globalize_path(SAVE_PATH)
+		var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
+		_remove_file_absolute(target_abs)
+		DirAccess.copy_absolute(backup_abs, target_abs)
+		return
+	if FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(BACKUP_PATH):
+		push_warning("No valid save or backup was found; starting a new profile.")
+
+func _load_from_path(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		return
+		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if not load_from_data(parsed):
-		push_warning("Save file is unreadable or from an unsupported version; starting a new profile.")
+	file.close()
+	return load_from_data(parsed)
 
 func load_from_data(parsed: Variant) -> bool:
-	if not parsed is Dictionary or int(parsed.get("version", 0)) != SAVE_VERSION:
+	if not _is_valid_save_data(parsed):
 		return false
-	unlocked_world = clampi(int(parsed.get("unlocked_world", 0)), 0, GameCatalog.WORLDS.size() - 1)
-	current_world = clampi(int(parsed.get("current_world", 0)), 0, unlocked_world)
+	var data: Dictionary = parsed
+	unlocked_world = clampi(int(data.get("unlocked_world", 0)), 0, GameCatalog.WORLDS.size() - 1)
+	current_world = clampi(int(data.get("current_world", 0)), 0, unlocked_world)
 	completed_worlds.clear()
-	for item in parsed.get("completed_worlds", []):
-		var id := int(item)
-		if id >= 0 and id < GameCatalog.WORLDS.size() and not completed_worlds.has(id):
-			completed_worlds.append(id)
-	stars = maxi(0, int(parsed.get("stars", 0)))
-	gems = maxi(0, int(parsed.get("gems", 0)))
+	for item in data.get("completed_worlds", []):
+		var world_id := int(item)
+		if world_id >= 0 and world_id < GameCatalog.WORLDS.size() and not completed_worlds.has(world_id):
+			completed_worlds.append(world_id)
+	stars = maxi(0, int(data.get("stars", 0)))
+	gems = maxi(0, int(data.get("gems", 0)))
 	inventory.clear()
-	for item in parsed.get("inventory", []):
-		inventory.append(String(item))
-	language = "ar" if String(parsed.get("language", "ar")) == "ar" else "en"
-	text_scale = clampf(float(parsed.get("text_scale", 1.0)), 0.85, 1.5)
-	high_contrast = bool(parsed.get("high_contrast", false))
-	sound_enabled = bool(parsed.get("sound_enabled", true))
-	tutorial_seen = bool(parsed.get("tutorial_seen", false))
+	for item in data.get("inventory", []):
+		var item_id := String(item).strip_edges()
+		if not item_id.is_empty() and not inventory.has(item_id):
+			inventory.append(item_id)
+	language = String(data.get("language", "ar"))
+	text_scale = clampf(float(data.get("text_scale", 1.0)), 0.85, 1.5)
+	high_contrast = bool(data.get("high_contrast", false))
+	sound_enabled = bool(data.get("sound_enabled", true))
+	tutorial_seen = bool(data.get("tutorial_seen", false))
 	return true
+
+func _is_valid_save_data(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var data: Dictionary = value
+	if typeof(data.get("version", null)) != TYPE_INT or int(data.get("version", 0)) != SAVE_VERSION:
+		return false
+	for key in ["current_world", "unlocked_world", "stars", "gems"]:
+		if not _is_number(data.get(key, 0)):
+			return false
+	if data.has("completed_worlds"):
+		if not data.completed_worlds is Array:
+			return false
+		for item in data.completed_worlds:
+			if not _is_number(item):
+				return false
+	if data.has("inventory"):
+		if not data.inventory is Array:
+			return false
+		for item in data.inventory:
+			if typeof(item) != TYPE_STRING:
+				return false
+	if data.has("language") and (typeof(data.language) != TYPE_STRING or not ["ar", "en"].has(data.language)):
+		return false
+	if data.has("text_scale") and not _is_number(data.text_scale):
+		return false
+	for key in ["high_contrast", "sound_enabled", "tutorial_seen"]:
+		if data.has(key) and typeof(data[key]) != TYPE_BOOL:
+			return false
+	return true
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+func _remove_file_absolute(path: String) -> void:
+	if FileAccess.file_exists(path):
+		var error_code := DirAccess.remove_absolute(path)
+		if error_code != OK:
+			push_warning("Could not remove temporary file: " + error_string(error_code))
