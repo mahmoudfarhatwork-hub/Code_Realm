@@ -14,6 +14,15 @@ $ImportLog = Join-Path $ReportRoot "godot_editor_import.log"
 $TestLog = Join-Path $ReportRoot "godot_tests_current.log"
 $ReportPath = Join-Path $ReportRoot "V1_WINDOWS_TEST_REPORT.md"
 $Version = (& $GodotConsolePath --version 2>&1 | Out-String).Trim()
+if ($Version -notmatch '^4\.8(?:\.|$)') {
+    throw "Code Realm V1 requires Godot 4.8.x. Detected: $Version"
+}
+
+$DependencyScript = Join-Path $PSScriptRoot "prepare_limboai_windows.ps1"
+& $DependencyScript
+if ($LASTEXITCODE -ne 0) {
+    throw "LimboAI Windows dependency preparation failed."
+}
 
 $ImportOutput = (& $GodotConsolePath --headless --path $ProjectRoot --editor --import --quit 2>&1 | Out-String)
 $ImportExit = $LASTEXITCODE
