@@ -14,6 +14,8 @@ func _tick(delta: float) -> Status:
 	var navigation := agent.get("_agent") as NavigationAgent3D
 	if not is_instance_valid(target) or navigation == null:
 		return FAILURE
+	if target is PlayerController and (target as PlayerController).health <= 0:
+		return FAILURE
 
 	var attack_distance := maxf(0.0, float(agent.get("attack_distance")) + 0.35)
 	var offset := target.global_position - actor.global_position
