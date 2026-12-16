@@ -112,6 +112,15 @@ powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\run_v
 
 The check script verifies the Godot 4.8 version, re-downloads the pinned official archive and compares installed DLL hashes, imports the project, and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
 
+Before packaging, stage both provisioned LimboAI DLLs explicitly:
+
+```powershell
+git add GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
+git add GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
+```
+
+The delivery verifier rejects a Windows package if either DLL, its `.gdextension` mapping, or the pinned `v1.9.0` version is missing from the Git index and manifest.
+
 ## Getting involved
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROJECT_RULES.md](PROJECT_RULES.md) before making changes. Important architecture, curriculum, safety, platform, and release decisions should be documented.
