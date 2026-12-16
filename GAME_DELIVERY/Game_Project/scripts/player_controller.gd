@@ -29,9 +29,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var motion := event as InputEventMouseMotion
-		_camera_pivot.rotation.y -= motion.relative.x * 0.004
+		_camera_pivot.rotation.y -= motion.screen_relative.x * 0.004
 		_camera_pivot.rotation.x = clampf(
-			_camera_pivot.rotation.x - motion.relative.y * 0.004,
+			_camera_pivot.rotation.x - motion.screen_relative.y * 0.004,
 			deg_to_rad(-35.0),
 			deg_to_rad(45.0)
 		)
@@ -140,9 +140,12 @@ func _add_camera() -> void:
 	_camera_pivot.add_child(spring)
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
-	camera.position = Vector3(0, 0, 7)
+	# SpringArm3D positions its direct children at the spring endpoint.
+	camera.position = Vector3.ZERO
 	camera.rotation_degrees.x = -12.0
 	spring.add_child(camera)
+	# Prevent the spring shape from colliding with the player's own body.
+	spring.add_excluded_object(get_rid())
 	camera.current = true
 
 func _add_input_actions() -> void:
