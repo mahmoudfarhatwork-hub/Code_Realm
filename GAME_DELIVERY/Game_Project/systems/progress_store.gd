@@ -19,9 +19,19 @@ var text_scale: float = 1.0
 var high_contrast: bool = false
 var sound_enabled: bool = true
 var tutorial_seen: bool = false
+var save_path_override: String = ""
 
 func _ready() -> void:
 	load_game()
+
+func _primary_path() -> String:
+	return save_path_override if not save_path_override.is_empty() else SAVE_PATH
+
+func _temporary_path() -> String:
+	return _primary_path() + ".tmp"
+
+func _backup_path() -> String:
+	return _primary_path() + ".bak"
 
 func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
@@ -121,10 +131,13 @@ func to_save_data() -> Dictionary:
 	}
 
 func save_game() -> bool:
-	var target_abs := ProjectSettings.globalize_path(SAVE_PATH)
-	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
-	var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
-	var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	var primary_path := _primary_path()
+	var temporary_path := _temporary_path()
+	var backup_path := _backup_path()
+	var target_abs := ProjectSettings.globalize_path(primary_path)
+	var temp_abs := ProjectSettings.globalize_path(temporary_path)
+	var backup_abs := ProjectSettings.globalize_path(backup_path)
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		push_error("Could not open temporary save file: " + error_string(FileAccess.get_open_error()))
 		return false
@@ -138,7 +151,7 @@ func save_game() -> bool:
 		return false
 
 	# Read the temporary file back before replacing the last known-good save.
-	var verification_file := FileAccess.open(TEMP_PATH, FileAccess.READ)
+	var verification_file := FileAccess.open(temporary_path, FileAccess.READ)
 	if verification_file == null:
 		_remove_file_absolute(temp_abs)
 		return false
@@ -149,7 +162,7 @@ func save_game() -> bool:
 		push_error("Temporary save verification failed.")
 		return false
 
-	var had_previous_save := FileAccess.file_exists(SAVE_PATH)
+	var had_previous_save := FileAccess.file_exists(primary_path)
 	if had_previous_save:
 		_remove_file_absolute(backup_abs)
 		var copy_error := DirAccess.copy_absolute(target_abs, backup_abs)
@@ -165,7 +178,7 @@ func save_game() -> bool:
 
 	var rename_error := DirAccess.rename_absolute(temp_abs, target_abs)
 	if rename_error != OK:
-		if had_previous_save and FileAccess.file_exists(BACKUP_PATH):
+		if had_previous_save and FileAccess.file_exists(backup_path):
 			DirAccess.copy_absolute(backup_abs, target_abs)
 		_remove_file_absolute(temp_abs)
 		push_error("Could not finalize save file: " + error_string(rename_error))
@@ -173,16 +186,18 @@ func save_game() -> bool:
 	return true
 
 func load_game() -> void:
-	if _load_from_path(SAVE_PATH):
+	var primary_path := _primary_path()
+	var backup_path := _backup_path()
+	if _load_from_path(primary_path):
 		return
-	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+	if FileAccess.file_exists(backup_path) and _load_from_path(backup_path):
 		push_warning("Primary save was invalid; restored the last valid backup.")
-		var target_abs := ProjectSettings.globalize_path(SAVE_PATH)
-		var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
+		var target_abs := ProjectSettings.globalize_path(primary_path)
+		var backup_abs := ProjectSettings.globalize_path(backup_path)
 		_remove_file_absolute(target_abs)
 		DirAccess.copy_absolute(backup_abs, target_abs)
 		return
-	if FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(BACKUP_PATH):
+	if FileAccess.file_exists(primary_path) or FileAccess.file_exists(backup_path):
 		push_warning("No valid save or backup was found; starting a new profile.")
 
 func _load_from_path(path: String) -> bool:
