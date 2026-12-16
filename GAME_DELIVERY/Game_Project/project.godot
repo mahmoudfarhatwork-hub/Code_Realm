@@ -11,10 +11,10 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 ProgressStore="*res://systems/progress_store.gd"
-ExtensionBootstrap="*res://systems/extension_bootstrap.gd"
 
 [display]
 
+window/size/resizable=true
 window/size/viewport_width=1440
 window/size/viewport_height=900
 window/size/window_width_override=1280
