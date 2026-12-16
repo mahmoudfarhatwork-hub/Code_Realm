@@ -13,6 +13,7 @@ var health := 3
 var can_control := false
 var _was_moving := false
 var _animation_tree: AnimationTree
+var _animation_player: AnimationPlayer
 var _animation_playback: AnimationNodeStateMachinePlayback
 var _camera_pivot: Node3D
 
@@ -62,6 +63,10 @@ func set_talking(active: bool) -> void:
 func celebrate() -> void:
 	_travel_animation("Celebrate")
 
+func _on_animation_finished(animation_name: StringName) -> void:
+	if animation_name == "Celebrate":
+		_travel_animation("Walk" if _was_moving else "Idle")
+
 func take_damage(amount: int = 1) -> void:
 	health = maxi(0, health - maxi(0, amount))
 	health_changed.emit(health)
@@ -101,9 +106,12 @@ func _add_visual() -> void:
 	rig.position.y = 0.02
 	add_child(rig)
 	_animation_tree = rig.get_node_or_null("AnimationTree") as AnimationTree
+	_animation_player = rig.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if _animation_tree != null:
 		_animation_playback = _animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 		_animation_playback.start("Idle")
+	if _animation_player != null:
+		_animation_player.animation_finished.connect(_on_animation_finished)
 	set_meta("rig_summary", {"method": "rigid-part bone attachments", "source_skin_weights": false, "mapped_meshes": result.mapped_count, "unmapped_meshes": result.unmapped_count, "animation_states": ["Idle", "Walk", "Talk", "Celebrate"]})
 
 func _add_camera() -> void:
@@ -124,12 +132,18 @@ func _add_camera() -> void:
 	camera.current = true
 
 func _add_input_actions() -> void:
-	var map := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S}
+	var map := {
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"move_forward": [KEY_W, KEY_UP],
+		"move_back": [KEY_S, KEY_DOWN]
+	}
 	for action in map:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
+		for keycode in map[action]:
 			var event := InputEventKey.new()
-			event.physical_keycode = map[action]
+			event.physical_keycode = keycode
 			InputMap.action_add_event(action, event)
 	if not InputMap.has_action("jump"):
 		InputMap.add_action("jump")
