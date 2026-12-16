@@ -24,6 +24,7 @@ var _lesson_feedback: Label
 var _hud_world: Label
 var _hud_progress: Label
 var _status: Label
+var _tutorial_status: Label
 var _atlas_grid: GridContainer
 var _theme: Theme
 var _tr: Dictionary
@@ -78,6 +79,9 @@ func _apply_accessibility() -> void:
 		control.layout_direction = _root.layout_direction
 		if control.has_meta("base_font_size"):
 			control.add_theme_font_size_override("font_size", roundi(float(control.get_meta("base_font_size")) * ProgressStore.text_scale))
+	_theme.set_color("font_color", "Label", Color(0.91, 0.95, 1.0))
+	_theme.set_color("font_color", "Button", Color(0.93, 0.97, 1.0))
+	_theme.set_color("font_disabled_color", "Button", Color(0.42, 0.48, 0.57))
 	if ProgressStore.high_contrast:
 		_theme.set_color("font_color", "Label", Color.WHITE)
 		_theme.set_color("font_color", "Button", Color.WHITE)
@@ -314,6 +318,7 @@ func _build_tutorial() -> Control:
 	var column := _column(panel, 18)
 	_label(column, _t("welcome", "أهلاً بك في مملكة الشيفرة!"), 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(column, _t("onboarding", "تحرك بـ WASD، اقفز بمفتاح Space، اقترب من بوابة واضغط E. افتح خريطة العوالم بـ M، ثم أكمل المختبر لفتح العالم التالي. اجمع البلورات لاكتساب عناصر ومكافآت."), 20, Color(0.86, 0.91, 1.0))
+	_tutorial_status = _label(column, "", 16, Color(1.0, 0.72, 0.54))
 	_button(column, _t("lets_go", "هيا نبدأ"), func():
 		if ProgressStore.set_tutorial_seen(true):
 			show_hud()
@@ -382,6 +387,8 @@ func refresh(world_id: int) -> void:
 func set_status(message: String) -> void:
 	if _status != null:
 		_status.text = message
+	if _tutorial_status != null and _tutorial.visible:
+		_tutorial_status.text = message
 
 func _rebuild_for_language() -> void:
 	var active_screen := "menu"
