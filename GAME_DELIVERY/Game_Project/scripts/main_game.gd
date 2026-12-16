@@ -50,19 +50,28 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 		if ui != null:
 			ui.set_status("أكمل التحدي السابق لفتح هذا العالم.")
 		return false
+
+	# Prepare the required world scene before replacing the currently playable world.
+	var world_asset := _instantiate_world_asset(world_id)
+	if world_asset == null:
+		if ui != null:
+			ui.set_status("تعذر تحميل ملفات هذا العالم. لم يتم تغيير العالم الحالي.")
+		return false
+
+	var previous_world_root := _world_root
 	current_world_id = world_id
-	if is_instance_valid(_world_root):
-		_world_root.queue_free()
 	_world_root = Node3D.new()
 	_world_root.name = "World_" + String(GameCatalog.world(world_id).key)
 	add_child(_world_root)
-	_add_world_asset(world_id)
+	_world_root.add_child(world_asset)
 	_add_physics_props(world_id)
 	_add_pickups(world_id)
 	_add_mentor(world_id)
 	_add_npcs(world_id)
 	_add_enemy(world_id)
 	_update_portals()
+	if is_instance_valid(previous_world_root):
+		previous_world_root.queue_free()
 	if player != null:
 		player.global_position = Vector3(0, 0.2, 0)
 		player.velocity = Vector3.ZERO
@@ -226,21 +235,21 @@ func _build_ui() -> void:
 	ui.settings_changed.connect(_on_settings_changed)
 	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
 
-func _add_world_asset(world_id: int) -> void:
+func _instantiate_world_asset(world_id: int) -> Node3D:
 	var path := GameCatalog.world_model_path(world_id)
 	var model := _cached_model(path)
 	if model == null:
 		push_error("World model could not load: " + path)
-		return
+		return null
 	var instance := model.instantiate() as Node3D
 	if instance == null:
 		push_error("World model root is not Node3D: " + path)
-		return
+		return null
 	instance.name = "OriginalStaticWorldAsset"
 	instance.set_meta("source_asset_static", true)
 	instance.position.y = -0.05
 	instance.scale = Vector3.ONE * 0.95
-	_world_root.add_child(instance)
+	return instance
 
 func _add_mentor(world_id: int) -> void:
 	_mentor_body = NPCNavigation.new()
@@ -431,10 +440,15 @@ func _on_portal_entered(world_id: int) -> void:
 	_on_world_requested(world_id)
 
 func _on_world_requested(world_id: int) -> void:
-	if not ProgressStore.set_current_world(world_id):
-		ui.set_status("تعذر حفظ انتقال العالم. حاول مرة أخرى.")
+	var previous_world_id := ProgressStore.current_world
+	if not load_world(world_id):
+		ui.set_status("تعذر تحميل العالم. لم يتم تغيير تقدمك.")
 		return
-	load_world(world_id)
+	if not ProgressStore.set_current_world(world_id):
+		# The save failed: restore the previously selected world and its scene.
+		load_world(previous_world_id)
+		ui.set_status("تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق.")
+		return
 
 func _on_lesson_closed() -> void:
 	player.set_enabled(true)
