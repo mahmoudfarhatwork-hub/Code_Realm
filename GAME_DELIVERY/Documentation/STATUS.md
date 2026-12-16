@@ -25,7 +25,7 @@
 - Ten curriculum entries and deterministic ordered-token puzzles. These compare submitted instruction tokens; they do not execute Python, run arbitrary code, or provide a full code editor.
 - Local JSON progression containing current/unlocked worlds, completed worlds, stars, gems, inventory, language, display preferences, audio preference, and tutorial state.
 - Navigation mesh and `NavigationAgent3D` path queries; LimboAI BehaviorTrees for NPC wandering and enemy attack/chase/idle decisions; a pushable rigid-body prop, pickups, and audio cues.
-- One static supplied enemy visual per realm with a simple navigation-driven pursuit controller, player health, and cooldown-based contact damage.
+- One static supplied enemy visual per realm with a LimboAI attack/chase/idle BehaviorTree, Godot navigation pathfinding, player health, and cooldown-based contact damage. This remains a basic encounter prototype, not a finished combat system.
 - Procedural rigid-part runtime rigs and a small Idle/Walk/Talk/Celebrate animation state machine. These are visual approximations and are not professional weighted character rigs.
 - Supplied GLB files remain preserved as static source assets.
 
