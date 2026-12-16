@@ -177,7 +177,7 @@ func _refresh_atlas() -> void:
 		var open := id <= ProgressStore.unlocked_world
 		var complete := ProgressStore.completed_worlds.has(id)
 		var name := String(item.name_ar if ProgressStore.language == "ar" else item.name)
-		var state := "✓" if complete else ("متاح" if open and ProgressStore.language == "ar" else "OPEN" if open else "🔒")
+		var state := _t("completed", "مكتمل") if complete else (_t("world_open", "متاح") if open else "🔒")
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(340, 70)
 		button.text = "%02d  %s    %s" % [id + 1, name, state]
