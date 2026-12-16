@@ -89,7 +89,9 @@ func _run() -> void:
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
 	_check(app.find_child("RealmEnemy_01", true, false) is RealmEnemy, "runtime creates a navigation-driven enemy per world")
 	var limbo_enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
-	_check(limbo_enemy != null and limbo_enemy.get_node_or_null("LimboAI") is BTPlayer, "runtime attaches an active LimboAI BTPlayer to the enemy")
+	var enemy_bt_player := limbo_enemy.get_node_or_null("LimboAI") as BTPlayer if limbo_enemy != null else null
+	_check(enemy_bt_player != null, "runtime attaches an active LimboAI BTPlayer to the enemy")
+	_check(enemy_bt_player != null and enemy_bt_player.get_bt_instance() != null, "enemy LimboAI behavior tree successfully instantiates with its agent")
 	var enemy_visual := app.find_child("OriginalStaticEnemyAsset", true, false)
 	_check(enemy_visual != null and bool(enemy_visual.get_meta("source_asset_static", false)), "enemy source GLB remains a separate static visual")
 	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
@@ -102,7 +104,9 @@ func _run() -> void:
 		enemy.position = Vector3(6.0, 0.1, 5.8)
 	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
 	var limbo_mentor := app.find_child("MentorNPC", true, false) as NPCNavigation
-	_check(limbo_mentor != null and limbo_mentor.get_node_or_null("LimboAI") is BTPlayer, "runtime attaches a LimboAI wander tree to the mentor")
+	var mentor_bt_player := limbo_mentor.get_node_or_null("LimboAI") as BTPlayer if limbo_mentor != null else null
+	_check(mentor_bt_player != null, "runtime attaches a LimboAI wander tree to the mentor")
+	_check(mentor_bt_player != null and mentor_bt_player.get_bt_instance() != null, "mentor LimboAI wander tree successfully instantiates with its agent")
 	if player != null:
 		var rig := player.get_node_or_null("PlayerHumanoidRig")
 		_check(rig != null and rig.get_node_or_null("Skeleton3D") is Skeleton3D, "segmented source character builds a separate humanoid skeleton")
