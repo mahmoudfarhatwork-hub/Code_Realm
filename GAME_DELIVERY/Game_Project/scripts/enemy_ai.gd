@@ -4,7 +4,7 @@ class_name RealmEnemy
 
 signal damaged_player(remaining_health: int)
 
-const LimboAIFactory = preload("res://systems/limbo_ai_factory.gd")
+const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 
 @export var walk_speed := 1.25
 @export var attack_distance := 1.15
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_agent.target_desired_distance = attack_distance
 	add_child(_agent)
 
-	_limbo_player = LimboAIFactory.attach_player(self, LimboAIFactory.make_enemy_tree())
+	_limbo_player = _LimboAIFactoryScript.attach_player(self, _LimboAIFactoryScript.make_enemy_tree())
 
 
 func _process(delta: float) -> void:
