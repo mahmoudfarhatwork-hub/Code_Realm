@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ProgressStoreScript = preload("res://systems/progress_store.gd")
-const LimboAIFactory = preload("res://systems/limbo_ai_factory.gd")
+const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 
 var _passed := 0
 var _failed := 0
@@ -20,10 +20,10 @@ func _run() -> void:
 	_check(ClassDB.class_exists("BTSelector"), "LimboAI selector native class registers")
 	_check(ClassDB.class_exists("BTSequence"), "LimboAI sequence native class registers")
 	_check(ClassDB.class_exists("LimboHSM"), "LimboAI hierarchical state-machine class registers")
-	var enemy_tree_probe: BehaviorTree = LimboAIFactory.make_enemy_tree()
+	var enemy_tree_probe: BehaviorTree = _LimboAIFactoryScript.make_enemy_tree()
 	_check(enemy_tree_probe != null and enemy_tree_probe.root_task is BTSelector, "enemy AI builds a LimboAI selector tree")
 	_check(enemy_tree_probe != null and enemy_tree_probe.root_task.get_child_count() == 3, "enemy tree includes attack, chase, and idle branches")
-	var npc_tree_probe: BehaviorTree = LimboAIFactory.make_npc_tree()
+	var npc_tree_probe: BehaviorTree = _LimboAIFactoryScript.make_npc_tree()
 	_check(npc_tree_probe != null and npc_tree_probe.root_task is BTAction, "NPC AI builds a LimboAI wander action")
 	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
 	for id in GameCatalog.WORLDS.size():
