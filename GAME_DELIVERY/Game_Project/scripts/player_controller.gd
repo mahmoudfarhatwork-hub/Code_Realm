@@ -150,22 +150,23 @@ func _add_input_actions() -> void:
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
 		"move_forward": [KEY_W, KEY_UP],
-		"move_back": [KEY_S, KEY_DOWN]
+		"move_back": [KEY_S, KEY_DOWN],
+		"jump": [KEY_SPACE],
+		"interact": [KEY_E]
 	}
 	for action in map:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
 		for keycode in map[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = keycode
-			InputMap.action_add_event(action, event)
-	if not InputMap.has_action("jump"):
-		InputMap.add_action("jump")
-		var jump_event := InputEventKey.new()
-		jump_event.physical_keycode = KEY_SPACE
-		InputMap.action_add_event("jump", jump_event)
-	if not InputMap.has_action("interact"):
-		InputMap.add_action("interact")
-		var interact_event := InputEventKey.new()
-		interact_event.physical_keycode = KEY_E
-		InputMap.action_add_event("interact", interact_event)
+			_ensure_physical_key(StringName(action), int(keycode))
+
+
+func _ensure_physical_key(action: StringName, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventKey:
+			var key_event := existing as InputEventKey
+			if key_event.physical_keycode == keycode or key_event.keycode == keycode:
+				return
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	InputMap.action_add_event(action, event)
