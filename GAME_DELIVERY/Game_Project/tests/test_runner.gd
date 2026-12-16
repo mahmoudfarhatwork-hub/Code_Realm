@@ -73,6 +73,16 @@ func _run() -> void:
 	var player := app.get_node_or_null("Player") as PlayerController
 	_check(player != null, "runtime creates a physics player")
 	if player != null:
+		var camera_pivot := player.get_node_or_null("CameraPivot") as Node3D
+		var spring_arm := camera_pivot.get_node_or_null("SpringArm3D") as SpringArm3D if camera_pivot != null else null
+		var camera := spring_arm.get_node_or_null("Camera3D") as Camera3D if spring_arm != null else null
+		_check(spring_arm != null and camera != null and camera.get_parent() == spring_arm, "third-person camera is a direct child of SpringArm3D")
+		_check(spring_arm != null and is_equal_approx(spring_arm.spring_length, 7.0), "third-person spring arm has the configured follow distance")
+		if spring_arm != null:
+			var player_is_excluded := spring_arm.remove_excluded_object(player.get_rid())
+			_check(player_is_excluded, "spring arm excludes the player's own collider")
+			if player_is_excluded:
+				spring_arm.add_excluded_object(player.get_rid())
 		_check(_has_physical_key("move_left", KEY_A) and _has_physical_key("move_left", KEY_LEFT), "desktop left movement binds A and Left Arrow")
 		_check(_has_physical_key("move_right", KEY_D) and _has_physical_key("move_right", KEY_RIGHT), "desktop right movement binds D and Right Arrow")
 		_check(_has_physical_key("move_forward", KEY_W) and _has_physical_key("move_forward", KEY_UP), "desktop forward movement binds W and Up Arrow")
