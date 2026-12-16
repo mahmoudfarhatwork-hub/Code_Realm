@@ -138,6 +138,44 @@ with manifest.open(newline="", encoding="utf-8-sig") as source:
 for missing in sorted(tracked_delivery - listed):
     errors.append(f"Staged delivery file omitted from manifest: {missing}")
 
+# A Windows V1 package with the GDExtension descriptor but without both native
+# libraries is not runnable. Require the verified binaries in the staged index.
+required_runtime_paths = (
+    "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll",
+    "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll",
+)
+for runtime_path in required_runtime_paths:
+    if runtime_path not in selected_entries:
+        errors.append(f"Required Windows V1 runtime library is not staged in Git: {runtime_path}")
+        continue
+    runtime_data = blobs[selected_entries[runtime_path][1]]
+    if not runtime_data:
+        errors.append(f"Required Windows V1 runtime library is empty: {runtime_path}")
+    manifest_path = runtime_path.removeprefix("GAME_DELIVERY/")
+    if manifest_path not in listed:
+        errors.append(f"Required Windows V1 runtime library is absent from the manifest: {manifest_path}")
+
+extension_path = "GAME_DELIVERY/Game_Project/addons/limboai/bin/limboai.gdextension"
+extension_entry = selected_entries.get(extension_path)
+if extension_entry is None:
+    errors.append("LimboAI .gdextension descriptor is not staged in Git.")
+else:
+    extension_text = blobs[extension_entry[1]].decode("utf-8", errors="replace")
+    expected_libraries = (
+        'windows.debug.x86_64 = "res://addons/limboai/bin/liblimboai.windows.editor.x86_64.dll"',
+        'windows.release.x86_64 = "res://addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"',
+    )
+    for library_line in expected_libraries:
+        if library_line not in extension_text:
+            errors.append(f"LimboAI descriptor is missing required Windows mapping: {library_line}")
+
+version_path = "GAME_DELIVERY/Game_Project/addons/limboai/version.txt"
+version_entry = selected_entries.get(version_path)
+if version_entry is None:
+    errors.append("LimboAI version.txt is not staged in Git.")
+elif blobs[version_entry[1]].decode("utf-8", errors="replace").strip() != "v1.9.0":
+    errors.append("Staged LimboAI addon version is not the pinned v1.9.0 release.")
+
 if errors:
     print("DELIVERY_VERIFY=FAIL")
     for error in errors:
