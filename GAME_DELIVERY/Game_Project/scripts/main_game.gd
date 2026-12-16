@@ -28,7 +28,6 @@ func _ready() -> void:
 	_build_ui()
 	load_world(ProgressStore.current_world, true)
 	ui.show_menu()
-	ProgressStore.progress_changed.connect(_refresh_hud)
 	set_process_unhandled_input(true)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -439,6 +438,7 @@ func _on_world_requested(world_id: int) -> void:
 
 func _on_lesson_closed() -> void:
 	player.set_enabled(true)
+	player.set_talking(false)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
 	_mentor_close = false
