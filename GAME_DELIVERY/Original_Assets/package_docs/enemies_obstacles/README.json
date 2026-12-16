@@ -1,0 +1,21 @@
+{
+  "collection": "Enemies & Obstacles V1",
+  "total_assets": 30,
+  "enemy_characters": 12,
+  "traversal_obstacles": 10,
+  "hazard_and_puzzle_props": 8,
+  "format": "GLB / glTF binary",
+  "included": [
+    "30 individual GLB files",
+    "combined preview GLB",
+    "named mesh components",
+    "basic PBR materials"
+  ],
+  "design_note": "Stylized fictional game assets; obstacles and hazards are abstract gameplay props, not real-world devices.",
+  "limitations": [
+    "static models; no rigging or animation",
+    "no collision meshes or gameplay logic",
+    "no LODs or texture atlases",
+    "prototype low-poly quality, not final commercial polish"
+  ]
+}

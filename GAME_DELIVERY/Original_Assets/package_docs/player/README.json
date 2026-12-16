@@ -1,0 +1,31 @@
+{
+  "asset": "Player Character V1",
+  "version": "1.0",
+  "format": "glTF Binary (.glb)",
+  "units": "meters (approximate)",
+  "orientation": "Z-up; character faces +Y",
+  "style": "stylized low-poly sci-fi adventurer / programming-world explorer",
+  "minimum_scope": "1 base player character",
+  "included": [
+    "separate named mesh parts",
+    "PBR base materials",
+    "helmet and visor",
+    "chest armor",
+    "backpack",
+    "boots",
+    "utility details"
+  ],
+  "not_included": [
+    "skeletal rig",
+    "animations",
+    "custom UV texture maps",
+    "facial blendshapes",
+    "LOD variants"
+  ],
+  "recommended_next_steps": [
+    "inspect/import in Blender",
+    "merge or rig mesh parts",
+    "create humanoid armature",
+    "test scale and materials in target engine"
+  ]
+}

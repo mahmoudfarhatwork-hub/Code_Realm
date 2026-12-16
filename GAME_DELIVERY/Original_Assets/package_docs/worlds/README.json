@@ -1,0 +1,126 @@
+{
+  "collection": "Ten World Environment Kits V1",
+  "world_count": 10,
+  "counted_environment_assets": 255,
+  "format": "GLB / glTF binary",
+  "orientation": "Z-up",
+  "asset_definition": "Each counted asset is a named modular mesh cluster; multiple component meshes may form one asset.",
+  "worlds": [
+    {
+      "world": "Foundations & Logic",
+      "file": "01_foundations.glb",
+      "landmarks": 1,
+      "hub_assets": 5,
+      "exploration_assets": 10,
+      "gates": 1,
+      "workshops": 1,
+      "total": 18
+    },
+    {
+      "world": "Programming Languages",
+      "file": "02_languages.glb",
+      "landmarks": 2,
+      "hub_assets": 6,
+      "exploration_assets": 12,
+      "gates": 1,
+      "workshops": 2,
+      "total": 23
+    },
+    {
+      "world": "Web Kingdom",
+      "file": "03_web_kingdom.glb",
+      "landmarks": 2,
+      "hub_assets": 8,
+      "exploration_assets": 15,
+      "gates": 2,
+      "workshops": 2,
+      "total": 29
+    },
+    {
+      "world": "Mobile City",
+      "file": "04_mobile_city.glb",
+      "landmarks": 2,
+      "hub_assets": 8,
+      "exploration_assets": 15,
+      "gates": 2,
+      "workshops": 2,
+      "total": 29
+    },
+    {
+      "world": "Desktop Empire",
+      "file": "05_desktop_empire.glb",
+      "landmarks": 2,
+      "hub_assets": 6,
+      "exploration_assets": 12,
+      "gates": 1,
+      "workshops": 2,
+      "total": 23
+    },
+    {
+      "world": "Automation Frontier",
+      "file": "06_automation.glb",
+      "landmarks": 1,
+      "hub_assets": 5,
+      "exploration_assets": 10,
+      "gates": 1,
+      "workshops": 1,
+      "total": 18
+    },
+    {
+      "world": "Gamecraft Realms",
+      "file": "07_gamecraft.glb",
+      "landmarks": 2,
+      "hub_assets": 8,
+      "exploration_assets": 15,
+      "gates": 2,
+      "workshops": 3,
+      "total": 30
+    },
+    {
+      "world": "Data & AI Lands",
+      "file": "08_data_ai.glb",
+      "landmarks": 2,
+      "hub_assets": 6,
+      "exploration_assets": 12,
+      "gates": 1,
+      "workshops": 2,
+      "total": 23
+    },
+    {
+      "world": "Systems & Infrastructure",
+      "file": "09_systems.glb",
+      "landmarks": 2,
+      "hub_assets": 6,
+      "exploration_assets": 12,
+      "gates": 1,
+      "workshops": 2,
+      "total": 23
+    },
+    {
+      "world": "Software Engineering Citadel",
+      "file": "10_software_citadel.glb",
+      "landmarks": 3,
+      "hub_assets": 10,
+      "exploration_assets": 20,
+      "gates": 3,
+      "workshops": 3,
+      "total": 39
+    }
+  ],
+  "included": [
+    "10 independent world GLB files",
+    "combined overview GLB",
+    "named mesh components",
+    "basic PBR materials",
+    "distinct palette per world"
+  ],
+  "not_included": [
+    "terrain sculpting and foliage systems",
+    "collision setup",
+    "navigation meshes",
+    "lighting bake",
+    "optimized LODs",
+    "gameplay scripting"
+  ],
+  "quality_note": "Procedural low-poly blockout asset kits. They meet the requested asset counts but are not final polished commercial environments."
+}

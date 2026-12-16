@@ -4,7 +4,9 @@
 
 Code Realm is an Arabic-first, online 3D learning RPG designed to take players from zero programming knowledge to the ability to design, build, test, and present real software projects.
 
-> **Project status:** Foundation / pre-production. This repository currently contains product, curriculum, world, and technical blueprints. It does not yet contain a playable game or a production backend.
+> **Project status:** Early playable foundation, still in active development. The `GAME_DELIVERY/Game_Project` folder now contains a Godot 4.8 vertical slice with 10 connected realm scenes, a player controller, lesson tile challenges, progression/save data, navigation, physics props, generated sound effects, UI, and runtime-derived humanoid animation systems. This is not a complete game or production-ready release; see `GAME_DELIVERY/Documentation/STATUS.md` for verified coverage and remaining work.
+
+The development branch is `development/full-game`. The original downloaded archives are preserved in `GAME_DELIVERY/Original_Assets`; model source files remain static. Runtime rigs and animation clips are generated separately and do not modify the source GLBs.
 
 ## Product at a glance
 

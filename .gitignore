@@ -22,6 +22,8 @@ Thumbs.db
 *.temp
 /tmp/
 /temp/
+/outputs/
+/work/
 
 # Secrets and local configuration
 .env

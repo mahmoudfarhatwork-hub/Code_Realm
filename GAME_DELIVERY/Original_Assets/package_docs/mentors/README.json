@@ -1,0 +1,74 @@
+{
+  "collection": "Ten 3D Mentor Characters V1",
+  "count": 10,
+  "format": "GLB / glTF binary",
+  "orientation": "Z-up; forward +Y",
+  "style": "stylized low-poly fantasy/technology mentors",
+  "characters": [
+    {
+      "file": "01_foundations_logic.glb",
+      "name": "Logic Sage",
+      "world": "01_foundations_logic"
+    },
+    {
+      "file": "02_programming_languages.glb",
+      "name": "Language Artisan",
+      "world": "02_programming_languages"
+    },
+    {
+      "file": "03_web_kingdom.glb",
+      "name": "Web Architect",
+      "world": "03_web_kingdom"
+    },
+    {
+      "file": "04_mobile_city.glb",
+      "name": "Mobile Innovator",
+      "world": "04_mobile_city"
+    },
+    {
+      "file": "05_desktop_empire.glb",
+      "name": "Desktop Engineer",
+      "world": "05_desktop_empire"
+    },
+    {
+      "file": "06_automation_frontier.glb",
+      "name": "Automation Ranger",
+      "world": "06_automation_frontier"
+    },
+    {
+      "file": "07_gamecraft_realms.glb",
+      "name": "Gamecraft Mentor",
+      "world": "07_gamecraft_realms"
+    },
+    {
+      "file": "08_data_ai_lands.glb",
+      "name": "Data Oracle",
+      "world": "08_data_ai_lands"
+    },
+    {
+      "file": "09_systems_infrastructure.glb",
+      "name": "Systems Warden",
+      "world": "09_systems_infrastructure"
+    },
+    {
+      "file": "10_software_engineering.glb",
+      "name": "Software Architect",
+      "world": "10_software_engineering"
+    }
+  ],
+  "included": [
+    "separate named mesh parts",
+    "basic PBR materials",
+    "domain-specific color identity",
+    "individual GLB per mentor",
+    "combined preview GLB"
+  ],
+  "not_included": [
+    "skeletal rigging",
+    "animations",
+    "custom UV texture maps",
+    "facial blendshapes",
+    "LOD variants"
+  ],
+  "status": "prototype asset pack; inspect and optimize in Blender and target engine before production"
+}

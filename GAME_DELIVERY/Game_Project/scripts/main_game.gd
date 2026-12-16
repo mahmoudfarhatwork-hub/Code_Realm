@@ -1,0 +1,482 @@
+extends Node3D
+
+const PlayerScript = preload("res://scripts/player_controller.gd")
+const NpcScript = preload("res://scripts/npc_navigation.gd")
+const PortalScript = preload("res://scripts/portal.gd")
+const PickupScript = preload("res://scripts/pickup.gd")
+const EnemyScript = preload("res://scripts/enemy_ai.gd")
+
+var player: PlayerController
+var ui: GameUI
+var audio: Node
+var current_world_id := 0
+var _world_root: Node3D
+var _portal_root: Node3D
+var _mentor_body: NPCNavigation
+var _mentor_close := false
+var _navigation_region: NavigationRegion3D
+var _world_instances: Dictionary = {}
+
+func _ready() -> void:
+	randomize()
+	_ensure_map_input()
+	_build_environment()
+	_build_nav_mesh()
+	_build_portals()
+	_build_player()
+	_build_audio()
+	_build_ui()
+	load_world(ProgressStore.current_world, true)
+	ui.show_menu()
+	ProgressStore.progress_changed.connect(_refresh_hud)
+	set_process_unhandled_input(true)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_atlas") and ui != null:
+		ui.show_atlas()
+		player.set_enabled(false)
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_cancel") and ui != null:
+		if ui.is_lesson_visible():
+			ui.show_hud()
+			player.set_enabled(true)
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("interact") and _mentor_close:
+		_open_lesson()
+
+func load_world(world_id: int, initial: bool = false) -> bool:
+	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
+		return false
+	if world_id > ProgressStore.unlocked_world:
+		if ui != null:
+			ui.set_status("أكمل التحدي السابق لفتح هذا العالم.")
+		return false
+	current_world_id = world_id
+	ProgressStore.current_world = world_id
+	if is_instance_valid(_world_root):
+		_world_root.queue_free()
+	_world_root = Node3D.new()
+	_world_root.name = "World_" + String(GameCatalog.world(world_id).key)
+	add_child(_world_root)
+	_add_world_asset(world_id)
+	_add_physics_props(world_id)
+	_add_pickups(world_id)
+	_add_mentor(world_id)
+	_add_npcs(world_id)
+	_add_enemy(world_id)
+	_update_portals()
+	if player != null:
+		player.global_position = Vector3(0, 0.2, 0)
+		player.velocity = Vector3.ZERO
+	if ui != null:
+		ui.refresh(world_id)
+		if not initial:
+			ui.show_hud()
+			player.set_enabled(true)
+	if audio != null:
+		audio.call("play_sfx", "travel")
+	return true
+
+func _build_environment() -> void:
+	var environment := WorldEnvironment.new()
+	var resource := Environment.new()
+	resource.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.035, 0.09, 0.21)
+	sky_material.sky_horizon_color = Color(0.3, 0.53, 0.71)
+	sky_material.ground_bottom_color = Color(0.03, 0.075, 0.09)
+	sky_material.ground_horizon_color = Color(0.28, 0.43, 0.45)
+	sky.sky_material = sky_material
+	resource.sky = sky
+	resource.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	resource.ambient_light_color = Color(0.48, 0.61, 0.78)
+	resource.ambient_light_energy = 0.72
+	resource.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.environment = resource
+	add_child(environment)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-51, -32, 0)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	add_child(sun)
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "SharedGround"
+	var floor_mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(44, 0.4, 44)
+	floor_mesh.mesh = box
+	floor_mesh.position.y = -0.25
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.105, 0.27, 0.24)
+	mat.roughness = 0.92
+	floor_mesh.material_override = mat
+	floor_body.add_child(floor_mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box.size
+	collision.shape = shape
+	collision.position = floor_mesh.position
+	floor_body.add_child(collision)
+	add_child(floor_body)
+	var accent_ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 10.6
+	torus.outer_radius = 10.8
+	accent_ring.mesh = torus
+	accent_ring.position.y = 0.02
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(0.15, 0.55, 0.68, 0.55)
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	accent_ring.material_override = ring_material
+	add_child(accent_ring)
+
+func _build_nav_mesh() -> void:
+	_navigation_region = NavigationRegion3D.new()
+	_navigation_region.name = "HubNavigation"
+	var navmesh := NavigationMesh.new()
+	navmesh.agent_radius = 0.35
+	navmesh.agent_height = 1.8
+	navmesh.vertices = PackedVector3Array([
+		Vector3(-19, 0.02, -19), Vector3(-19, 0.02, 19),
+		Vector3(19, 0.02, 19), Vector3(19, 0.02, -19)
+	])
+	navmesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	_navigation_region.navigation_mesh = navmesh
+	add_child(_navigation_region)
+
+func _build_portals() -> void:
+	_portal_root = Node3D.new()
+	_portal_root.name = "WorldPortals"
+	add_child(_portal_root)
+	for item in GameCatalog.WORLDS:
+		var id := int(item.id)
+		var angle := TAU * float(id) / float(GameCatalog.WORLDS.size())
+		var position := Vector3(cos(angle) * 12.2, 0.0, sin(angle) * 12.2)
+		var portal := Area3D.new()
+		portal.name = "Portal_%02d_%s" % [id + 1, String(item.key)]
+		portal.position = position
+		portal.set_script(PortalScript)
+		portal.world_id = id
+		var collision := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = 1.65
+		collision.shape = shape
+		collision.position.y = 1.0
+		portal.add_child(collision)
+		var column := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.66
+		cylinder.bottom_radius = 0.72
+		cylinder.height = 2.25
+		column.mesh = cylinder
+		column.position.y = 1.12
+		var color := Color.from_hsv(float(id) / 10.0, 0.56, 0.88)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color.darkened(0.45)
+		material.metallic = 0.2
+		material.roughness = 0.34
+		column.material_override = material
+		portal.add_child(column)
+		var portal_ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.65
+		torus.outer_radius = 0.78
+		portal_ring.mesh = torus
+		portal_ring.position.y = 2.25
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = color.lightened(0.28)
+		glow.emission_enabled = true
+		glow.emission = color
+		portal_ring.material_override = glow
+		portal.add_child(portal_ring)
+		var label := Label3D.new()
+		label.text = String(item.name_ar)
+		label.position.y = 3.0
+		label.font_size = 30
+		label.outline_size = 4
+		portal.add_child(label)
+		portal.entered.connect(_on_portal_entered)
+		_portal_root.add_child(portal)
+
+func _build_player() -> void:
+	player = PlayerController.new()
+	player.position = Vector3(0, 0.2, 0)
+	player.set_script(PlayerScript)
+	add_child(player)
+	player.jumped.connect(func():
+		if audio != null:
+			audio.call("play_sfx", "jump")
+	)
+
+func _build_audio() -> void:
+	audio = Node.new()
+	audio.name = "AudioManager"
+	audio.set_script(load("res://systems/audio_manager.gd"))
+	add_child(audio)
+
+func _build_ui() -> void:
+	ui = GameUI.new()
+	add_child(ui)
+	ui.start_requested.connect(_on_start)
+	ui.atlas_requested.connect(func(): player.set_enabled(false))
+	ui.world_requested.connect(_on_world_requested)
+	ui.lesson_requested.connect(_open_lesson)
+	ui.lesson_submitted.connect(_on_lesson_submitted)
+	ui.lesson_closed.connect(_on_lesson_closed)
+	ui.settings_changed.connect(_on_settings_changed)
+	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
+
+func _add_world_asset(world_id: int) -> void:
+	var path := GameCatalog.world_model_path(world_id)
+	var model := _cached_model(path)
+	if model == null:
+		push_error("World model could not load: " + path)
+		return
+	var instance := model.instantiate() as Node3D
+	if instance == null:
+		push_error("World model root is not Node3D: " + path)
+		return
+	instance.name = "OriginalStaticWorldAsset"
+	instance.set_meta("source_asset_static", true)
+	instance.position.y = -0.05
+	instance.scale = Vector3.ONE * 0.95
+	_world_root.add_child(instance)
+
+func _add_mentor(world_id: int) -> void:
+	_mentor_body = NPCNavigation.new()
+	_mentor_body.name = "MentorNPC"
+	_mentor_body.set_script(NpcScript)
+	_mentor_body.position = Vector3(-3.2, 0.15, 2.2)
+	_mentor_body.walk_speed = 1.15
+	_world_root.add_child(_mentor_body)
+	var path := GameCatalog.mentor_model_path(world_id)
+	var packed := _cached_model(path)
+	if packed == null:
+		return
+	var source := packed.instantiate() as Node3D
+	if source == null:
+		return
+	var result := HumanoidAutoRigger.build(source)
+	var rig := result.root as Node3D
+	rig.name = "MentorHumanoidRig"
+	rig.scale = Vector3.ONE * 0.66
+	rig.position.y = -0.85
+	_mentor_body.add_child(rig)
+	var mentor_face := FacialAnimationController.new()
+	mentor_face.name = "FacialAnimation"
+	rig.add_child(mentor_face)
+	rig.set_meta("face_capabilities", mentor_face.configure(rig))
+	_mentor_body.set_rig_animation(rig)
+	_mentor_body.set_active(true)
+	var sensor := Area3D.new()
+	sensor.name = "TalkRange"
+	var collision := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 2.4
+	collision.shape = sphere
+	collision.position.y = 0.9
+	sensor.add_child(collision)
+	sensor.body_entered.connect(func(body: Node3D):
+		if body == player:
+			_mentor_close = true
+			ui.set_status("اضغط E للتحدث إلى المرشد وبدء التحدي.")
+	)
+	sensor.body_exited.connect(func(body: Node3D):
+		if body == player:
+			_mentor_close = false
+			ui.set_status("WASD للحركة • Space للقفز • E للتفاعل • M للخريطة")
+	)
+	_mentor_body.add_child(sensor)
+
+func _add_npcs(world_id: int) -> void:
+	var files := DirAccess.get_files_at("res://assets/models/npcs")
+	files.sort()
+	var model_paths: Array[String] = []
+	for file_name in files:
+		if String(file_name).to_lower().ends_with(".glb"):
+			model_paths.append("res://assets/models/npcs/" + String(file_name))
+	for slot in 4:
+		var model_index := world_id * 4 + slot
+		if model_index >= model_paths.size():
+			break
+		var npc := NPCNavigation.new()
+		npc.name = "NPC_%02d" % (model_index + 1)
+		npc.set_script(NpcScript)
+		npc.position = Vector3(-5.2 + float(slot) * 3.4, 0.15, 5.4)
+		npc.walk_speed = 0.9 + float(slot % 3) * 0.18
+		_world_root.add_child(npc)
+		var packed := _cached_model(model_paths[model_index])
+		if packed == null:
+			continue
+		var source := packed.instantiate() as Node3D
+		if source == null:
+			continue
+		var result := HumanoidAutoRigger.build(source)
+		var rig := result.root as Node3D
+		rig.name = "NPCVisualRig"
+		rig.scale = Vector3.ONE * 0.56
+		rig.position.y = -0.8
+		npc.add_child(rig)
+		var face := FacialAnimationController.new()
+		face.name = "FacialAnimation"
+		rig.add_child(face)
+		rig.set_meta("face_capabilities", face.configure(rig))
+		npc.set_rig_animation(rig)
+		npc.set_active(true)
+
+func _add_enemy(world_id: int) -> void:
+	var enemy := RealmEnemy.new()
+	enemy.name = "RealmEnemy_%02d" % (world_id + 1)
+	enemy.set_script(EnemyScript)
+	enemy.position = Vector3(6.0, 0.1, 5.8)
+	enemy.target = player
+	_world_root.add_child(enemy)
+	var model_path := "res://assets/models/enemies_obstacles/enemy_%02d.glb" % (world_id + 1)
+	var packed := _cached_model(model_path)
+	if packed == null:
+		return
+	var visual := packed.instantiate() as Node3D
+	if visual == null:
+		return
+	visual.name = "OriginalStaticEnemyAsset"
+	visual.set_meta("source_asset_static", true)
+	visual.scale = Vector3.ONE * 0.72
+	enemy.add_child(visual)
+
+func _add_physics_props(world_id: int) -> void:
+	var crate := RigidBody3D.new()
+	crate.name = "PushableSupplyCrate"
+	crate.position = Vector3(3.0, 0.62, 1.8)
+	crate.mass = 3.0
+	crate.linear_damp = 1.1
+	crate.angular_damp = 2.0
+	var mesh := MeshInstance3D.new()
+	var cube := BoxMesh.new()
+	cube.size = Vector3(1.15, 1.15, 1.15)
+	mesh.mesh = cube
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color.from_hsv(float(world_id) / 10.0, 0.52, 0.82)
+	material.roughness = 0.7
+	mesh.material_override = material
+	crate.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = cube.size
+	collision.shape = shape
+	crate.add_child(collision)
+	_world_root.add_child(crate)
+
+func _add_pickups(world_id: int) -> void:
+	for index in 4:
+		var pickup := Area3D.new()
+		pickup.set_script(PickupScript)
+		pickup.item_id = "crystal_%02d_%d" % [world_id, index]
+		pickup.name = "CrystalPickup_%d" % index
+		pickup.position = Vector3(4.2 + float(index % 2) * 1.3, 0.8, -3.5 + float(index / 2) * 1.45)
+		var shape := CollisionShape3D.new()
+		var sphere_shape := SphereShape3D.new()
+		sphere_shape.radius = 0.7
+		shape.shape = sphere_shape
+		pickup.add_child(shape)
+		var mesh := MeshInstance3D.new()
+		var sphere_mesh := SphereMesh.new()
+		sphere_mesh.radius = 0.36
+		sphere_mesh.height = 0.72
+		mesh.mesh = sphere_mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.45, 0.95, 1.0)
+		mat.emission_enabled = true
+		mat.emission = Color(0.08, 0.62, 0.95)
+		mesh.material_override = mat
+		pickup.add_child(mesh)
+		pickup.collected.connect(func(item: String):
+			ui.set_status("جمعت البلورة: " + item)
+			ui.refresh(current_world_id)
+			audio.call("play_sfx", "collect")
+		)
+		_world_root.add_child(pickup)
+
+func _cached_model(path: String) -> PackedScene:
+	if not _world_instances.has(path):
+		var loaded := load(path)
+		if loaded is PackedScene:
+			_world_instances[path] = loaded
+		else:
+			push_error("Expected GLB PackedScene at " + path)
+			return null
+	return _world_instances[path] as PackedScene
+
+func _update_portals() -> void:
+	if _portal_root == null:
+		return
+	for child in _portal_root.get_children():
+		var portal := child as Area3D
+		if portal == null:
+			continue
+		var open := int(portal.world_id) <= ProgressStore.unlocked_world
+		portal.monitoring = open
+
+func _on_start() -> void:
+	if not ProgressStore.tutorial_seen:
+		ui.show_tutorial()
+	else:
+		ui.show_hud()
+	player.set_enabled(true)
+
+func _on_portal_entered(world_id: int) -> void:
+	if world_id > ProgressStore.unlocked_world:
+		ui.set_status("أكمل تحدي العالم السابق لفتح هذه البوابة.")
+		return
+	_on_world_requested(world_id)
+
+func _on_world_requested(world_id: int) -> void:
+	if load_world(world_id):
+		ProgressStore.set_current_world(world_id)
+
+func _on_lesson_closed() -> void:
+	player.set_enabled(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+	_mentor_close = false
+
+func _open_lesson() -> void:
+	if ui == null:
+		return
+	player.set_enabled(false)
+	_mentor_body.set_active(false)
+	player.set_talking(true)
+	ui.show_lesson(current_world_id)
+
+func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
+	var result := LessonEngine.evaluate(world_id, steps)
+	ui.set_lesson_feedback(String(result.message), bool(result.ok))
+	if not bool(result.ok):
+		audio.call("play_sfx", "error")
+		return
+	if not ProgressStore.completed_worlds.has(world_id):
+		ProgressStore.complete_world(world_id, int(result.stars))
+		_update_portals()
+	player.celebrate()
+	audio.call("play_sfx", "success")
+	await get_tree().create_timer(1.2).timeout
+	ui.show_reward()
+	player.set_enabled(true)
+	_mentor_body.set_active(true)
+
+func _on_settings_changed(key: String, value: Variant) -> void:
+	ProgressStore.set_preference(key, value)
+	if key == "sound_enabled" and audio != null:
+		audio.call("set_music_enabled", bool(value))
+
+func _refresh_hud(_world_id: int) -> void:
+	if ui != null:
+		ui.refresh(current_world_id)
+
+func _ensure_map_input() -> void:
+	if not InputMap.has_action("open_atlas"):
+		InputMap.add_action("open_atlas")
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_M
+		InputMap.action_add_event("open_atlas", event)

@@ -1,0 +1,164 @@
+extends SceneTree
+
+var _passed := 0
+var _failed := 0
+var _errors: Array[String] = []
+var _progress: Node
+var _extension: Node
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	print("Code Realm Godot runtime tests starting")
+	_progress = root.get_node_or_null("ProgressStore")
+	_extension = root.get_node_or_null("ExtensionBootstrap")
+	_check(_progress != null, "project progress autoload initializes")
+	_check(_extension != null, "project extension bootstrap initializes")
+	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
+	for id in GameCatalog.WORLDS.size():
+		var definition := GameCatalog.world(id)
+		_check(not String(definition.model).is_empty(), "world %02d has an environment model" % (id + 1))
+		_check(not String(definition.mentor_model).is_empty(), "world %02d has a mentor model" % (id + 1))
+		var solution: Array[String] = []
+		for token in definition.solution:
+			solution.append(String(token))
+		var result := LessonEngine.evaluate(id, solution)
+		_check(bool(result.ok), "world %02d accepts its documented solution" % (id + 1))
+		var invalid: Array[String] = ["wrong instruction"]
+		_check(not bool(LessonEngine.evaluate(id, invalid).ok), "world %02d rejects an incorrect solution" % (id + 1))
+	_check(not bool(LessonEngine.evaluate(-1, []).ok), "lesson runner rejects an invalid world id")
+	var save_snapshot: Dictionary = _progress.call("to_save_data")
+	var decoded_save: Variant = JSON.parse_string(JSON.stringify(save_snapshot))
+	_check(bool(_progress.call("load_from_data", decoded_save)), "versioned save data round-trips through JSON")
+	_check(not bool(_progress.call("load_from_data", {"version": 999})), "save loader rejects unknown future versions")
+	_progress.call("load_from_data", save_snapshot)
+	var main_scene := load("res://scenes/main.tscn") as PackedScene
+	_check(main_scene != null, "main scene is importable")
+	if main_scene == null:
+		_finish()
+		return
+	var app := main_scene.instantiate()
+	root.add_child(app)
+	await process_frame
+	await physics_frame
+	var player := app.get_node_or_null("Player") as PlayerController
+	_check(player != null, "runtime creates a physics player")
+	var portals := app.get_node_or_null("WorldPortals")
+	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
+	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
+	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
+	_check(app.find_child("RealmEnemy_01", true, false) is RealmEnemy, "runtime creates a navigation-driven enemy per world")
+	var enemy_visual := app.find_child("OriginalStaticEnemyAsset", true, false)
+	_check(enemy_visual != null and bool(enemy_visual.get_meta("source_asset_static", false)), "enemy source GLB remains a separate static visual")
+	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
+	if enemy != null and player != null:
+		var health_before := player.health
+		enemy.global_position = player.global_position
+		await physics_frame
+		_check(player.health == health_before - 1, "enemy damages player on its tested contact cooldown")
+		player.health = health_before
+		enemy.position = Vector3(6.0, 0.1, 5.8)
+	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
+	if player != null:
+		var rig := player.get_node_or_null("PlayerHumanoidRig")
+		_check(rig != null and rig.get_node_or_null("Skeleton3D") is Skeleton3D, "segmented source character builds a separate humanoid skeleton")
+		var tree := rig.get_node_or_null("AnimationTree") as AnimationTree if rig != null else null
+		_check(tree != null and tree.active, "runtime humanoid animation state machine activates")
+		var player_visual := rig.get_node_or_null("AnimationPlayer") as AnimationPlayer if rig != null else null
+		_check(player_visual != null and player_visual.get_animation_library("").get_animation_list().size() == 4, "rig exposes Idle, Walk, Talk, and Celebrate animation clips")
+		if tree != null:
+			var playback := tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+			playback.travel("Walk")
+			for _frame in 10:
+				await process_frame
+			_check(playback.get_current_node() == "Walk", "animation state machine can enter Walk")
+			playback.travel("Talk")
+			for _frame in 10:
+				await process_frame
+			_check(playback.get_current_node() == "Talk", "animation state machine can enter Talk")
+			playback.travel("Idle")
+			for _frame in 10:
+				await process_frame
+			_check(playback.get_current_node() == "Idle", "animation state machine can return to Idle")
+		var summary: Dictionary = player.get_meta("rig_summary", {})
+		_check(int(summary.get("mapped_meshes", 0)) > 0, "automatic rigid-part mapping attaches named player meshes")
+		_check(not bool(summary.get("source_skin_weights", true)), "test records that source GLB has no skin weights")
+	var mentor_face := app.find_child("FacialAnimation", true, false) as FacialAnimationController
+	if mentor_face != null:
+		_check(mentor_face.set_expression("happy"), "procedural facial expression uses compatible named face parts")
+		_check(mentor_face.set_expression("blink"), "procedural blink runs on separate eye meshes")
+		_check(not mentor_face.set_viseme("AA"), "lip sync correctly reports missing jaw geometry")
+	var region := app.get_node_or_null("HubNavigation") as NavigationRegion3D
+	if region != null:
+		NavigationServer3D.map_force_update(region.get_navigation_map())
+		var path := NavigationServer3D.map_get_path(region.get_navigation_map(), Vector3(-3, 0.1, 2), Vector3(3, 0.1, 2), true)
+		_check(path.size() >= 2, "navigation mesh returns a path across the shared plaza")
+	var saved_unlock := int(_progress.get("unlocked_world"))
+	_progress.set("unlocked_world", GameCatalog.WORLDS.size() - 1)
+	for id in GameCatalog.WORLDS.size():
+		_check(bool(app.call("load_world", id)), "runtime loads world model and mentor %02d" % (id + 1))
+		await process_frame
+	_progress.set("unlocked_world", saved_unlock)
+	var original_player := load("res://assets/models/player/player_character_v1.glb") as PackedScene
+	if original_player != null:
+		var original_node := original_player.instantiate()
+		_check(original_node.find_children("*", "MeshInstance3D", true, false).size() > 0, "original player GLB still imports as static mesh geometry")
+		_check(original_node.find_children("*", "Skeleton3D", true, false).is_empty(), "original player GLB remains unrigged and unchanged")
+		original_node.free()
+	var actor_paths: Array[String] = []
+	for category in ["player", "mentors", "npcs"]:
+		for file_name in DirAccess.get_files_at("res://assets/models/" + category):
+			if String(file_name).to_lower().ends_with(".glb") and String(file_name) != "player_character_v1_standalone.glb":
+				actor_paths.append("res://assets/models/" + category + "/" + String(file_name))
+	actor_paths.sort()
+	var actor_rigs_passed := 0
+	var actor_rigs_failed := 0
+	for path in actor_paths:
+		var actor_scene := load(path) as PackedScene
+		if actor_scene == null:
+			actor_rigs_failed += 1
+			continue
+		var actor_source := actor_scene.instantiate() as Node3D
+		if actor_source == null:
+			actor_rigs_failed += 1
+			continue
+		var rig_result := HumanoidAutoRigger.build(actor_source)
+		var rigged := rig_result.root as Node3D
+		app.add_child(rigged)
+		await process_frame
+		var animation_tree := rigged.get_node_or_null("AnimationTree") as AnimationTree
+		if int(rig_result.mapped_count) > 0 and animation_tree != null and animation_tree.active:
+			actor_rigs_passed += 1
+		else:
+			actor_rigs_failed += 1
+		rigged.queue_free()
+		await process_frame
+	_check(actor_paths.size() == 51, "test discovers 1 player, 10 mentors, and 40 NPC source models")
+	_check(actor_rigs_failed == 0, "%d of %d supplied humanoids build separate rigid-part rigs and animation trees" % [actor_rigs_passed, actor_paths.size()])
+	if int(_extension.get("load_status")) == OK:
+		_check(true, "LimboAI 4.8 GDExtension loads successfully")
+	else:
+		_check(false, "LimboAI GDExtension loads (status %s)" % error_string(int(_extension.get("load_status"))))
+	if app != null:
+		app.queue_free()
+	await process_frame
+	_finish()
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS | " + label)
+	else:
+		_failed += 1
+		_errors.append(label)
+		push_error("FAIL | " + label)
+
+func _finish() -> void:
+	print("TEST_RESULT | passed=%d | failed=%d" % [_passed, _failed])
+	if _failed > 0:
+		for error in _errors:
+			print("FAILED_TEST | " + error)
+		quit(1)
+	else:
+		quit(0)

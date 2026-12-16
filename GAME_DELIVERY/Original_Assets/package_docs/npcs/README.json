@@ -1,0 +1,29 @@
+{
+  "collection": "NPC Character Pack V1",
+  "count": 40,
+  "format": "GLB / glTF binary",
+  "characters": "40 individual stylized low-poly NPC character models",
+  "roles": {
+    "Guide": 5,
+    "Merchant": 5,
+    "Engineer": 5,
+    "Researcher": 5,
+    "Guard": 5,
+    "Explorer": 5,
+    "Archivist": 5,
+    "Mechanic": 5
+  },
+  "included": [
+    "40 individual GLB files",
+    "combined preview GLB",
+    "basic PBR materials",
+    "role-based visual variations",
+    "named mesh components"
+  ],
+  "limitations": [
+    "static models; no rigging or animation",
+    "no facial animation",
+    "no UV texture atlases",
+    "not final polished game-ready characters"
+  ]
+}
