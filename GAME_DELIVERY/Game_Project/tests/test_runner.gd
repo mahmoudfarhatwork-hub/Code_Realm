@@ -4,7 +4,6 @@ var _passed := 0
 var _failed := 0
 var _errors: Array[String] = []
 var _progress: Node
-var _extension: Node
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -12,9 +11,8 @@ func _initialize() -> void:
 func _run() -> void:
 	print("Code Realm Godot runtime tests starting")
 	_progress = root.get_node_or_null("ProgressStore")
-	_extension = root.get_node_or_null("ExtensionBootstrap")
 	_check(_progress != null, "project progress autoload initializes")
-	_check(_extension != null, "project extension bootstrap initializes")
+	_check(root.get_node_or_null("ExtensionBootstrap") == null, "V1 does not load the deferred LimboAI extension; native Godot AI is used")
 	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
 	for id in GameCatalog.WORLDS.size():
 		var definition := GameCatalog.world(id)
@@ -136,10 +134,6 @@ func _run() -> void:
 		await process_frame
 	_check(actor_paths.size() == 51, "test discovers 1 player, 10 mentors, and 40 NPC source models")
 	_check(actor_rigs_failed == 0, "%d of %d supplied humanoids build separate rigid-part rigs and animation trees" % [actor_rigs_passed, actor_paths.size()])
-	if int(_extension.get("load_status")) == OK:
-		_check(true, "LimboAI 4.8 GDExtension loads successfully")
-	else:
-		_check(false, "LimboAI GDExtension loads (status %s)" % error_string(int(_extension.get("load_status"))))
 	if app != null:
 		app.queue_free()
 	await process_frame
