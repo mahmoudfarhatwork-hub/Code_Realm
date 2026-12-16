@@ -15,7 +15,8 @@
 - This repair branch: `fix/v1-desktop-foundation`.
 - Engine used in the previous local test report: Godot `4.8.stable.official.6b1d9928d`.
 - Renderer: Godot Compatibility renderer.
-- V1 AI runtime: Godot-native navigation and script state logic. LimboAI v1.9.0 is not loaded by the V1 project because its native library package was not reproducibly available from the Git tree at the time of review.
+- **V1 AI framework: LimboAI v1.9.0**, targeting Godot 4.8. Enemy BehaviorTrees select attack/chase/idle actions; NPCs use a wander tree. Godot `NavigationAgent3D` remains the pathfinding layer. The `.gdextension` is auto-discovered by Godot; no `ExtensionBootstrap` autoload is needed.
+- The Windows editor and release DLLs are provisioned by `Development_Tools/prepare_limboai_windows.ps1` from the official Godot 4.8 release archive. The script pins and verifies SHA-256 `c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53`. The DLLs are not currently committed in the reviewed tree; first-time setup needs internet access.
 
 ## Implemented prototype scope
 
@@ -23,7 +24,7 @@
 - Third-person physics player, camera, keyboard movement, jump, interaction, realm portals, and ten imported realm model assets.
 - Ten curriculum entries and deterministic ordered-token puzzles. These compare submitted instruction tokens; they do not execute Python, run arbitrary code, or provide a full code editor.
 - Local JSON progression containing current/unlocked worlds, completed worlds, stars, gems, inventory, language, display preferences, audio preference, and tutorial state.
-- Navigation mesh, navigation agents, simple mentor/NPC wandering, a pushable rigid-body prop, pickups, and audio cues.
+- Navigation mesh and `NavigationAgent3D` path queries; LimboAI BehaviorTrees for NPC wandering and enemy attack/chase/idle decisions; a pushable rigid-body prop, pickups, and audio cues.
 - One static supplied enemy visual per realm with a simple navigation-driven pursuit controller, player health, and cooldown-based contact damage.
 - Procedural rigid-part runtime rigs and a small Idle/Walk/Talk/Celebrate animation state machine. These are visual approximations and are not professional weighted character rigs.
 - Supplied GLB files remain preserved as static source assets.
@@ -43,11 +44,11 @@
 
 ## Test evidence and reproducibility
 
-The previous local test report stated 81 checks passed and one LimboAI load assertion failed. The source test runner in this repair branch removes that obsolete mandatory LimboAI assertion because V1 intentionally uses built-in Godot AI.
+The previous local test report stated 81 checks passed and one LimboAI load assertion failed. The source test runner in this repair branch replaces that obsolete assertion with checks for LimboAI native class registration, generated enemy/NPC trees, and live `BTPlayer` attachment.
 
 Important limitation: the previous `.log` files were excluded by Git ignore rules and were not present in the reviewed Git tree. Therefore, the earlier 81/1 result is a historical local report, not independently reproducible from a clean GitHub clone.
 
-After these changes, the updated test runner and save implementation still require execution with Godot 4.8 on Windows. No new test pass count is claimed until that run is performed. Use the Windows test script and record its result in a tracked Markdown report.
+After the current LimboAI and save-validation changes, the updated test runner still requires execution with Godot 4.8 on Windows. No new test pass count is claimed until the dependency is provisioned and the run is performed. Use `Development_Tools/run_v1_windows_checks.ps1`; it prepares the pinned DLLs, validates the Godot 4.8 version, imports the project, and runs the integration test harness.
 
 ## Delivery status
 
