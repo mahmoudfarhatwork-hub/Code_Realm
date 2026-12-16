@@ -12,7 +12,7 @@ The clean Git tree contains 6 original ZIP archives:
 - `enemies_obstacles_3d_v1.zip`
 - `limboai+v1.9.0.demo-project.zip`
 
-The previously generated inventory also records a seventh archive, `limboai+v1.9.0.gdextension-4.8.zip`, with a successful local CRC check. However, that GDExtension ZIP was not present in the reviewed GitHub tree at the time of this audit. The updated `.gitignore` now allows ZIP files directly inside `GAME_DELIVERY/Original_Assets/`; add that local archive to Git if it is still available and needed for reproducibility. V1 does not load LimboAI, so it is not a Windows V1 runtime prerequisite.
+The official `limboai+v1.9.0.gdextension-4.8.zip` runtime package is not committed as an original art/source archive. Windows V1 obtains the package from the official LimboAI v1.9.0 release through `Development_Tools/prepare_limboai_windows.ps1`; the script checks SHA-256 before extracting the two Windows x86_64 libraries. The DLLs are deliberately untracked by default, with explicit Git-ignore exceptions so the user can stage them for a self-contained offline checkout when desired. First-time setup requires internet.
 
 ## Model counts
 
@@ -37,6 +37,6 @@ The current game project imports the player, ten mentor models, forty NPC models
 
 ## Archive and redistribution notes
 
-The earlier local inventory reported CRC success for seven source archives. The current GitHub tree only proves that six archives are committed. Re-run archive CRC checks after restoring any missing local archive to the repository.
+The current GitHub tree proves that six original asset ZIPs are committed. The separately fetched LimboAI runtime package is version-pinned and SHA-256 verified by the Windows setup script; it is not counted as one of the original art archives.
 
 Original archive README/license documents are preserved under `../Original_Assets/package_docs`. Available metadata is not sufficient to make a blanket commercial redistribution claim. Review the original creator/source terms before public or commercial release.
