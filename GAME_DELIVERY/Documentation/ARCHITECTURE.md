@@ -10,6 +10,7 @@ Runtime systems:
 - `systems/lesson_engine.gd` — deterministic token-order validation; no learner code execution.
 - `systems/progress_store.gd` — validated local save data, temporary-write verification, and rotating backup.
 - `systems/humanoid_auto_rigger.gd` — runtime rigid-part mesh-to-bone attachment and basic animation-state generation.
+- `systems/limbo_ai_factory.gd` and `systems/ai_tasks/` — LimboAI BehaviorTrees and custom GDScript tasks for enemy combat decisions and NPC wandering.
 - `scripts/player_controller.gd`, `npc_navigation.gd`, `enemy_ai.gd`, `portal.gd`, and `pickup.gd` — gameplay actors and interactions.
 - `scripts/game_ui.gd`, `facial_animation.gd`, and `systems/audio_manager.gd` — UI, mesh-part facial expressions, and audio playback.
 - `tests/test_runner.gd` — headless Godot integration test harness.
@@ -20,7 +21,9 @@ Supplied GLBs are preserved, not modified. Runtime rigs are generated on instant
 
 V1 ships for Windows desktop only. Its required control surface is keyboard and mouse; the gameplay code reads logical Godot InputMap actions so bindings can be extended without rewriting movement code.
 
-V1 uses the Godot Compatibility renderer and built-in Godot navigation/state logic. LimboAI v1.9.0 is retained as optional research/reference material but is deliberately not loaded as a V1 runtime dependency. This avoids a missing native-library dependency breaking clean Windows clones.
+V1 uses the Godot Compatibility renderer, **LimboAI v1.9.0** for behavior decisions, and Godot `NavigationAgent3D` for pathfinding. Enemy behavior is a selector with attack-range/attack, valid-target/chase, and idle branches. NPCs use a wander action with pauses and a home-radius destination. `BTPlayer` instances are attached to the relevant actors.
+
+Godot auto-discovers `addons/limboai/bin/limboai.gdextension`; an autoload bootstrap is not required. The repository intentionally keeps native binaries out of the normal source tree. Before opening/importing the project on Windows, run `Development_Tools/prepare_limboai_windows.ps1`. It fetches the official Godot 4.8 package, verifies its pinned SHA-256, and installs the Windows x86_64 editor/release DLL pair. This setup requires internet on first run.
 
 V1 acceptance requires clean-clone import, headless/runtime tests, real keyboard/mouse play, local-save recovery, Windows export, and a clean Windows machine test.
 
