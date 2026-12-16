@@ -12,7 +12,7 @@ The clean Git tree contains 6 original ZIP archives:
 - `enemies_obstacles_3d_v1.zip`
 - `limboai+v1.9.0.demo-project.zip`
 
-The official `limboai+v1.9.0.gdextension-4.8.zip` runtime package is not committed as an original art/source archive. Windows V1 obtains the package from the official LimboAI v1.9.0 release through `Development_Tools/prepare_limboai_windows.ps1`; the script checks SHA-256 before extracting the two Windows x86_64 libraries. The DLLs are deliberately untracked by default, with explicit Git-ignore exceptions so the user can stage them for a self-contained offline checkout when desired. First-time setup requires internet.
+The official `limboai+v1.9.0.gdextension-4.8.zip` runtime package is not committed as an original art/source archive. Windows V1 obtains the package from the official LimboAI v1.9.0 release through `Development_Tools/prepare_limboai_windows.ps1`; the script checks SHA-256 before extracting the two Windows x86_64 libraries. The DLLs are deliberately untracked by default, with explicit Git-ignore exceptions so the user can stage them for a self-contained offline checkout when desired. Each dependency setup/check invocation requires internet.
 
 ## Model counts
 
