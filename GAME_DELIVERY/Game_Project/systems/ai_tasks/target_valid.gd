@@ -8,6 +8,6 @@ func _tick(_delta: float) -> Status:
 	var target := agent.get("target") as Node3D
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return FAILURE
-	if target is PlayerController and target.health <= 0:
+	if target is PlayerController and (target as PlayerController).health <= 0:
 		return FAILURE
 	return SUCCESS
