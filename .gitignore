@@ -1,12 +1,12 @@
 # Godot generated project data
 .godot/
 
-# Builds and exports
-/build/
-/dist/
-/exports/
-/export.cfg
-/export_presets.cfg
+# Builds and exports (local outputs, not source)
+build/
+dist/
+exports/
+export.cfg
+export_presets.cfg
 
 # IDE and OS files
 .vscode/
@@ -49,10 +49,14 @@ node_modules/
 coverage/
 .npm/
 
-# Generated binaries and archives
-*.zip
-*.7z
+# Generated native binaries are not source assets.
+# V1 uses Godot-native AI and intentionally does not load LimboAI.
 *.exe
 *.dll
 *.so
 *.dylib
+*.7z
+*.zip
+
+# Preserve the original input packages needed to reproduce asset imports.
+!GAME_DELIVERY/Original_Assets/*.zip
