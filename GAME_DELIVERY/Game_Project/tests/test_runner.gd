@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ProgressStoreScript = preload("res://systems/progress_store.gd")
+
 var _passed := 0
 var _failed := 0
 var _errors: Array[String] = []
@@ -31,6 +33,8 @@ func _run() -> void:
 	_check(bool(_progress.call("load_from_data", decoded_save)), "versioned save data round-trips through JSON")
 	_check(not bool(_progress.call("load_from_data", {"version": 999})), "save loader rejects unknown future versions")
 	_progress.call("load_from_data", save_snapshot)
+	_check(not bool(_progress.call("load_from_data", {"version": 1, "completed_worlds": "invalid"})), "save loader rejects invalid field types")
+	_test_disk_save_recovery()
 	var main_scene := load("res://scenes/main.tscn") as PackedScene
 	_check(main_scene != null, "main scene is importable")
 	if main_scene == null:
@@ -138,6 +142,36 @@ func _run() -> void:
 		app.queue_free()
 	await process_frame
 	_finish()
+
+
+func _test_disk_save_recovery() -> void:
+	var test_path := "user://code_realm_test_%d.json" % Time.get_ticks_usec()
+	var save_test := ProgressStoreScript.new()
+	save_test.save_path_override = test_path
+	var restored := ProgressStoreScript.new()
+	restored.save_path_override = test_path
+	save_test.stars = 17
+	_check(save_test.save_game(), "isolated save writes to disk")
+	var first_saved_stars := save_test.stars
+	save_test.stars += 1
+	_check(save_test.save_game(), "second save rotates the previous valid file to backup")
+	restored.load_game()
+	_check(restored.stars == first_saved_stars + 1, "fresh store instance reads the primary disk save")
+	var corrupt_file := FileAccess.open(test_path, FileAccess.WRITE)
+	if corrupt_file != null:
+		corrupt_file.store_string("{ invalid json")
+		corrupt_file.close()
+	var recovered := ProgressStoreScript.new()
+	recovered.save_path_override = test_path
+	recovered.load_game()
+	_check(recovered.stars == first_saved_stars, "corrupt primary save recovers from the last valid backup")
+	for path in [test_path, test_path + ".tmp", test_path + ".bak"]:
+		var absolute := ProjectSettings.globalize_path(path)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(absolute)
+	save_test.free()
+	restored.free()
+	recovered.free()
 
 func _check(condition: bool, label: String) -> void:
 	if condition:
