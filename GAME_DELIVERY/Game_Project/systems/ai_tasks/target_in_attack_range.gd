@@ -10,7 +10,7 @@ func _tick(_delta: float) -> Status:
 	var target := agent.get("target") as Node3D
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return FAILURE
-	if target is PlayerController and target.health <= 0:
+	if target is PlayerController and (target as PlayerController).health <= 0:
 		return FAILURE
 	var attack_distance := maxf(0.0, float(agent.get("attack_distance")) + extra_distance)
 	var offset := target.global_position - (agent as Node3D).global_position
