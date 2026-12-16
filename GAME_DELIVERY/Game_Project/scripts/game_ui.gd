@@ -392,6 +392,8 @@ func set_status(message: String) -> void:
 
 func _rebuild_for_language() -> void:
 	var active_screen := "menu"
+	var retained_lesson_steps := _lesson_steps.duplicate()
+	var retained_lesson_feedback := _lesson_feedback.text if _lesson_feedback != null else ""
 	if _settings != null and _settings.visible:
 		active_screen = "settings"
 	elif _lesson != null and _lesson.visible:
@@ -411,7 +413,10 @@ func _rebuild_for_language() -> void:
 	_apply_accessibility()
 	match active_screen:
 		"settings": show_settings()
-		"lesson": show_lesson(_current_lesson_id)
+		"lesson":
+			show_lesson(_current_lesson_id, retained_lesson_feedback)
+			_lesson_steps = retained_lesson_steps
+			_update_lesson_output()
 		"atlas": show_atlas()
 		"tutorial": show_tutorial()
 		"reward": show_reward()
