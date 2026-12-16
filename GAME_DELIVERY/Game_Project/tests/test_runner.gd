@@ -73,10 +73,16 @@ func _run() -> void:
 	var player := app.get_node_or_null("Player") as PlayerController
 	_check(player != null, "runtime creates a physics player")
 	if player != null:
-		_check(InputMap.action_get_events("move_left").size() >= 2, "desktop left movement binds A and Left Arrow")
-		_check(InputMap.action_get_events("move_right").size() >= 2, "desktop right movement binds D and Right Arrow")
-		_check(InputMap.action_get_events("jump").size() >= 1, "desktop jump action is bound")
-		_check(InputMap.action_get_events("interact").size() >= 1, "desktop interact action is bound")
+		_check(_has_physical_key("move_left", KEY_A) and _has_physical_key("move_left", KEY_LEFT), "desktop left movement binds A and Left Arrow")
+		_check(_has_physical_key("move_right", KEY_D) and _has_physical_key("move_right", KEY_RIGHT), "desktop right movement binds D and Right Arrow")
+		_check(_has_physical_key("move_forward", KEY_W) and _has_physical_key("move_forward", KEY_UP), "desktop forward movement binds W and Up Arrow")
+		_check(_has_physical_key("move_back", KEY_S) and _has_physical_key("move_back", KEY_DOWN), "desktop reverse movement binds S and Down Arrow")
+		_check(_has_physical_key("jump", KEY_SPACE), "desktop jump action binds Space even when the action already exists")
+		_check(_has_physical_key("interact", KEY_E), "desktop interact action binds E even when the action already exists")
+		var input_counts_before := _input_event_counts()
+		player.call("_add_input_actions")
+		player.call("_add_input_actions")
+		_check(_input_event_counts() == input_counts_before, "reinitializing desktop input bindings does not create duplicates")
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
@@ -226,6 +232,24 @@ func _test_disk_save_recovery() -> void:
 	save_test.free()
 	restored.free()
 	recovered.free()
+
+func _has_physical_key(action: StringName, keycode: int) -> bool:
+	if not InputMap.has_action(action):
+		return false
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key_event := event as InputEventKey
+			if key_event.physical_keycode == keycode or key_event.keycode == keycode:
+				return true
+	return false
+
+
+func _input_event_counts() -> Dictionary:
+	var counts := {}
+	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact"]:
+		counts[action] = InputMap.action_get_events(action).size()
+	return counts
+
 
 func _check(condition: bool, label: String) -> void:
 	if condition:
