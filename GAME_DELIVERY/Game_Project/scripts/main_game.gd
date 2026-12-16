@@ -52,7 +52,6 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 			ui.set_status("أكمل التحدي السابق لفتح هذا العالم.")
 		return false
 	current_world_id = world_id
-	ProgressStore.current_world = world_id
 	if is_instance_valid(_world_root):
 		_world_root.queue_free()
 	_world_root = Node3D.new()
@@ -421,9 +420,10 @@ func _update_portals() -> void:
 func _on_start() -> void:
 	if not ProgressStore.tutorial_seen:
 		ui.show_tutorial()
+		player.set_enabled(false)
 	else:
 		ui.show_hud()
-	player.set_enabled(true)
+		player.set_enabled(true)
 
 func _on_portal_entered(world_id: int) -> void:
 	if world_id > ProgressStore.unlocked_world:
@@ -432,8 +432,10 @@ func _on_portal_entered(world_id: int) -> void:
 	_on_world_requested(world_id)
 
 func _on_world_requested(world_id: int) -> void:
-	if load_world(world_id):
-		ProgressStore.set_current_world(world_id)
+	if not ProgressStore.set_current_world(world_id):
+		ui.set_status("تعذر حفظ انتقال العالم. حاول مرة أخرى.")
+		return
+	load_world(world_id)
 
 func _on_lesson_closed() -> void:
 	player.set_enabled(true)
@@ -455,9 +457,11 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 	if not bool(result.ok):
 		audio.call("play_sfx", "error")
 		return
-	if not ProgressStore.completed_worlds.has(world_id):
-		ProgressStore.complete_world(world_id, int(result.stars))
-		_update_portals()
+	if not ProgressStore.complete_world(world_id, int(result.stars)):
+		ui.set_lesson_feedback("تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى.", false)
+		audio.call("play_sfx", "error")
+		return
+	_update_portals()
 	player.celebrate()
 	audio.call("play_sfx", "success")
 	await get_tree().create_timer(1.2).timeout
@@ -466,7 +470,9 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 	_mentor_body.set_active(true)
 
 func _on_settings_changed(key: String, value: Variant) -> void:
-	ProgressStore.set_preference(key, value)
+	if not ProgressStore.set_preference(key, value):
+		ui.set_status("تعذر حفظ الإعداد. تحقق من مساحة التخزين.")
+		return
 	if key == "sound_enabled" and audio != null:
 		audio.call("set_music_enabled", bool(value))
 
