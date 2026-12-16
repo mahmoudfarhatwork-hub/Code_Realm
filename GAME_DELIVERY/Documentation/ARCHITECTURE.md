@@ -23,7 +23,7 @@ V1 ships for Windows desktop only. Its required control surface is keyboard and 
 
 V1 uses the Godot Compatibility renderer, **LimboAI v1.9.0** for behavior decisions, and Godot `NavigationAgent3D` for pathfinding. Enemy behavior is a selector with attack-range/attack, valid-target/chase, and idle branches. NPCs use a wander action with pauses and a home-radius destination. `BTPlayer` instances are attached to the relevant actors.
 
-Godot auto-discovers `addons/limboai/bin/limboai.gdextension`; an autoload bootstrap is not required. The repository intentionally keeps native binaries out of the normal source tree. Before opening/importing the project on Windows, run `Development_Tools/prepare_limboai_windows.ps1`. It fetches the official Godot 4.8 package, verifies its pinned SHA-256, and installs the Windows x86_64 editor/release DLL pair. This setup requires internet on first run.
+Godot auto-discovers `addons/limboai/bin/limboai.gdextension`; an autoload bootstrap is not required. The repository intentionally keeps native binaries out of the normal source tree. Before opening/importing the project on Windows, run `Development_Tools/prepare_limboai_windows.ps1`. It fetches the official Godot 4.8 package, verifies its pinned SHA-256, and installs the Windows x86_64 editor/release DLL pair. Each invocation downloads the pinned 22 MB release archive and verifies both installed DLLs against it, so the check requires internet access.
 
 V1 acceptance requires clean-clone import, headless/runtime tests, real keyboard/mouse play, local-save recovery, Windows export, and a clean Windows machine test.
 
