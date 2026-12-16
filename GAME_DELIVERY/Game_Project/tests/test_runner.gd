@@ -197,9 +197,14 @@ func _test_disk_save_recovery() -> void:
 	var restored := ProgressStoreScript.new()
 	restored.save_path_override = test_path
 	save_test.stars = 17
+	_check(not save_test.complete_world(1), "progression cannot complete a locked world out of order")
 	_check(save_test.collect_item("test_pickup", 2), "pickup reward is persisted before collection")
 	var gems_after_pickup := save_test.gems
 	_check(not save_test.collect_item("test_pickup", 2) and save_test.gems == gems_after_pickup, "duplicate pickup cannot grant duplicate gems")
+	_check(save_test.complete_world(0), "the currently unlocked world can be completed")
+	var stars_after_completion := save_test.stars
+	var gems_after_completion := save_test.gems
+	_check(save_test.complete_world(0) and save_test.stars == stars_after_completion and save_test.gems == gems_after_completion, "replaying a completed world cannot grant duplicate rewards")
 	_check(save_test.save_game(), "isolated save writes to disk")
 	var first_saved_stars := save_test.stars
 	save_test.stars += 1
