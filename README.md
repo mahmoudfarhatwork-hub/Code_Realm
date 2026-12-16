@@ -4,7 +4,7 @@
 
 Code Realm is an Arabic-first 3D educational adventure that teaches programming through exploration, guided lessons, challenges, and projects.
 
-> **Current status:** Early playable foundation / prototype. The Godot 4.8 project is in `GAME_DELIVERY/Game_Project`. It includes a shared realm hub, ten realm environment models, a third-person player, mentor/NPC prototypes, simple enemy pursuit, tile-order lessons, local progression, UI, audio, and procedural rigid-part animation. It is not a complete game or a production release. See [the verified status](GAME_DELIVERY/Documentation/STATUS.md).
+> **Current status:** Early playable foundation / prototype. The Godot 4.8 project is in `GAME_DELIVERY/Game_Project`. It includes a shared realm hub, ten realm environment models, a third-person player, mentor/NPC prototypes, LimboAI-driven enemy attack/chase/idle behavior, tile-order lessons, local progression, UI, audio, and procedural rigid-part animation. It is not a complete game or a production release. See [the verified status](GAME_DELIVERY/Documentation/STATUS.md).
 
 ## Release scope
 
