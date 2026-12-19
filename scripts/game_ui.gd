@@ -31,6 +31,8 @@ var _lesson_steps: Array[String] = []
 var _lesson_output: Label
 var _lesson_feedback: Label
 var _hud_world: Label
+var _hud_level_progress: Label
+var _hud_xp_bar: ProgressBar
 var _hud_progress: Label
 var _status: Label
 var _tutorial_status: Label
@@ -140,11 +142,22 @@ func _build_hud() -> Control:
 	var top := _panel()
 	top.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	top.position = Vector2(0, 0)
-	top.custom_minimum_size = Vector2(370, 110)
+	top.custom_minimum_size = Vector2(390, 148)
 	overlay.add_child(top)
 	var top_col := _column(top, 8)
 	_hud_world = _label(top_col, "", 23, Color(0.4, 0.87, 1.0))
-	_hud_progress = _label(top_col, "", 17, Color(0.84, 0.9, 1.0))
+	_hud_level_progress = _label(top_col, "", 16, Color(0.84, 0.9, 1.0))
+	_hud_level_progress.name = "HudLevelProgress"
+	_hud_xp_bar = ProgressBar.new()
+	_hud_xp_bar.name = "HudXPBar"
+	_hud_xp_bar.min_value = 0
+	_hud_xp_bar.max_value = 100
+	_hud_xp_bar.value = 0
+	_hud_xp_bar.show_percentage = false
+	_hud_xp_bar.custom_minimum_size = Vector2(0, 12)
+	_hud_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_col.add_child(_hud_xp_bar)
+	_hud_progress = _label(top_col, "", 15, Color(0.84, 0.9, 1.0))
 	var right := VBoxContainer.new()
 	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	right.anchor_left = 1.0
@@ -476,7 +489,9 @@ func show_mentor_dialogue(world_id: int = 0) -> void:
 	if definition.is_empty():
 		return
 	var is_arabic := ProgressStore.language == "ar"
-	_dialogue_title.text = String(definition.get("mission_title_ar" if is_arabic else "mission_title_en", ""))
+	var mentor_name := String(definition.get("mentor_ar" if is_arabic else "mentor_en", ""))
+	var mission_title := String(definition.get("mission_title_ar" if is_arabic else "mission_title_en", ""))
+	_dialogue_title.text = "%s • %s" % [mentor_name, mission_title]
 	_dialogue_body.text = String(definition.get("dialogue_ar" if is_arabic else "dialogue_en", ""))
 	_dialogue_objective.text = String(definition.get("objective_ar" if is_arabic else "objective_en", ""))
 	_show_only(_dialogue)
@@ -502,7 +517,10 @@ func refresh(world_id: int) -> void:
 	_hud_world.text = "%02d  %s" % [world_id + 1, name]
 	var level_label := _t("level_short", "مستوى")
 	var xp_label := _t("xp_short", "خبرة")
-	_hud_progress.text = "%s %d   %s %d/%d\n★ %d   ◆ %d   🎒 %d   🧪 %d/3" % [level_label, ProgressStore.level, xp_label, ProgressStore.xp_progress_in_level(), ProgressStore.xp_required_for_next_level(), ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
+	_hud_level_progress.text = "%s %d   %s %d/%d" % [level_label, ProgressStore.level, xp_label, ProgressStore.xp_progress_in_level(), ProgressStore.xp_required_for_next_level()]
+	_hud_xp_bar.max_value = ProgressStore.xp_required_for_next_level()
+	_hud_xp_bar.value = ProgressStore.xp_progress_in_level()
+	_hud_progress.text = "★ %d   ◆ %d   🎒 %d   🧪 %d/3" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
 	_refresh_atlas()
 	_apply_accessibility()
 
