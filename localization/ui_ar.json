@@ -52,5 +52,14 @@
   "xp_short": "الخبرة",
   "level_up_message": "ارتقيت إلى المستوى %d!",
   "reward_details": "+300 خبرة • +3 نجوم • +3 جواهر",
-  "challenge_already_completed": "أعدت حل هذا التحدي بنجاح. لم تُضف مكافآت جديدة."
+  "challenge_already_completed": "أعدت حل هذا التحدي بنجاح. لم تُضف مكافآت جديدة.",
+  "starter_quest_save_failed": "تعذر حفظ بداية المهمة. حاول مرة أخرى.",
+  "starter_quest_not_started": "المهمة: تحدث مع مرشد المنطق",
+  "starter_quest_active": "المهمة: أكمل تحدي منارة المنطق",
+  "starter_quest_complete": "المهمة مكتملة: منارة المنطق",
+  "starter_quest_active_body": "أصبحت المهمة نشطة. أعد ترتيب تعليمات الروبوت في التحدي، ثم أعد تشغيل منارة المنطق.",
+  "starter_quest_active_objective": "المهمة النشطة: أكمل تحدي منارة المنطق للحصول على شارة المنارة ومكافأة إضافية.",
+  "starter_quest_complete_body": "لقد أحييت منارة المنطق وفتحت الطريق. أصبحت البلورة مستقرة، وأصبحت شارة المنارة ملكك.",
+  "starter_quest_complete_objective": "اكتملت المهمة وحصلت على شارة منارة المنطق ومكافأة الخبرة الإضافية.",
+  "starter_quest_reward_details": "+400 خبرة • +3 نجوم • +3 جواهر • شارة المنارة"
 }
