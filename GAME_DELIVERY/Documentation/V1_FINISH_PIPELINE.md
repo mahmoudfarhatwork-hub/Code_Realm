@@ -17,6 +17,17 @@ This workflow turns the Windows V1 branch into a reproducible release-candidate 
 9. Installs NSIS, builds CodeRealm-Setup.exe, silently installs it into a temporary directory, starts the installed game, then silently uninstalls it.
 10. Creates a portable ZIP, source ZIP, build report, and SHA256SUMS.txt. GitHub Actions uploads all outputs and diagnostic logs as an artifact.
 
+## Unified repository validation
+
+The root repository now has a separate `.github/workflows/repository-integration.yml` workflow. It resolves the exact current source revision for both project trees and runs them as one CI gate:
+
+- Root `main` project: Python structure tests, Godot 4.8 import/parser, logic/persistence tests, and title/gameplay scene startup.
+- `GAME_DELIVERY` tooling: Python compilation, asset ZIP CRC and GLB inventory, manifest/index verification, deterministic packaging, negative security/integrity cases, and generated audio validation.
+- Cross-project contracts: Godot 4.8/Compatibility renderer alignment, entry scenes, autoload resources, Arabic/English localization, V1/V2 platform boundaries, asset inventory, and required CI/test entry points.
+- Windows delivery: the end-to-end export, executable smoke launch, NSIS setup build, silent install, installed-game smoke launch, and silent uninstall described above.
+
+The unified workflow tests the two existing project trees in their own layouts. It does not merge the root V1 vertical slice into `GAME_DELIVERY/Game_Project`, nor pretend they are one Godot project. The latest successful run should be checked in GitHub Actions before a release is approved.
+
 ## Workflow entry points
 
 - Pull requests targeting fix/v1-desktop-foundation or development/full-game.
