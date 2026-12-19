@@ -16,10 +16,12 @@ Code Realm is an Arabic-first 3D programming-learning RPG built with Godot 4.8. 
 
 The unified game contains the larger 3D adventure foundation: third-person movement, the shared realm hub, ten realm/mentor definitions, portals, NPCs, enemy behavior through LimboAI, local progression, settings, bilingual UI, and audio.
 
-The main menu and HUD also open a Python Foundations Lab with three bilingual starter lessons:
+The main menu and HUD also open a Python Foundations Lab with three sequenced bilingual starter lessons:
 1. `print()` and text output.
 2. Variables and printing a variable.
 3. Integer addition.
+
+The first playable hub also includes a persisted Logic Beacon starter quest: talk to the Logic Guide, complete the first-world instruction challenge, restore the beacon, and earn a unique badge. The HUD and mentor dialogue show quest progress. World completion grants +300 XP; completing the active starter quest adds +100 bonus XP and the badge. Python lessons grant +50 XP each. A level/XP bar, pause/settings flow, and save migration are included.
 
 Lesson completion is saved in the same local profile used by the game, and rewards are protected against duplicate completion.
 
@@ -52,7 +54,7 @@ A green CI run is evidence for automated checks only. Manual keyboard/mouse play
 
 - Ten realm models are available, but the game still uses a shared hub-style environment rather than ten individually authored playable worlds.
 - The current character auto-rigging uses rigid-part attachments; it is not production weighted skinning.
-- Quest chains, full NPC roles/dialogue, combat balancing, and final animation/art polish remain incomplete.
+- The single V1 Logic Beacon starter quest is implemented. Broader quest chains, expanded NPC roles/dialogue, combat balancing, and final animation/art polish remain incomplete.
 - The Python learning path is currently three introductory exercises; the real interpreter, workspace, terminal, debugger, package manager, and execution sandbox are planned work.
 - V1 targets Windows desktop. Android/iOS and touch adaptation remain V2.
 
