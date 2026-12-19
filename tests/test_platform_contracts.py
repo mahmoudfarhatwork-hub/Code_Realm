@@ -177,6 +177,14 @@ class ProjectManifestTests(unittest.TestCase):
                 )
             )
 
+    def test_rejects_null_optional_objects_and_boolean_schema_version(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(dependencies=None))
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(curriculum_ref=None))
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(schema_version=True))
+
 
 
     def test_project_manifest_schema_path_pattern_blocks_traversal(self) -> None:
@@ -291,6 +299,12 @@ class LanguageAdapterTests(unittest.TestCase):
                     validate_language_adapter(
                         self.make_adapter(capabilities=capabilities)
                     )
+
+    def test_rejects_null_platforms_and_boolean_api_versions(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_language_adapter(self.make_adapter(platforms=None))
+        with self.assertRaises(ValueError):
+            validate_language_adapter(self.make_adapter(adapter_api_version=True))
 
 
 class SchemaFileTests(unittest.TestCase):
