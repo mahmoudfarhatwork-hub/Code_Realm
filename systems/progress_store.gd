@@ -2,11 +2,15 @@ extends Node
 ## Versioned local profile with validated JSON, temp writes, and one rotating backup.
 
 signal progress_changed
+signal level_up(previous_level: int, new_level: int)
 
 const SAVE_PATH := "user://code_realm_save.json"
 const TEMP_PATH := "user://code_realm_save.json.tmp"
 const BACKUP_PATH := "user://code_realm_save.json.bak"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+const MAX_EXPERIENCE := 1000000000
+const WORLD_COMPLETION_XP := 300
+const PYTHON_LESSON_XP := 50
 
 var unlocked_world: int = 0
 var current_world: int = 0
@@ -14,6 +18,8 @@ var completed_worlds: Array[int] = []
 var completed_python_lessons: Array[String] = []
 var stars: int = 0
 var gems: int = 0
+var experience: int = 0
+var level: int = 1
 var inventory: Array[String] = []
 var language: String = "ar"
 var text_scale: float = 1.0
@@ -34,15 +40,44 @@ func _temporary_path() -> String:
 func _backup_path() -> String:
 	return _primary_path() + ".bak"
 
+func _level_for_xp(total_xp: int) -> int:
+	var remaining := maxi(0, total_xp)
+	var calculated_level := 1
+	while calculated_level < 10000:
+		var required := calculated_level * 100
+		if remaining < required:
+			break
+		remaining -= required
+		calculated_level += 1
+	return calculated_level
+
+func xp_progress_in_level() -> int:
+	var xp_before_level := int((level - 1) * level / 2) * 100
+	return maxi(0, experience - xp_before_level)
+
+func xp_required_for_next_level() -> int:
+	return level * 100
+
+func _add_experience(amount: int) -> bool:
+	if amount <= 0 or experience > MAX_EXPERIENCE - amount:
+		return false
+	experience += amount
+	level = _level_for_xp(experience)
+	return true
+
 func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size() or world_id > unlocked_world:
 		return false
 	if completed_worlds.has(world_id):
 		return true
 	var before := to_save_data()
+	var previous_level := level
 	completed_worlds.append(world_id)
 	stars += maxi(1, reward_stars)
 	gems += 3
+	if not _add_experience(WORLD_COMPLETION_XP):
+		load_from_data(before)
+		return false
 	var collectible := "crystal_%02d" % world_id
 	if not inventory.has(collectible):
 		inventory.append(collectible)
@@ -51,6 +86,8 @@ func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 		load_from_data(before)
 		return false
 	progress_changed.emit()
+	if level > previous_level:
+		level_up.emit(previous_level, level)
 	return true
 
 func complete_python_lesson(lesson_id: String, reward_gems: int = 5) -> bool:
@@ -59,13 +96,19 @@ func complete_python_lesson(lesson_id: String, reward_gems: int = 5) -> bool:
 	if completed_python_lessons.has(lesson_id):
 		return true
 	var before := to_save_data()
+	var previous_level := level
 	completed_python_lessons.append(lesson_id)
 	stars += 1
 	gems += maxi(0, reward_gems)
+	if not _add_experience(PYTHON_LESSON_XP):
+		load_from_data(before)
+		return false
 	if not save_game():
 		load_from_data(before)
 		return false
 	progress_changed.emit()
+	if level > previous_level:
+		level_up.emit(previous_level, level)
 	return true
 
 func collect_item(item_id: String, reward_gems: int = 1) -> bool:
@@ -139,6 +182,8 @@ func to_save_data() -> Dictionary:
 		"completed_python_lessons": completed_python_lessons.duplicate(),
 		"stars": stars,
 		"gems": gems,
+		"experience": experience,
+		"level": level,
 		"inventory": inventory.duplicate(),
 		"language": language,
 		"text_scale": text_scale,
@@ -209,6 +254,8 @@ func _reset_profile() -> void:
 	completed_python_lessons.clear()
 	stars = 0
 	gems = 0
+	experience = 0
+	level = 1
 	inventory.clear()
 	language = "ar"
 	text_scale = 1.0
@@ -223,17 +270,21 @@ func load_game() -> void:
 	var backup_path := _backup_path()
 	if _load_from_path(primary_path):
 		return
-	if FileAccess.file_exists(backup_path) and _load_from_path(backup_path):
+	if FileAccess.file_exists(backup_path) and _load_from_path(backup_path, false):
 		push_warning("Primary save was invalid; restored the last valid backup.")
 		var target_abs := ProjectSettings.globalize_path(primary_path)
 		var backup_abs := ProjectSettings.globalize_path(backup_path)
 		_remove_file_absolute(target_abs)
-		DirAccess.copy_absolute(backup_abs, target_abs)
+		var restore_error := DirAccess.copy_absolute(backup_abs, target_abs)
+		if restore_error == OK:
+			# Re-read through the primary path so a legacy backup is migrated only
+			# after it has been safely restored; never rotate away the good backup.
+			_load_from_path(primary_path)
 		return
 	if FileAccess.file_exists(primary_path) or FileAccess.file_exists(backup_path):
 		push_warning("No valid save or backup was found; starting a new profile.")
 
-func _load_from_path(path: String) -> bool:
+func _load_from_path(path: String, persist_migration: bool = true) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -241,12 +292,22 @@ func _load_from_path(path: String) -> bool:
 		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
-	return load_from_data(parsed)
+	if not load_from_data(parsed):
+		return false
+	var source_version := int(parsed.get("version", SAVE_VERSION)) if parsed is Dictionary else SAVE_VERSION
+	if persist_migration and source_version < SAVE_VERSION:
+		if not save_game():
+			push_warning("Loaded a legacy profile, but its version upgrade could not be written. The original save remains available.")
+	return true
 
 func load_from_data(parsed: Variant) -> bool:
 	if not _is_valid_save_data(parsed):
 		return false
-	var data: Dictionary = parsed
+	var data: Dictionary = parsed.duplicate(true)
+	if int(data.get("version", 0)) == 1:
+		data["experience"] = 0
+		data["level"] = 1
+		data["version"] = SAVE_VERSION
 	unlocked_world = clampi(int(data.get("unlocked_world", 0)), 0, GameCatalog.WORLDS.size() - 1)
 	current_world = clampi(int(data.get("current_world", 0)), 0, unlocked_world)
 	completed_worlds.clear()
@@ -261,6 +322,8 @@ func load_from_data(parsed: Variant) -> bool:
 			completed_python_lessons.append(lesson_id)
 	stars = maxi(0, int(data.get("stars", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
+	experience = clampi(int(data.get("experience", 0)), 0, MAX_EXPERIENCE)
+	level = _level_for_xp(experience)
 	inventory.clear()
 	for item in data.get("inventory", []):
 		var item_id := String(item).strip_edges()
@@ -284,8 +347,17 @@ func _is_valid_save_data(value: Variant) -> bool:
 	for key in required_keys:
 		if not data.has(key):
 			return false
-	if not _is_integer_number(data.version) or int(data.version) != SAVE_VERSION:
+	if not _is_integer_number(data.version) or not [1, SAVE_VERSION].has(int(data.version)):
 		return false
+	if int(data.version) == SAVE_VERSION:
+		if not data.has("experience") or not data.has("level"):
+			return false
+		if not _is_integer_number(data.experience) or not _is_integer_number(data.level):
+			return false
+		if int(data.experience) < 0 or int(data.experience) > MAX_EXPERIENCE:
+			return false
+		if int(data.level) != _level_for_xp(int(data.experience)):
+			return false
 	for key in ["current_world", "unlocked_world", "stars", "gems"]:
 		if not _is_integer_number(data[key]):
 			return false
