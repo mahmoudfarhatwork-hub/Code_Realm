@@ -554,7 +554,7 @@ func _open_mentor_dialogue() -> void:
 	player.set_talking(true)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(false)
-	ui.show_mentor_dialogue()
+	ui.show_mentor_dialogue(current_world_id)
 
 func _open_lesson() -> void:
 	if ui == null:
