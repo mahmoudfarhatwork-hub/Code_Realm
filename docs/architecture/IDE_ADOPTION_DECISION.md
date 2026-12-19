@@ -105,8 +105,10 @@ The scaffold is prepared but has **not yet been run in a Windows desktop session
 
 ### Stage B — Theia frontend proof
 
+A minimal pinned dependency manifest now exists at `spikes/ide_host/theia/package.json`. It selects the browser target and core editor/workspace packages, pins all direct Theia packages and CLI to v1.78.0, requires Node.js 24+, and deliberately excludes Theia terminal, tasks, debugger, VS Code extension host, and VSX registry. No lockfile has been generated and no packages have been installed.
+
 Only after Stage A passes:
-1. Start a minimal Theia v1.78.0 browser app with a local Node.js backend.
+1. Generate/review the npm lockfile on Node.js 24 and build the minimal Theia v1.78.0 browser app with a local Node.js backend.
 2. Load the Theia frontend through the same WRY host.
 3. Open, edit, save, close, and reopen a multi-file workspace.
 4. Test editor LSP diagnostics using a language server, while keeping terminal/run/debug actions disabled.
