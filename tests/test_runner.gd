@@ -220,10 +220,16 @@ func _run() -> void:
 		var reward_details := game_ui.find_child("RewardDetails", true, false) as Label
 		_check(reward_details != null and reward_details.text.contains("300") and reward_details.text.contains("3"), "ordinary world completion reward lists XP, stars, and gems")
 		var quest_stage_snapshot: Dictionary = _progress.call("to_save_data").duplicate(true)
+		var original_quest_save_override := String(_progress.get("save_path_override"))
+		var quest_ui_save_path := "user://code_realm_quest_ui_%d.json" % Time.get_ticks_usec()
+		_progress.set("save_path_override", quest_ui_save_path)
 		var active_quest_profile: Dictionary = quest_stage_snapshot.duplicate(true)
-		active_quest_profile["starter_quest_stage"] = 1
+		active_quest_profile["starter_quest_stage"] = 0
 		active_quest_profile["completed_worlds"] = []
-		_check(bool(_progress.call("load_from_data", active_quest_profile)), "UI fixture can enter active starter quest state")
+		active_quest_profile["language"] = "ar"
+		_check(bool(_progress.call("load_from_data", active_quest_profile)), "UI fixture can enter a fresh starter quest state")
+		app.call("_open_mentor_dialogue")
+		_check(int(_progress.get("starter_quest_stage")) == 1 and bool(game_ui.call("is_mentor_dialogue_visible")), "actual mentor interaction starts and displays the persisted starter quest")
 		game_ui.call("refresh", 0)
 		var hud_quest := game_ui.find_child("HudStarterQuest", true, false) as Label
 		_check(hud_quest != null and hud_quest.text.contains("أكمل"), "HUD displays the active Logic Beacon objective")
@@ -238,10 +244,14 @@ func _run() -> void:
 		completed_quest_profile["inventory"] = ["logic_beacon_badge"]
 		_check(bool(_progress.call("load_from_data", completed_quest_profile)), "UI fixture can enter completed starter quest state")
 		game_ui.call("show_reward")
-		_check(reward_details != null and reward_details.text.contains("400") and reward_details.text.contains("Badge"), "starter quest result displays its bonus XP and unique badge")
+		_check(reward_details != null and reward_details.text.contains("400") and (reward_details.text.contains("شارة") or reward_details.text.contains("Badge")), "starter quest result displays its bonus XP and unique badge")
 		game_ui.call("show_mentor_dialogue", 0)
 		_check(active_quest_objective != null and active_quest_objective.text.contains("اكتملت"), "mentor dialogue displays the completed quest state")
 		_check(bool(_progress.call("load_from_data", quest_stage_snapshot)), "quest UI test restores the original shared progression")
+		_progress.set("save_path_override", original_quest_save_override)
+		for quest_path in [quest_ui_save_path, quest_ui_save_path + ".tmp", quest_ui_save_path + ".bak"]:
+			if FileAccess.file_exists(quest_path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(quest_path))
 		game_ui.call("show_hud")
 		game_ui.call("show_mentor_dialogue", 0)
 		var dialogue_title := game_ui.find_child("MentorDialogueTitle", true, false) as Label
