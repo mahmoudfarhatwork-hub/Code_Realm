@@ -14,10 +14,55 @@ const WORLDS: Array[Dictionary] = [
 	{"id": 9, "key": "software", "name": "Software Citadel", "name_ar": "قلعة هندسة البرمجيات", "mentor": "Build Captain", "mentor_model": "10_software_engineering.glb", "model": "10_software_citadel.glb", "topic": "Plan, test, improve", "topic_ar": "التخطيط والاختبار والتحسين", "lesson": "Finish the capstone: plan the route, test each step, then deploy the fix.", "lesson_ar": "أنهِ المشروع: خطط للمسار، اختبر كل خطوة ثم انشر الإصلاح.", "solution": ["plan solution", "write steps", "run tests", "fix failures", "deploy safely"], "tiles": ["plan solution", "write steps", "run tests", "fix failures", "deploy safely", "skip tests"], "explain": "Software work is iterative: plan, build, test, repair, and release carefully."}
 ]
 
+const WORLD_TRANSLATIONS: Array[Dictionary] = [
+	{
+		"tiles_ar": ["ابدأ", "تحرك", "انعطف", "اجمع البلورة", "كرر"],
+		"explain_ar": "البرنامج عبارة عن خطوات مرتبة: ابدأ، ثم تحرك، وغيّر الاتجاه، وبعدها اجمع البلورة."
+	},
+	{
+		"tiles_ar": ["اجعل gems = 3", "اجعل color = blue", "إذا كانت gems > 0", "أضئ الفانوس", "اجعل gems = 0"],
+		"explain_ar": "المتغير يمنح القيمة اسماً. ويمكن للتعليمات اللاحقة قراءة هذه القيمة واستخدامها."
+	},
+	{
+		"tiles_ar": ["اقرأ حالة الجسر", "إذا كان مفتوحاً", "اعبر الجسر", "وإلا انتظر", "اعبر الجسر"],
+		"explain_ar": "يختار الشرط مسار التنفيذ بناءً على نتيجة الفحص: صحيحة أم خاطئة."
+	},
+	{
+		"tiles_ar": ["كرر 3 مرات", "افحص البلاطة", "تقدم خطوة", "نهاية التكرار", "كرر بلا توقف"],
+		"explain_ar": "تكرر الحلقة مجموعة من التعليمات. ويحدد العدد مرات التكرار حتى لا تستمر بلا نهاية."
+	},
+	{
+		"tiles_ar": ["عرّف pack_crate", "أضف الأدوات", "أضف البطارية", "أعد الصندوق", "استدعِ pack_crate", "احذف الصندوق"],
+		"explain_ar": "تجمع الدالة التعليمات القابلة لإعادة الاستخدام تحت اسم واحد. واستدعاؤها ينفذ تلك الخطوات."
+	},
+	{
+		"tiles_ar": ["اقرأ المستشعر", "إذا كان آمناً", "افتح البوابة", "وإلا توقف", "افتح البوابة", "إذا كان غير آمن"],
+		"explain_ar": "تصحيح الأخطاء يعني فحص سلوك البرنامج، واكتشاف التعليمة الخاطئة، ثم إصلاحها."
+	},
+	{
+		"tiles_ar": ["عند اللمس", "شغّل الوميض", "أضف نقطة واحدة", "أخفِ العنصر", "عند بدء التشغيل"],
+		"explain_ar": "ينتظر البرنامج المعتمد على الأحداث حدوث شيء معين، ثم ينفذ الاستجابة المناسبة."
+	},
+	{
+		"tiles_ar": ["اقرأ القيم", "قارن العناصر المتجاورة", "بدّل عند الحاجة", "كرر حتى الترتيب", "اختر عشوائياً"],
+		"explain_ar": "الخوارزمية طريقة واضحة لحل مشكلة. وتؤدي مقارنة العناصر المتجاورة وتبديلها إلى ترتيب هذه القائمة الصغيرة."
+	},
+	{
+		"tiles_ar": ["افحص الطاقة", "افحص الشبكة", "إذا كان الاثنان جاهزين", "أرسل الرسالة", "أرسل الرسالة أولاً"],
+		"explain_ar": "تعتمد الأنظمة على مكونات وحالات. افحص كل الشروط المطلوبة قبل تنفيذ الإجراء."
+	},
+	{
+		"tiles_ar": ["خطط للحل", "اكتب الخطوات", "شغّل الاختبارات", "أصلح الإخفاقات", "انشر بأمان", "تجاوز الاختبارات"],
+		"explain_ar": "تطوير البرمجيات عملية متكررة: خطط، وابنِ، واختبر، وأصلح، ثم أطلق الإصدار بعناية."
+	}
+]
+
 static func world(index: int) -> Dictionary:
 	if index < 0 or index >= WORLDS.size():
 		return {}
-	return WORLDS[index]
+	var definition: Dictionary = WORLDS[index].duplicate(true)
+	definition.merge(WORLD_TRANSLATIONS[index], true)
+	return definition
 
 static func world_model_path(index: int) -> String:
 	var item := world(index)
