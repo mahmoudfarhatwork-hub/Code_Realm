@@ -111,6 +111,10 @@ class WorkerMessageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_worker_message(self.make_message(project_id="not-a-uuid"))
         with self.assertRaises(ValueError):
+            validate_worker_message(
+                self.make_message(message_id="{" + str(uuid.uuid4()) + "}")
+            )
+        with self.assertRaises(ValueError):
             validate_worker_message(self.make_message(protocol_version=2))
         with self.assertRaises(ValueError):
             validate_worker_message(self.make_message(protocol_version=True))
@@ -179,6 +183,14 @@ class ProjectManifestTests(unittest.TestCase):
             validate_project_manifest(
                 self.make_manifest(
                     dependencies={"manifest": r"C:\\Users\\student\\requirements.txt"}
+                )
+            )
+
+    def test_rejects_noncanonical_uuid_forms(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(
+                self.make_manifest(
+                    project_id="urn:uuid:" + str(uuid.uuid4())
                 )
             )
 
@@ -338,6 +350,12 @@ class ExecutionPolicyTests(unittest.TestCase):
 
     def test_accepts_default_restricted_execution_policy(self) -> None:
         policy = self.make_policy()
+        self.assertEqual(validate_execution_policy(policy), policy)
+
+    def test_checked_in_default_policy_example_passes_validation(self) -> None:
+        policy = json.loads(
+            (ROOT / "docs" / "architecture" / "contracts" / "examples" / "default-execution-policy.json").read_text(encoding="utf-8")
+        )
         self.assertEqual(validate_execution_policy(policy), policy)
 
     def test_rejects_broader_filesystem_scope_and_unknown_network(self) -> None:
