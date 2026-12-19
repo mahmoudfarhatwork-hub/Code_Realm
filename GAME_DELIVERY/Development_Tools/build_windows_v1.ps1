@@ -183,8 +183,15 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $InstalledExe = Join-Path $InstallSmokeRoot "CodeRealm.exe"
-$InstalledRuntimeDll = Get-ChildItem -LiteralPath $InstallSmokeRoot -Filter "liblimboai.windows.template_release.x86_64.dll" -File -Recurse | Select-Object -First 1
-if (-not (Test-Path -LiteralPath $InstalledExe -PathType Leaf) -or $null -eq $InstalledRuntimeDll) {
+$InstalledRuntimeDll = Join-Path $InstallSmokeRoot "liblimboai.windows.template_release.x86_64.dll"
+$InstallDeadline = (Get-Date).AddSeconds(60)
+while ((-not (Test-Path -LiteralPath $InstalledExe -PathType Leaf) -or -not (Test-Path -LiteralPath $InstalledRuntimeDll -PathType Leaf)) -and (Get-Date) -lt $InstallDeadline) {
+    Start-Sleep -Milliseconds 500
+}
+if (-not (Test-Path -LiteralPath $InstallSmokeRoot -PathType Container)) {
+    throw "The installer did not create the requested installation directory: $InstallSmokeRoot"
+}
+if (-not (Test-Path -LiteralPath $InstalledExe -PathType Leaf) -or -not (Test-Path -LiteralPath $InstalledRuntimeDll -PathType Leaf)) {
     throw "The installed application is missing CodeRealm.exe or its LimboAI runtime library."
 }
 $InstallerSmokeLog = Join-Path $LogsRoot "installed_game_smoke.log"
