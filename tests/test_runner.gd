@@ -116,7 +116,8 @@ func _run() -> void:
 			start_challenge.pressed.emit()
 			_check(game_ui.is_lesson_visible(), "starting the mentor challenge opens the first-world lesson")
 		game_ui.show_hud()
-		game_ui.show_pause()
+		app.call("_pause_game")
+		_check(app.get_tree().paused, "pause action freezes the game scene tree")
 		_check(game_ui.is_pause_visible(), "Escape pause flow has a dedicated pause screen")
 		var pause_settings := game_ui.find_child("PauseSettings", true, false) as Button
 		_check(pause_settings != null, "pause screen provides a settings action")
@@ -132,6 +133,7 @@ func _run() -> void:
 		_check(pause_resume != null, "pause screen provides a resume action")
 		if pause_resume != null:
 			pause_resume.pressed.emit()
+			_check(not app.get_tree().paused, "resume action unpauses the game scene tree")
 			_check(game_ui.is_hud_visible(), "resume action restores the gameplay HUD")
 	var python_lab := app.find_child("PythonLab", true, false)
 	_check(python_lab != null and python_lab is CanvasLayer, "Python foundations lab is connected to the unified game UI")
