@@ -21,12 +21,17 @@
   "contrast": "High contrast",
   "sound": "Sound: on / off",
   "welcome": "Welcome to Code Realm!",
-  "onboarding": "Move with WASD, jump with Space, approach a portal and press E. Open the world atlas with M, then finish the lab to unlock the next world. Collect crystals for items and rewards.",
+  "onboarding": "Move with WASD and jump with Space. Approach the Logic Guide and press E to talk, then choose “Start challenge”. Press M to open the world atlas, and collect crystals for rewards.",
   "lets_go": "Let's go",
   "great": "Great work!",
   "reward": "You finished this world's challenge. Stars and a crystal were added to your progress.",
   "continue": "Continue exploring",
   "completed": "Completed",
   "world_open": "Open",
-  "save_error": "Could not save progress. Check storage and try again."
+  "save_error": "Could not save progress. Check storage and try again.",
+  "mentor_dialogue_title": "First Mission: Restore the Logic Beacon",
+  "mentor_dialogue_body": "Welcome to Logic Meadows. I am the Logic Guide. The rover is stopped before the crystal because its instructions are out of order. A computer follows instructions in sequence: start, move, turn, and finally collect the crystal. Arrange the steps in the challenge to restore the beacon and open the next route.",
+  "mentor_dialogue_objective": "Mission objective: arrange the four instructions in the correct order.",
+  "mentor_dialogue_start": "Start challenge",
+  "mentor_dialogue_later": "I will return later"
 }
