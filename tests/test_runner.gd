@@ -126,6 +126,7 @@ func _run() -> void:
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
 		_check(hud_level_label != null and hud_level_label.text.contains(str(ProgressStore.level)), "HUD displays the current level and XP")
 		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.max_value, float(ProgressStore.xp_required_for_next_level())), "HUD XP bar uses the current level threshold")
+		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.value, float(ProgressStore.xp_progress_in_level())), "HUD XP bar displays current level progress")
 		game_ui.call("show_mentor_dialogue", 0)
 		var dialogue_title := game_ui.find_child("MentorDialogueTitle", true, false) as Label
 		var expected_mentor := "مرشد المنطق" if ProgressStore.language == "ar" else "Logic Guide"
@@ -418,7 +419,7 @@ func _test_starter_dialogue_content() -> void:
 		_check(parsed is Dictionary, "starter dialogue %s localization parses" % language)
 		if not (parsed is Dictionary):
 			continue
-		for key in ["mentor_dialogue_start", "mentor_dialogue_later", "python_lab", "controls_hint", "lesson_output_placeholder", "mentor_interaction_hint", "crystal_collected_prefix", "locked_world_message", "world_load_failed", "world_save_failed", "lesson_progress_save_failed", "settings_save_failed"]:
+		for key in ["mentor_dialogue_start", "mentor_dialogue_later", "python_lab", "controls_hint", "lesson_output_placeholder", "mentor_interaction_hint", "crystal_collected_prefix", "locked_world_message", "world_load_failed", "world_save_failed", "lesson_progress_save_failed", "settings_save_failed", "level_up_message"]:
 			_check(parsed.has(key) and parsed[key] is String and not String(parsed[key]).strip_edges().is_empty(), "V1 %s localization includes %s" % [language, key])
 		for match in localization_regex.search_all(ui_source):
 			var key := match.get_string(1)
