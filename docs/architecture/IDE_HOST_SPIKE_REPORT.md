@@ -2,8 +2,9 @@
 
 - Reviewed: 2026-12-19
 - Status: Research complete; no runtime integration tested yet.
-- Recommended experiment: Theia browser app hosted in Godot WRY on Windows.
+- Recommended experiment: Theia v1.78.0 browser app hosted in Godot WRY v1.0.2 on Windows.
 - Decision: Candidate only. Do not add the extension to the production game until the disposable prototype passes.
+- Scaffold: `spikes/ide_host/` now contains an isolated temporary-project launcher and a static HTML bridge test. It has not yet been run in a Windows desktop session.
 
 ## Findings
 
@@ -11,7 +12,7 @@
 
 Theia's architecture has a browser frontend and a Node.js backend, communicating through JSON-RPC over WebSockets or HTTP. This fits a local-host design: a small custom Theia browser frontend is served from a supervised Node.js backend and displayed inside a native Godot WebView.
 
-The P1 integration should start with a minimal custom browser application, not a full default installation with every optional extension.
+The P1 integration should start with a minimal custom browser application, not a full default installation with every optional extension. The stable release baseline selected for the proof is Theia v1.78.0 (released 2026-12-11); the moving `next` channel is excluded.
 
 ### Godot WRY fit
 
@@ -23,7 +24,7 @@ Godot WRY is a Godot 4 extension using the system-native webview:
 - JavaScript and GDScript can exchange messages.
 - The WebView supports URL/HTML loading, IPC messages, page-load signals, visibility, focus, resize, and zoom controls.
 - The extension is MIT-licensed; WRY is Apache-2.0/MIT.
-- The release page lists v1.0.2 as the latest stable 1.x release at the time of review.
+- The release list identifies v1.0.2 (published 2026-01-14) as the latest published WRY release at the time of review. The pinned archive SHA-256 is `706b407aca47df0626df26997a3e825a49c91985a199cead3d0b75d35fca783c`.
 
 Important UX constraint: the WebView is an OS-native overlay that always renders above the game. Godot cannot draw its own controls or 3D content above it. This is acceptable only for a dedicated full-window IDE mode that pauses gameplay, hides the normal HUD, and restores the game when the IDE closes.
 
