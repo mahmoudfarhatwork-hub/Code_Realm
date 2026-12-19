@@ -23,6 +23,7 @@ func _run() -> void:
 	_progress = root.get_node_or_null("ProgressStore")
 	_check(_progress != null, "project progress autoload initializes")
 	_test_python_learning_foundation()
+	_test_xp_progression()
 	_test_starter_dialogue_content()
 	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
 	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
@@ -317,6 +318,81 @@ func _test_python_learning_foundation() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_file))
 	python_progress.free()
 	restored_python_progress.free()
+
+func _test_xp_progression() -> void:
+	var xp_path := "user://code_realm_xp_test_%d.json" % Time.get_ticks_usec()
+	var xp_store := ProgressStoreScript.new()
+	xp_store.save_path_override = xp_path
+	var level_events: Array[Vector2i] = []
+	xp_store.level_up.connect(func(previous_level: int, new_level: int):
+		level_events.append(Vector2i(previous_level, new_level))
+	)
+	_check(int(xp_store.get("experience")) == 0 and int(xp_store.get("level")) == 1, "new profile starts at level one with zero XP")
+	_check(bool(xp_store.complete_world(0)), "first world awards XP and persists completion")
+	_check(int(xp_store.get("experience")) == 300 and int(xp_store.get("level")) == 3, "one world award can cross multiple level thresholds")
+	_check(level_events.size() == 1 and level_events[0] == Vector2i(1, 3), "multi-level award emits one accurate level-up event")
+	var world_xp := int(xp_store.get("experience"))
+	_check(bool(xp_store.complete_world(0)) and int(xp_store.get("experience")) == world_xp, "replaying a completed world cannot duplicate XP")
+	_check(bool(xp_store.complete_python_lesson("lesson_01")), "Python completion awards its XP reward")
+	_check(int(xp_store.get("experience")) == world_xp + 50, "Python lesson awards the configured XP amount")
+	var lesson_xp := int(xp_store.get("experience"))
+	_check(bool(xp_store.complete_python_lesson("lesson_01")) and int(xp_store.get("experience")) == lesson_xp, "replaying a completed Python lesson cannot duplicate XP")
+	var restored_xp := ProgressStoreScript.new()
+	restored_xp.save_path_override = xp_path
+	restored_xp.load_game()
+	_check(int(restored_xp.get("experience")) == lesson_xp and int(restored_xp.get("level")) == int(xp_store.get("level")), "XP and level survive saving and reloading")
+	var invalid_xp: Dictionary = xp_store.call("to_save_data").duplicate(true)
+	invalid_xp["experience"] = -1
+	_check(not bool(xp_store.call("load_from_data", invalid_xp)), "save loader rejects negative XP")
+	var inconsistent_level: Dictionary = xp_store.call("to_save_data").duplicate(true)
+	inconsistent_level["level"] = int(inconsistent_level["level"]) + 1
+	_check(not bool(xp_store.call("load_from_data", inconsistent_level)), "save loader rejects a level inconsistent with total XP")
+
+	var legacy_path := "user://code_realm_v1_migration_test_%d.json" % Time.get_ticks_usec()
+	var legacy_data := {
+		"version": 1,
+		"current_world": 1,
+		"unlocked_world": 1,
+		"completed_worlds": [0],
+		"completed_python_lessons": ["lesson_01"],
+		"stars": 12,
+		"gems": 34,
+		"inventory": ["crystal_00"],
+		"language": "en",
+		"text_scale": 1.1,
+		"high_contrast": true,
+		"sound_enabled": false,
+		"tutorial_seen": true
+	}
+	var legacy_file := FileAccess.open(legacy_path, FileAccess.WRITE)
+	_check(legacy_file != null, "legacy version-one fixture file can be created")
+	if legacy_file != null:
+		legacy_file.store_string(JSON.stringify(legacy_data))
+		legacy_file.close()
+	var migrated := ProgressStoreScript.new()
+	migrated.save_path_override = legacy_path
+	migrated.load_game()
+	_check(int(migrated.get("experience")) == 0 and int(migrated.get("level")) == 1, "version-one save migrates to safe default XP and level")
+	_check(int(migrated.get("current_world")) == 1 and int(migrated.get("stars")) == 12 and int(migrated.get("gems")) == 34, "version-one migration preserves existing progression and rewards")
+	_check(String(migrated.get("language")) == "en" and bool(migrated.get("high_contrast")) and not bool(migrated.get("sound_enabled")), "version-one migration preserves user preferences")
+	var migrated_file := FileAccess.open(legacy_path, FileAccess.READ)
+	var migrated_data: Variant = JSON.parse_string(migrated_file.get_as_text()) if migrated_file != null else null
+	if migrated_file != null:
+		migrated_file.close()
+	_check(migrated_data is Dictionary and int(migrated_data.get("version", 0)) == 2, "legacy primary file is upgraded to save schema version two")
+	_check(FileAccess.file_exists(legacy_path + ".bak"), "version-one source is retained as a backup after migration")
+	var legacy_backup := FileAccess.open(legacy_path + ".bak", FileAccess.READ)
+	var legacy_backup_data: Variant = JSON.parse_string(legacy_backup.get_as_text()) if legacy_backup != null else null
+	if legacy_backup != null:
+		legacy_backup.close()
+	_check(legacy_backup_data is Dictionary and int(legacy_backup_data.get("version", 0)) == 1, "migration backup retains the original version-one save")
+
+	for path in [xp_path, xp_path + ".tmp", xp_path + ".bak", legacy_path, legacy_path + ".tmp", legacy_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	xp_store.free()
+	restored_xp.free()
+	migrated.free()
 
 func _test_starter_dialogue_content() -> void:
 	var ui_source := FileAccess.get_file_as_string("res://scripts/game_ui.gd")
