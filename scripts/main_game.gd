@@ -49,7 +49,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.set_enabled(true)
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("interact") and _mentor_close:
-		_open_lesson()
+		_open_mentor_dialogue()
+		get_viewport().set_input_as_handled()
 
 func load_world(world_id: int, initial: bool = false) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
@@ -233,11 +234,13 @@ func _build_audio() -> void:
 
 func _build_ui() -> void:
 	ui = GameUI.new()
+	ui.name = "GameUI"
 	add_child(ui)
 	ui.start_requested.connect(_on_start)
 	ui.atlas_requested.connect(func(): player.set_enabled(false))
 	ui.world_requested.connect(_on_world_requested)
-	ui.lesson_requested.connect(_open_lesson)
+	ui.lesson_requested.connect(_open_mentor_dialogue)
+	ui.mentor_challenge_requested.connect(_open_lesson)
 	ui.lesson_submitted.connect(_on_lesson_submitted)
 	ui.lesson_closed.connect(_on_lesson_closed)
 	ui.settings_changed.connect(_on_settings_changed)
@@ -504,6 +507,15 @@ func _on_python_lab_closed() -> void:
 	player.set_talking(false)
 	if _python_lab_return_screen == "hud" and is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
+
+func _open_mentor_dialogue() -> void:
+	if ui == null or player == null:
+		return
+	player.set_enabled(false)
+	player.set_talking(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
+	ui.show_mentor_dialogue()
 
 func _open_lesson() -> void:
 	if ui == null:
