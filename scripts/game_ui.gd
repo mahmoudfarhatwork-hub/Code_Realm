@@ -357,12 +357,7 @@ func _build_settings() -> Control:
 	_button(column, _t("sound", "الصوت: تشغيل / إيقاف"), func():
 		settings_changed.emit("sound_enabled", not ProgressStore.sound_enabled)
 	)
-	var settings_back := _button(column, _t("back", "رجوع"), func():
-		if _settings_return_screen == "pause":
-			show_pause()
-		else:
-			show_menu()
-	)
+	var settings_back := _button(column, _t("back", "رجوع"), close_settings)
 	settings_back.name = "SettingsBack"
 	return center
 
@@ -435,6 +430,15 @@ func show_settings(return_screen: String = "menu") -> void:
 	_hide_all()
 	_settings.show()
 
+func close_settings() -> void:
+	if _settings_return_screen == "pause":
+		show_pause()
+	else:
+		show_menu()
+
+func translate_text(key: String, fallback: String = "") -> String:
+	return _t(key, fallback)
+
 func show_pause() -> void:
 	_hide_all()
 	_pause.show()
@@ -464,10 +468,14 @@ func is_tutorial_visible() -> bool:
 func _close_lesson() -> void:
 	show_hud()
 
-func show_mentor_dialogue() -> void:
-	_dialogue_title.text = _t("mentor_dialogue_title", "مهمة البداية: أعد تشغيل منارة المنطق")
-	_dialogue_body.text = _t("mentor_dialogue_body", "رتّب التعليمات حتى تصل العربة إلى البلورة.")
-	_dialogue_objective.text = _t("mentor_dialogue_objective", "هدف المهمة: رتّب التعليمات الأربع بالترتيب الصحيح.")
+func show_mentor_dialogue(world_id: int = 0) -> void:
+	var definition := GameCatalog.world(world_id)
+	if definition.is_empty():
+		return
+	var is_arabic := ProgressStore.language == "ar"
+	_dialogue_title.text = String(definition.get("mission_title_ar" if is_arabic else "mission_title_en", ""))
+	_dialogue_body.text = String(definition.get("dialogue_ar" if is_arabic else "dialogue_en", ""))
+	_dialogue_objective.text = String(definition.get("objective_ar" if is_arabic else "objective_en", ""))
 	_show_only(_dialogue)
 	_apply_accessibility()
 
@@ -534,7 +542,7 @@ func _rebuild_for_language() -> void:
 			_update_lesson_output()
 		"atlas": show_atlas()
 		"tutorial": show_tutorial()
-		"dialogue": show_mentor_dialogue()
+		"dialogue": show_mentor_dialogue(_last_world_id)
 		"reward": show_reward()
 		"hud": show_hud()
 		_: show_menu()
