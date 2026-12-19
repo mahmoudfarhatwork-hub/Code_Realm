@@ -1,63 +1,71 @@
 # Verified development status
 
-**Stage:** early playable foundation / prototype. This is not a complete game, not production-ready, and not a final V1 release.
+**Stage:** playable 3D prototype / Windows release candidate. The automated build is working; the full game and final V1 acceptance are not complete.
 
-## Release decision
+## Release boundaries
 
-- **V1 target: Windows desktop only.** Keyboard/mouse controls, Windows export, local save, Windows performance and clean-machine acceptance.
-- **V2 target: Android and iOS.** Mobile touch controls, responsive mobile UI, lifecycle handling, mobile performance, and platform export are deferred until V1 is accepted.
-- V1 code should keep gameplay input behind Godot InputMap actions and avoid unnecessary desktop-only assumptions. This is preparation for V2, not a claim that the current project is mobile-ready.
+- **V1:** Windows x86_64 desktop, keyboard/mouse, local save, export and installer.
+- **V2:** Android/iOS adaptation, touch controls, responsive mobile UI, lifecycle handling, mobile profiling, and platform export.
+- The V1 renderer is Godot Compatibility. The current game is not claimed to be mobile-ready.
 
 ## Repository and engine
 
 - Repository: `https://github.com/mahmoudfarhatwork-hub/Code_Realm`.
-- Development integration branch: `development/full-game`.
-- This repair branch: `fix/v1-desktop-foundation`.
-- Engine used in the previous local test report: Godot `4.8.stable.official.6b1d9928d`.
-- Renderer: Godot Compatibility renderer.
-- **V1 AI framework: LimboAI v1.9.0**, targeting Godot 4.8. Enemy BehaviorTrees select attack/chase/idle actions; NPCs use a wander tree. Godot `NavigationAgent3D` remains the pathfinding layer. The `.gdextension` is auto-discovered by Godot; no `ExtensionBootstrap` autoload is needed.
-- The Windows editor and release DLLs are provisioned by `Development_Tools/prepare_limboai_windows.ps1` from the official Godot 4.8 release archive. The script pins and verifies SHA-256 `c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53`. The DLLs are not currently committed in the reviewed tree; each invocation of the dependency setup/test script needs internet access so the local DLLs can be compared with the pinned official release archive.
+- Main compact vertical slice: `main` branch, repository-root `project.godot`.
+- Larger 3D game: `development/full-game`, `GAME_DELIVERY/Game_Project/project.godot`.
+- The two projects are maintained and tested separately by the unified repository workflow.
+- Engine baseline: Godot `4.8.stable.official.6b1d9928d`.
+- V1 behavior framework: LimboAI v1.9.0. The Windows build provisions the official Godot 4.8 extension package and verifies the pinned SHA-256 and the editor/release DLLs.
 
 ## Implemented prototype scope
 
-- Main menu, HUD, world atlas, lesson UI, settings, onboarding, Arabic/English resource files, and accessibility preferences.
-- Third-person physics player, camera, keyboard movement, jump, interaction, realm portals, and ten imported realm model assets.
-- Ten curriculum entries and deterministic ordered-token puzzles. These compare submitted instruction tokens; they do not execute Python, run arbitrary code, or provide a full code editor.
-- Local JSON progression containing current/unlocked worlds, completed worlds, stars, gems, inventory, language, display preferences, audio preference, and tutorial state.
-- Navigation mesh and `NavigationAgent3D` path queries; LimboAI BehaviorTrees for NPC wandering and enemy attack/chase/idle decisions; a pushable rigid-body prop, pickups, and audio cues.
-- One static supplied enemy visual per realm with a LimboAI attack/chase/idle BehaviorTree, Godot navigation pathfinding, player health, and cooldown-based contact damage. This remains a basic encounter prototype, not a finished combat system.
-- Procedural rigid-part runtime rigs and a small Idle/Walk/Talk/Celebrate animation state machine. These are visual approximations and are not professional weighted character rigs.
-- Supplied GLB files remain preserved as static source assets.
+- Main menu, HUD, world atlas, lesson UI, settings, Arabic/English interface resources, and accessibility preferences.
+- Third-person player, camera, keyboard movement, jump, interaction, realm portals, ten environment models, and mentor/NPC models.
+- Ten ordered-token lesson entries. The lesson engine validates a constrained learning grammar; it does not run arbitrary Python.
+- Local JSON progression with backup recovery, world unlocks, rewards, inventory, language, display preferences, and sound preference.
+- Godot NavigationAgent3D pathfinding with LimboAI behavior trees for enemy attack/chase/idle and NPC wandering.
+- Basic encounter prototype, pickups, pushable physics prop, and audio cues.
+- Procedural rigid-part character rigs and simple animation-state transitions. Source GLBs remain unchanged.
 
-## Known limitations
+## Automated test evidence
 
-- Ten realm environment models currently appear in a shared hub-style scene. They are not yet ten distinct, authored, independently playable levels.
-- The curriculum is ten introductory tile-order challenges, not the complete Python course or a code execution environment.
-- NPC behaviors are simple and mostly shared. Role-specific schedules, dialogue, quests, and mentor teaching flows remain incomplete.
-- The enemy behavior is a basic chase/contact-damage prototype; combat, encounter design, death/recovery, and balancing remain incomplete.
-- Current auto-rigging attaches segmented meshes rigidly to generated bones. It does not generate skin weights, natural deformation, production motion capture, or true facial morph targets.
-- Facial expressions manipulate separately named mesh parts. Lip sync/visemes are unsupported for the supplied source models that lack a compatible jaw or morph targets.
-- Windows V1 export, installer, controller remapping, full keyboard/mouse UX, accessibility review, and clean-machine acceptance remain outstanding.
-- Android/iOS builds and touch interaction are explicitly V2, not V1.
-- No backend, online account service, cloud save, payment system, or isolated Python runner is implemented.
-- Asset redistribution rights need review against original source licenses before public/commercial release.
+The unified workflow's last successful run before the newly added cross-project contract tests was run **50490881196** (2026-12-19):
 
-## Test evidence and reproducibility
+| Area | Result |
+|---|---:|
+| Root `main` Python structure tests | 14 passed |
+| Root `main` Godot logic/persistence | 0 failures |
+| Root title-screen startup | Passed |
+| Root gameplay-scene startup | Passed |
+| Delivery-tooling integration tests | 6 passed |
+| Windows Godot integration suite | 120 passed, 0 failed |
+| Windows import/parser and LimboAI setup | Passed |
+| Windows EXE export and headless smoke launch | Passed |
+| NSIS Setup build | Passed |
+| Silent install, installed-game launch, silent uninstall | Passed |
 
-The previous local test report stated 81 checks passed and one LimboAI load assertion failed. The source test runner in this repair branch replaces that obsolete assertion with checks for LimboAI native class registration, generated enemy/NPC trees, and live `BTPlayer` attachment.
+The unified workflow also verifies ZIP CRCs, GLB v2 parsing, 91 unique source GLB models, delivery-manifest hashes against the Git index, deterministic ZIP packaging, rejection of path traversal, worktree/index drift, missing native DLLs, and generated WAV file structure.
 
-Important limitation: the previous `.log` files were excluded by Git ignore rules and were not present in the reviewed Git tree. Therefore, the earlier 81/1 result is a historical local report, not independently reproducible from a clean GitHub clone.
+A further cross-project contract suite has been added to check both project roots together: engine/renderer alignment, entry scenes, autoload paths, language resources, V1/V2 release boundaries, asset inventory, and workflow/test entry points. Its newest workflow result must be checked before marking this additional layer accepted.
 
-After the current LimboAI and save-validation changes, the updated test runner still requires execution with Godot 4.8 on Windows. No new test pass count is claimed until the dependency is provisioned and the run is performed. Use `Development_Tools/run_v1_windows_checks.ps1`; it downloads and SHA-256 verifies the pinned archive, compares both installed DLLs with the extracted official binaries, validates the Godot 4.8 version, imports the project, and runs the integration test harness.
+## Known product limitations
 
-## Delivery status
+- The ten realm environments currently appear in a shared hub. They are not ten distinct authored playable levels.
+- The lessons are introductory deterministic puzzles, not a complete Python course or a general-purpose code editor/runtime.
+- The current humanoid auto-rigging is rigid-part attachment, not weighted skeletal skinning, natural deformation, facial morph targets, or production animation.
+- NPC behaviors, quest chains, role-specific dialogue, enemy encounters, combat, and balancing are incomplete.
+- No online accounts, backend, cloud saves, multiplayer, payment system, or isolated Python execution service are included.
+- Android/iOS and touch controls remain V2.
+- Asset redistribution rights must be reviewed before public or commercial release.
 
-Not yet delivered:
-- Verified Windows EXE.
-- Windows installer.
-- Clean-clone import and runtime evidence.
-- Final delivery ZIP generated from committed source.
-- Verified final manifest matching every file in the clean checkout.
-- V1 acceptance sign-off.
+## Manual acceptance still required
 
-The V2 mobile milestone must not block or be mixed into the Windows V1 release.
+Automated CI does not replace:
+- A complete visual playthrough on a physical Windows PC.
+- Save/reload testing on a clean Windows user profile.
+- Arabic RTL and English LTR review, display scaling, and accessibility checks.
+- A minimum-hardware performance and stability test.
+- Upgrade-over-existing-install, uninstall, and save-data-retention checks on a clean machine.
+- Final asset-license and redistribution review.
+
+No final `v1.0.0` release approval or tag is implied by a passing CI run.

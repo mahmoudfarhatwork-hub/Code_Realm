@@ -97,13 +97,17 @@ def main() -> None:
         shutil.copy2(archive_path, original / archive_path.name)
         with zipfile.ZipFile(archive_path) as archive:
             bad_entry = archive.testzip()
-            archive_rows.append({"archive": archive_path.name, "bytes": archive_path.stat().st_size, "sha256": sha(archive_path.read_bytes()), "entries": len(archive.infolist()), "crc_test": "PASS" if bad_entry is None else f"FAIL: {bad_entry}"})
+            if bad_entry is not None:
+                raise ValueError(f"Archive CRC check failed: {archive_path.name}: {bad_entry}")
+            archive_rows.append({"archive": archive_path.name, "bytes": archive_path.stat().st_size, "sha256": sha(archive_path.read_bytes()), "entries": len(archive.infolist()), "crc_test": "PASS"})
     for archive_name, category in PACKAGES.items():
         archive_path = source / archive_name
         shutil.copy2(archive_path, original / archive_name)
         with zipfile.ZipFile(archive_path) as archive:
             bad_entry = archive.testzip()
-            archive_rows.append({"archive": archive_name, "bytes": archive_path.stat().st_size, "sha256": sha(archive_path.read_bytes()), "entries": len(archive.infolist()), "crc_test": "PASS" if bad_entry is None else f"FAIL: {bad_entry}"})
+            if bad_entry is not None:
+                raise ValueError(f"Archive CRC check failed: {archive_name}: {bad_entry}")
+            archive_rows.append({"archive": archive_name, "bytes": archive_path.stat().st_size, "sha256": sha(archive_path.read_bytes()), "entries": len(archive.infolist()), "crc_test": "PASS"})
             for info in archive.infolist():
                 if info.is_dir():
                     continue
