@@ -397,12 +397,40 @@ func _test_xp_progression() -> void:
 		legacy_backup.close()
 	_check(legacy_backup_data is Dictionary and int(legacy_backup_data.get("version", 0)) == 1, "migration backup retains the original version-one save")
 
+	var fallback_path := "user://code_realm_v1_backup_migration_test_%d.json" % Time.get_ticks_usec()
+	var broken_primary := FileAccess.open(fallback_path, FileAccess.WRITE)
+	if broken_primary != null:
+		broken_primary.store_string("{ broken primary")
+		broken_primary.close()
+	var valid_legacy_backup := FileAccess.open(fallback_path + ".bak", FileAccess.WRITE)
+	if valid_legacy_backup != null:
+		valid_legacy_backup.store_string(JSON.stringify(legacy_data))
+		valid_legacy_backup.close()
+	var fallback_store := ProgressStoreScript.new()
+	fallback_store.save_path_override = fallback_path
+	fallback_store.load_game()
+	_check(int(fallback_store.get("current_world")) == 1 and int(fallback_store.get("stars")) == 12, "valid version-one backup restores after primary corruption")
+	var fallback_primary_file := FileAccess.open(fallback_path, FileAccess.READ)
+	var fallback_primary_data: Variant = JSON.parse_string(fallback_primary_file.get_as_text()) if fallback_primary_file != null else null
+	if fallback_primary_file != null:
+		fallback_primary_file.close()
+	_check(fallback_primary_data is Dictionary and int(fallback_primary_data.get("version", 0)) == 2, "recovered backup is migrated to version two")
+	var fallback_backup_file := FileAccess.open(fallback_path + ".bak", FileAccess.READ)
+	var fallback_backup_data: Variant = JSON.parse_string(fallback_backup_file.get_as_text()) if fallback_backup_file != null else null
+	if fallback_backup_file != null:
+		fallback_backup_file.close()
+	_check(fallback_backup_data is Dictionary and int(fallback_backup_data.get("version", 0)) == 1, "recovered legacy backup remains preserved after migration")
+
+	for path in [fallback_path, fallback_path + ".tmp", fallback_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	for path in [xp_path, xp_path + ".tmp", xp_path + ".bak", legacy_path, legacy_path + ".tmp", legacy_path + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	xp_store.free()
 	restored_xp.free()
 	migrated.free()
+	fallback_store.free()
 
 func _test_starter_dialogue_content() -> void:
 	var ui_source := FileAccess.get_file_as_string("res://scripts/game_ui.gd")
