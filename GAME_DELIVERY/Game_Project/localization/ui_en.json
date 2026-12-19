@@ -25,5 +25,8 @@
   "lets_go": "Let's go",
   "great": "Great work!",
   "reward": "You finished this world's challenge. Stars and a crystal were added to your progress.",
-  "continue": "Continue exploring"
+  "continue": "Continue exploring",
+  "completed": "Completed",
+  "world_open": "Open",
+  "save_error": "Could not save progress. Check storage and try again."
 }

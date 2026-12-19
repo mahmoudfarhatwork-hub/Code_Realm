@@ -1,22 +1,42 @@
 # Supplied asset inventory
 
-The machine-readable source of truth is `../Build_Reports/asset_inventory.json` and `asset_inventory.csv`. They record all seven archive CRC checks, sizes, SHA-256, all 96 inspected GLB entries (including duplicates/previews), format, local accessor-bound estimates, mesh/material counts, skins, animations, morph targets, and triangle estimates.
+Machine-readable source inventory: `../Build_Reports/asset_inventory.json` and `asset_inventory.csv`. These record the source archive checks and inspected GLB metadata.
 
-| Package | Usable source content | Inspection result |
+## Assets tracked in the current GitHub branch
+
+The clean Git tree contains 6 original ZIP archives:
+- `player_character_v1_package.zip`
+- `mentors.zip`
+- `npcs_3d_v1.zip`
+- `worlds_3d_v1.zip`
+- `enemies_obstacles_3d_v1.zip`
+- `limboai+v1.9.0.demo-project.zip`
+
+The official `limboai+v1.9.0.gdextension-4.8.zip` runtime package is not committed as an original art/source archive. Windows V1 obtains the package from the official LimboAI v1.9.0 release through `Development_Tools/prepare_limboai_windows.ps1`; the script checks SHA-256 before extracting the two Windows x86_64 libraries. The DLLs are deliberately untracked by default, with explicit Git-ignore exceptions so the user can stage them for a self-contained offline checkout when desired. Each dependency setup/check invocation requires internet.
+
+## Model counts
+
+| Category | Source models | Preview/duplicate notes |
 |---|---:|---|
-| `player_character_v1_package.zip` | player model and package docs | GLB 2.0; static; 0 skins, animations, and morph targets |
-| `player_character_v1.glb` | separate player copy | Same original model bytes as package copy; preserved separately |
-| `mentors.zip` | 10 mentor models | Static GLBs; no source skeletons or animation clips |
-| `npcs_3d_v1.zip` | 40 NPC models | Static GLBs; no source skeletons or animation clips |
-| `worlds_3d_v1.zip` | 10 realm environments and preview | GLB environments are used in the project; preview retained in original package |
-| `enemies_obstacles_3d_v1.zip` | 30 enemies/obstacles and previews | Static GLBs; retained as originals; no supplied rig or animation data |
-| `limboai+v1.9.0.demo-project.zip` | demo source, docs, scripts, assets | Archive CRC passes; demo files are retained in originals and not copied wholesale into the game |
-| `limboai+v1.9.0.gdextension-4.8.zip` | LimboAI native extension, libraries, icons/docs | Archive CRC passes; Godot runtime load check currently fails with `Unavailable` |
+| Player | 1 unique model | A duplicate standalone copy is preserved |
+| Mentors | 10 | Preview model remains in original package |
+| NPCs | 40 | Preview model remains in original package |
+| Worlds | 10 | Preview model remains in original package |
+| Enemies/obstacles | 30 | Preview model remains in original package |
+| **Total unique source models** | **91** | Plus 4 preview GLBs and a duplicate player copy in the original inventory |
 
-All seven archives pass Python `zipfile.testzip()` CRC verification. The 96 manifest rows contain 91 unique source model GLBs plus the separate duplicate player copy and four preview GLBs; source model categories are 1 player, 10 mentors, 40 NPCs, 10 worlds, and 30 enemies/obstacles. The project model folders contain 92 GLBs because the player is preserved both as package and standalone source copy. Four preview models remain inside the untouched source ZIPs rather than as project assets.
+The project tree contains 92 GLB files because the player model is present twice under separate filenames. The 91 unique source models remain static assets. The original asset archives are preserved and should remain unchanged.
 
-No FBX or OBJ was supplied or generated. Converting these GLBs would not create rigs or animation data, so conversion was not presented as a preparation step. Dimensions are approximate bounds from local glTF POSITION accessor metadata and do not apply node transforms.
+## Technical inspection
 
-## License note
+The reviewed original GLBs contained no source skins, skeletal animation clips, or morph targets. No FBX/OBJ rigged versions were supplied. Converting a static GLB to another format does not create a rig or animation.
 
-Original archive README/license files are preserved in `../Original_Assets/package_docs`. The available metadata does not establish redistribution rights for every model; check the original creator/source terms before public release.
+The runtime character system currently creates procedural rigid-part bone attachments based on mesh names. This is a prototype approximation, not weighted skeletal deformation. Facial expression support manipulates named mesh parts; viseme/lip-sync support is unavailable where jaw geometry or facial morph targets do not exist.
+
+The current game project imports the player, ten mentor models, forty NPC models, ten world environments, and thirty enemy/obstacle models. Only a subset of the enemy/obstacle assets is currently used in gameplay.
+
+## Archive and redistribution notes
+
+The current GitHub tree proves that six original asset ZIPs are committed. The separately fetched LimboAI runtime package is version-pinned and SHA-256 verified by the Windows setup script; it is not counted as one of the original art archives.
+
+Original archive README/license documents are preserved under `../Original_Assets/package_docs`. Available metadata is not sufficient to make a blanket commercial redistribution claim. Review the original creator/source terms before public or commercial release.

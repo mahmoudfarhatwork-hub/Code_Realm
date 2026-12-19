@@ -13,6 +13,7 @@ var health := 3
 var can_control := false
 var _was_moving := false
 var _animation_tree: AnimationTree
+var _animation_player: AnimationPlayer
 var _animation_playback: AnimationNodeStateMachinePlayback
 var _camera_pivot: Node3D
 
@@ -22,6 +23,18 @@ func _ready() -> void:
 	_add_visual()
 	_add_camera()
 	_add_input_actions()
+
+func _input(event: InputEvent) -> void:
+	if not can_control or _camera_pivot == null:
+		return
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		var motion := event as InputEventMouseMotion
+		_camera_pivot.rotation.y -= motion.screen_relative.x * 0.004
+		_camera_pivot.rotation.x = clampf(
+			_camera_pivot.rotation.x - motion.screen_relative.y * 0.004,
+			deg_to_rad(-35.0),
+			deg_to_rad(45.0)
+		)
 
 func _physics_process(delta: float) -> void:
 	if not can_control:
@@ -33,6 +46,8 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if _camera_pivot != null:
+		direction = direction.rotated(Vector3.UP, _camera_pivot.global_rotation.y)
 	if direction.length_squared() > 1.0:
 		direction = direction.normalized()
 	velocity.x = direction.x * SPEED
@@ -61,6 +76,10 @@ func set_talking(active: bool) -> void:
 
 func celebrate() -> void:
 	_travel_animation("Celebrate")
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if animation_name == "Celebrate":
+		_travel_animation("Walk" if _was_moving else "Idle")
 
 func take_damage(amount: int = 1) -> void:
 	health = maxi(0, health - maxi(0, amount))
@@ -101,9 +120,12 @@ func _add_visual() -> void:
 	rig.position.y = 0.02
 	add_child(rig)
 	_animation_tree = rig.get_node_or_null("AnimationTree") as AnimationTree
+	_animation_player = rig.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if _animation_tree != null:
 		_animation_playback = _animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 		_animation_playback.start("Idle")
+	if _animation_player != null:
+		_animation_player.animation_finished.connect(_on_animation_finished)
 	set_meta("rig_summary", {"method": "rigid-part bone attachments", "source_skin_weights": false, "mapped_meshes": result.mapped_count, "unmapped_meshes": result.unmapped_count, "animation_states": ["Idle", "Walk", "Talk", "Celebrate"]})
 
 func _add_camera() -> void:
@@ -112,32 +134,43 @@ func _add_camera() -> void:
 	_camera_pivot.position = Vector3(0, 2.1, 0)
 	add_child(_camera_pivot)
 	var spring := SpringArm3D.new()
+	spring.name = "SpringArm3D"
 	spring.spring_length = 7.0
 	spring.margin = 0.2
 	spring.position.z = 0.2
 	_camera_pivot.add_child(spring)
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
-	camera.position = Vector3(0, 0, 7)
+	# SpringArm3D positions its direct children at the spring endpoint.
+	camera.position = Vector3.ZERO
 	camera.rotation_degrees.x = -12.0
 	spring.add_child(camera)
+	# Prevent the spring shape from colliding with the player's own body.
+	spring.add_excluded_object(get_rid())
 	camera.current = true
 
 func _add_input_actions() -> void:
-	var map := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S}
+	var map := {
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"move_forward": [KEY_W, KEY_UP],
+		"move_back": [KEY_S, KEY_DOWN],
+		"jump": [KEY_SPACE],
+		"interact": [KEY_E]
+	}
 	for action in map:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-			var event := InputEventKey.new()
-			event.physical_keycode = map[action]
-			InputMap.action_add_event(action, event)
-	if not InputMap.has_action("jump"):
-		InputMap.add_action("jump")
-		var jump_event := InputEventKey.new()
-		jump_event.physical_keycode = KEY_SPACE
-		InputMap.action_add_event("jump", jump_event)
-	if not InputMap.has_action("interact"):
-		InputMap.add_action("interact")
-		var interact_event := InputEventKey.new()
-		interact_event.physical_keycode = KEY_E
-		InputMap.action_add_event("interact", interact_event)
+		for keycode in map[action]:
+			_ensure_physical_key(StringName(action), int(keycode))
+
+
+func _ensure_physical_key(action: StringName, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventKey:
+			var key_event := existing as InputEventKey
+			if key_event.physical_keycode == keycode or key_event.keycode == keycode:
+				return
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	InputMap.action_add_event(action, event)

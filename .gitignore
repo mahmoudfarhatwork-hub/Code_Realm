@@ -1,12 +1,15 @@
 # Godot generated project data
 .godot/
 
-# Builds and exports
-/build/
-/dist/
-/exports/
-/export.cfg
-/export_presets.cfg
+# Builds and exports (local outputs, not source)
+build/
+dist/
+exports/
+export.cfg
+export_presets.cfg
+!GAME_DELIVERY/Game_Project/export_presets.cfg
+artifacts/
+.godot-ci-cache/
 
 # IDE and OS files
 .vscode/
@@ -49,10 +52,17 @@ node_modules/
 coverage/
 .npm/
 
-# Generated binaries and archives
-*.zip
-*.7z
+# Generated native binaries are ignored by default.
 *.exe
 *.dll
 *.so
 *.dylib
+
+# Required pinned LimboAI 1.9.0 / Godot 4.8 Windows V1 libraries.
+!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
+!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
+*.7z
+*.zip
+
+# Preserve the original input packages needed to reproduce asset imports.
+!GAME_DELIVERY/Original_Assets/*.zip

@@ -1,8 +1,10 @@
 extends CharacterBody3D
 class_name RealmEnemy
-## Simple navigation-driven encounter. The supplied enemy mesh stays a static source asset.
+## LimboAI controls combat decisions; NavigationAgent3D supplies pathfinding.
 
 signal damaged_player(remaining_health: int)
+
+const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 
 @export var walk_speed := 1.25
 @export var attack_distance := 1.15
@@ -11,6 +13,8 @@ signal damaged_player(remaining_health: int)
 var target: PlayerController
 var _agent: NavigationAgent3D
 var _attack_timer := 0.0
+var _limbo_player: BTPlayer
+
 
 func _ready() -> void:
 	var shape := CollisionShape3D.new()
@@ -20,33 +24,30 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.72
 	add_child(shape)
+
 	_agent = NavigationAgent3D.new()
 	_agent.radius = 0.45
 	_agent.path_desired_distance = 0.5
 	_agent.target_desired_distance = attack_distance
 	add_child(_agent)
 
-func _physics_process(delta: float) -> void:
-	if not is_instance_valid(target) or not _agent.is_inside_tree():
-		return
+	_limbo_player = _LimboAIFactoryScript.attach_player(self, _LimboAIFactoryScript.make_enemy_tree())
+
+
+func _process(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+
+
+func try_attack_target() -> bool:
+	if not is_instance_valid(target) or not target.is_inside_tree():
+		return false
+	if target.health <= 0 or _attack_timer > 0.0:
+		return false
 	var offset := target.global_position - global_position
-	if offset.length() <= attack_distance + 0.35:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		move_and_slide()
-		if _attack_timer <= 0.0 and target.health > 0:
-			target.take_damage(1)
-			damaged_player.emit(target.health)
-			_attack_timer = attack_cooldown
-		return
-	_agent.target_position = target.global_position
-	if _agent.is_navigation_finished():
-		return
-	var direction := global_position.direction_to(_agent.get_next_path_position())
-	velocity.x = direction.x * walk_speed
-	velocity.z = direction.z * walk_speed
-	var flat_direction := Vector3(direction.x, 0.0, direction.z)
-	if flat_direction.length_squared() > 0.01:
-		look_at(global_position + flat_direction, Vector3.UP)
-	move_and_slide()
+	offset.y = 0.0
+	if offset.length_squared() > (attack_distance + 0.35) * (attack_distance + 0.35):
+		return false
+	target.take_damage(1)
+	damaged_player.emit(target.health)
+	_attack_timer = maxf(0.1, attack_cooldown)
+	return true

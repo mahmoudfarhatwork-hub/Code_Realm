@@ -24,9 +24,11 @@ var _lesson_feedback: Label
 var _hud_world: Label
 var _hud_progress: Label
 var _status: Label
+var _tutorial_status: Label
 var _atlas_grid: GridContainer
 var _theme: Theme
 var _tr: Dictionary
+var _last_world_id := 0
 
 func _ready() -> void:
 	_build_theme()
@@ -77,6 +79,9 @@ func _apply_accessibility() -> void:
 		control.layout_direction = _root.layout_direction
 		if control.has_meta("base_font_size"):
 			control.add_theme_font_size_override("font_size", roundi(float(control.get_meta("base_font_size")) * ProgressStore.text_scale))
+	_theme.set_color("font_color", "Label", Color(0.91, 0.95, 1.0))
+	_theme.set_color("font_color", "Button", Color(0.93, 0.97, 1.0))
+	_theme.set_color("font_disabled_color", "Button", Color(0.42, 0.48, 0.57))
 	if ProgressStore.high_contrast:
 		_theme.set_color("font_color", "Label", Color.WHITE)
 		_theme.set_color("font_color", "Button", Color.WHITE)
@@ -176,7 +181,7 @@ func _refresh_atlas() -> void:
 		var open := id <= ProgressStore.unlocked_world
 		var complete := ProgressStore.completed_worlds.has(id)
 		var name := String(item.name_ar if ProgressStore.language == "ar" else item.name)
-		var state := "✓" if complete else ("متاح" if open and ProgressStore.language == "ar" else "OPEN" if open else "🔒")
+		var state := _t("completed", "مكتمل") if complete else (_t("world_open", "متاح") if open else "🔒")
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(340, 70)
 		button.text = "%02d  %s    %s" % [id + 1, name, state]
@@ -275,9 +280,11 @@ func _build_settings() -> Control:
 	var column := _column(panel, 20)
 	_label(column, _t("accessibility", "الإعدادات وإمكانية الوصول"), 28, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_button(column, _t("language", "اللغة: العربية"), func():
-		ProgressStore.set_preference("language", "en" if ProgressStore.language == "ar" else "ar")
-		_apply_accessibility()
-		_refresh_atlas()
+		var next_language := "en" if ProgressStore.language == "ar" else "ar"
+		if ProgressStore.set_preference("language", next_language):
+			_rebuild_for_language()
+		else:
+			set_status(_t("save_error", "تعذر حفظ الإعداد"))
 	)
 	var scale_row := _row(column, 8)
 	_label(scale_row, _t("text_size", "حجم النص"), 18, Color(0.84, 0.9, 1.0))
@@ -311,10 +318,12 @@ func _build_tutorial() -> Control:
 	var column := _column(panel, 18)
 	_label(column, _t("welcome", "أهلاً بك في مملكة الشيفرة!"), 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(column, _t("onboarding", "تحرك بـ WASD، اقفز بمفتاح Space، اقترب من بوابة واضغط E. افتح خريطة العوالم بـ M، ثم أكمل المختبر لفتح العالم التالي. اجمع البلورات لاكتساب عناصر ومكافآت."), 20, Color(0.86, 0.91, 1.0))
+	_tutorial_status = _label(column, "", 16, Color(1.0, 0.72, 0.54))
 	_button(column, _t("lets_go", "هيا نبدأ"), func():
-		ProgressStore.tutorial_seen = true
-		ProgressStore.save_game()
-		show_hud()
+		if ProgressStore.set_tutorial_seen(true):
+			show_hud()
+		else:
+			set_status(_t("save_error", "تعذر حفظ التقدم"))
 	)
 	return center
 
@@ -365,6 +374,7 @@ func show_reward() -> void:
 	_reward.show()
 
 func refresh(world_id: int) -> void:
+	_last_world_id = world_id
 	if _hud_world == null:
 		return
 	var definition := GameCatalog.world(world_id)
@@ -377,6 +387,42 @@ func refresh(world_id: int) -> void:
 func set_status(message: String) -> void:
 	if _status != null:
 		_status.text = message
+	if _tutorial_status != null and _tutorial.visible:
+		_tutorial_status.text = message
+
+func _rebuild_for_language() -> void:
+	var active_screen := "menu"
+	var retained_lesson_steps := _lesson_steps.duplicate()
+	var retained_lesson_feedback := _lesson_feedback.text if _lesson_feedback != null else ""
+	if _settings != null and _settings.visible:
+		active_screen = "settings"
+	elif _lesson != null and _lesson.visible:
+		active_screen = "lesson"
+	elif _atlas != null and _atlas.visible:
+		active_screen = "atlas"
+	elif _tutorial != null and _tutorial.visible:
+		active_screen = "tutorial"
+	elif _reward != null and _reward.visible:
+		active_screen = "reward"
+	elif _hud != null and _hud.visible:
+		active_screen = "hud"
+	if is_instance_valid(_root):
+		_root.queue_free()
+	_tr = _load_translation(ProgressStore.language)
+	_build_tree()
+	_apply_accessibility()
+	match active_screen:
+		"settings": show_settings()
+		"lesson":
+			show_lesson(_current_lesson_id, retained_lesson_feedback)
+			_lesson_steps = retained_lesson_steps
+			_update_lesson_output()
+		"atlas": show_atlas()
+		"tutorial": show_tutorial()
+		"reward": show_reward()
+		"hud": show_hud()
+		_: show_menu()
+	refresh(_last_world_id)
 
 func _hide_all() -> void:
 	_menu.hide()

@@ -49,7 +49,7 @@ The final vision is broad; the first release is intentionally narrow. Do not con
 Add and retire curricula, languages, tools, realms, and projects based on evidence. Optimize for learning outcomes rather than session length alone.
 
 ## Current status
-Phase 0 is in progress. No playable client, production backend, multiplayer service, or code execution service is represented as complete.
+Phase 1 (Learning Prototype) has an early Godot 4.8 playable foundation in the repository, including a shared hub, player movement, mentor/NPC prototypes, lessons, local progression, and LimboAI-driven prototype behavior. It has not passed a clean, reproducible acceptance run and is not yet a complete vertical slice. No production backend, multiplayer service, or real learner-code execution service is represented as complete.
 
 
 ---
@@ -60,8 +60,8 @@ The phases above describe the product's delivery sequence. This section maps the
 
 | Release | Name | Main outcome | Planned status |
 |---|---|---|---|
-| V1 | Foundation / Vertical Slice | One complete playable learning loop | In progress; not approved |
-| V2 | Realm Expansion | More regions, lessons, quests, and progression | Planned |
+| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | In progress; not approved |
+| V2 | Mobile Adaptation + Realm Expansion | Android/iOS support, touch UI, then broader regions and lessons | Planned |
 | V3 | Real Coding & Advanced Learning | Secure real code evaluation and deeper learning paths | Planned |
 | V4 | Connected World | Accounts, social features, and multiplayer | Planned |
 | V5 | Learning Ecosystem | AI learning assistant, creator tools, and content platform | Long-term vision |
@@ -137,7 +137,7 @@ This is a target structure, not a claim that every listed file currently exists.
 - XP, level progression, and duplicate-reward prevention.
 - Local save/resume with validation and safe handling of missing or corrupt data.
 - Basic audio and usable placeholder visuals.
-- Android export configuration and a tested APK if Android is part of the agreed V1 target.
+- Windows x86_64 export configuration, tested EXE, installer, and clean-machine validation. Android and iOS export, touch controls, and mobile device testing are explicitly V2 work.
 
 **V1 acceptance checklist**
 - [ ] Project opens in the selected Godot 4 version without critical errors.
@@ -151,16 +151,21 @@ This is a target structure, not a claim that every listed file currently exists.
 - [ ] Invalid or outdated save data is handled without crashing.
 - [ ] Arabic text and layout are readable.
 - [ ] No critical runtime errors during a documented smoke-test session.
-- [ ] Exported Android APK installs and launches on a real target device, if Android is in V1 scope.
+- [ ] Exported Windows x86_64 build installs and launches on a clean Windows machine.
+- [ ] Windows installer completes install, launch, and uninstall checks.
 - [ ] Build, export, and test steps are documented.
 
 **V1 exit:** all mandatory checks pass, known limitations are documented, and a release tag such as `v1.0.0` is created.
 
-### V2 — Realm Expansion
+### V2 — Mobile adaptation (Android/iOS) and Realm Expansion
 
-**Goal:** expand content only after V1's core learning loop is reliable.
+**Goal:** adapt the accepted Windows V1 game to Android/iOS with touch controls and responsive layouts, then expand content after the core learning loop is reliable.
 
 **Planned systems**
+- Mobile touch joystick or equivalent movement controls and touch action buttons.
+- Responsive portrait/landscape UI, safe-area handling, and touch-friendly lesson interactions.
+- Android/iOS lifecycle handling, pause/resume, and save recovery.
+- Android and iOS export presets, signing, packaging, and real-device validation.
 - Multiple explorable regions connected through clear transitions.
 - Main and side quests with explicit states and non-repeatable rewards.
 - Additional reviewed lessons (initial target: at least four new lessons).
@@ -178,7 +183,10 @@ This is a target structure, not a claim that every listed file currently exists.
 - [ ] New lessons have tested instructions, validators, and feedback.
 - [ ] Map, inventory, achievements, and customization persist correctly.
 - [ ] V1 save migration is tested against representative save files.
-- [ ] Performance is measured on the agreed target devices.
+- [ ] Android and iOS builds install and launch on representative real devices.
+- [ ] Touch movement, jump, interaction, map, pause, and lesson workflows pass device tests.
+- [ ] Responsive layouts pass portrait/landscape and safe-area checks.
+- [ ] Performance, memory, thermal load, and battery usage are measured on the agreed target devices.
 - [ ] No critical progression blockers remain.
 
 **V2 exit:** acceptance checks pass and `v2.0.0` is tagged.

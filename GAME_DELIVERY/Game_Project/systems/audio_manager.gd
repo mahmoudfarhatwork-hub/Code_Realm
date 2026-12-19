@@ -24,7 +24,8 @@ func _ready() -> void:
 		_music.stream = load(music_path)
 		if _music.stream is AudioStreamWAV:
 			(_music.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-		_music.play()
+		if ProgressStore.sound_enabled:
+			_music.play()
 
 func play_sfx(key: String) -> void:
 	if not ProgressStore.sound_enabled or not _sounds.has(key):

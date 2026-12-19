@@ -17,9 +17,10 @@ func _ready() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if not body is PlayerController:
 		return
-	collected.emit(item_id)
-	ProgressStore.gems += reward_gems
-	ProgressStore.inventory.append(item_id)
-	ProgressStore.save_game()
-	ProgressStore.progress_changed.emit()
-	queue_free()
+	if ProgressStore.collect_item(item_id, reward_gems):
+		collected.emit(item_id)
+		queue_free()
+	elif ProgressStore.inventory.has(item_id):
+		queue_free()
+	else:
+		push_warning("Pickup was not consumed because progress could not be saved: " + item_id)

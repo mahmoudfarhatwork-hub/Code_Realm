@@ -1,10 +1,12 @@
 extends SceneTree
 
+const ProgressStoreScript = preload("res://systems/progress_store.gd")
+const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
+
 var _passed := 0
 var _failed := 0
 var _errors: Array[String] = []
 var _progress: Node
-var _extension: Node
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -12,9 +14,17 @@ func _initialize() -> void:
 func _run() -> void:
 	print("Code Realm Godot runtime tests starting")
 	_progress = root.get_node_or_null("ProgressStore")
-	_extension = root.get_node_or_null("ExtensionBootstrap")
 	_check(_progress != null, "project progress autoload initializes")
-	_check(_extension != null, "project extension bootstrap initializes")
+	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
+	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
+	_check(ClassDB.class_exists("BTSelector"), "LimboAI selector native class registers")
+	_check(ClassDB.class_exists("BTSequence"), "LimboAI sequence native class registers")
+	_check(ClassDB.class_exists("LimboHSM"), "LimboAI hierarchical state-machine class registers")
+	var enemy_tree_probe: BehaviorTree = _LimboAIFactoryScript.make_enemy_tree()
+	_check(enemy_tree_probe != null and enemy_tree_probe.root_task is BTSelector, "enemy AI builds a LimboAI selector tree")
+	_check(enemy_tree_probe != null and enemy_tree_probe.root_task.get_child_count() == 3, "enemy tree includes attack, chase, and idle branches")
+	var npc_tree_probe: BehaviorTree = _LimboAIFactoryScript.make_npc_tree()
+	_check(npc_tree_probe != null and npc_tree_probe.root_task is BTAction, "NPC AI builds a LimboAI wander action")
 	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
 	for id in GameCatalog.WORLDS.size():
 		var definition := GameCatalog.world(id)
@@ -32,7 +42,25 @@ func _run() -> void:
 	var decoded_save: Variant = JSON.parse_string(JSON.stringify(save_snapshot))
 	_check(bool(_progress.call("load_from_data", decoded_save)), "versioned save data round-trips through JSON")
 	_check(not bool(_progress.call("load_from_data", {"version": 999})), "save loader rejects unknown future versions")
+	var missing_fields := {"version": 1}
+	_check(not bool(_progress.call("load_from_data", missing_fields)), "save loader rejects incomplete profiles")
+	var fractional_world := save_snapshot.duplicate(true)
+	fractional_world["current_world"] = 0.5
+	_check(not bool(_progress.call("load_from_data", fractional_world)), "save loader rejects fractional world identifiers")
+	var negative_rewards := save_snapshot.duplicate(true)
+	negative_rewards["stars"] = -1
+	_check(not bool(_progress.call("load_from_data", negative_rewards)), "save loader rejects negative reward totals")
+	var invalid_completed_world := save_snapshot.duplicate(true)
+	invalid_completed_world["completed_worlds"] = [GameCatalog.WORLDS.size()]
+	_check(not bool(_progress.call("load_from_data", invalid_completed_world)), "save loader rejects out-of-range completed worlds")
+	var invalid_inventory := save_snapshot.duplicate(true)
+	invalid_inventory["inventory"] = [""]
+	_check(not bool(_progress.call("load_from_data", invalid_inventory)), "save loader rejects empty inventory identifiers")
 	_progress.call("load_from_data", save_snapshot)
+	var invalid_types := save_snapshot.duplicate(true)
+	invalid_types["completed_worlds"] = "invalid"
+	_check(not bool(_progress.call("load_from_data", invalid_types)), "save loader rejects invalid field types")
+	_test_disk_save_recovery()
 	var main_scene := load("res://scenes/main.tscn") as PackedScene
 	_check(main_scene != null, "main scene is importable")
 	if main_scene == null:
@@ -44,22 +72,54 @@ func _run() -> void:
 	await physics_frame
 	var player := app.get_node_or_null("Player") as PlayerController
 	_check(player != null, "runtime creates a physics player")
+	if player != null:
+		var camera_pivot := player.get_node_or_null("CameraPivot") as Node3D
+		var spring_arm := camera_pivot.get_node_or_null("SpringArm3D") as SpringArm3D if camera_pivot != null else null
+		var camera := spring_arm.get_node_or_null("Camera3D") as Camera3D if spring_arm != null else null
+		_check(spring_arm != null and camera != null and camera.get_parent() == spring_arm, "third-person camera is a direct child of SpringArm3D")
+		_check(spring_arm != null and is_equal_approx(spring_arm.spring_length, 7.0), "third-person spring arm has the configured follow distance")
+		if spring_arm != null:
+			var player_is_excluded := spring_arm.remove_excluded_object(player.get_rid())
+			_check(player_is_excluded, "spring arm excludes the player's own collider")
+			if player_is_excluded:
+				spring_arm.add_excluded_object(player.get_rid())
+		_check(_has_physical_key("move_left", KEY_A) and _has_physical_key("move_left", KEY_LEFT), "desktop left movement binds A and Left Arrow")
+		_check(_has_physical_key("move_right", KEY_D) and _has_physical_key("move_right", KEY_RIGHT), "desktop right movement binds D and Right Arrow")
+		_check(_has_physical_key("move_forward", KEY_W) and _has_physical_key("move_forward", KEY_UP), "desktop forward movement binds W and Up Arrow")
+		_check(_has_physical_key("move_back", KEY_S) and _has_physical_key("move_back", KEY_DOWN), "desktop reverse movement binds S and Down Arrow")
+		_check(_has_physical_key("jump", KEY_SPACE), "desktop jump action binds Space even when the action already exists")
+		_check(_has_physical_key("interact", KEY_E), "desktop interact action binds E even when the action already exists")
+		var input_counts_before := _input_event_counts()
+		player.call("_add_input_actions")
+		player.call("_add_input_actions")
+		_check(_input_event_counts() == input_counts_before, "reinitializing desktop input bindings does not create duplicates")
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
 	_check(app.find_child("RealmEnemy_01", true, false) is RealmEnemy, "runtime creates a navigation-driven enemy per world")
+	var limbo_enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
+	var enemy_bt_player := limbo_enemy.get_node_or_null("LimboAI") as BTPlayer if limbo_enemy != null else null
+	_check(enemy_bt_player != null, "runtime attaches an active LimboAI BTPlayer to the enemy")
+	_check(enemy_bt_player != null and enemy_bt_player.get_bt_instance() != null, "enemy LimboAI behavior tree successfully instantiates with its agent")
 	var enemy_visual := app.find_child("OriginalStaticEnemyAsset", true, false)
 	_check(enemy_visual != null and bool(enemy_visual.get_meta("source_asset_static", false)), "enemy source GLB remains a separate static visual")
 	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
 	if enemy != null and player != null:
 		var health_before := player.health
-		enemy.global_position = player.global_position
-		await physics_frame
-		_check(player.health == health_before - 1, "enemy damages player on its tested contact cooldown")
+		enemy.target = player
+		enemy.global_position = player.global_position + Vector3(0.45, 0.0, 0.0)
+		var attack_applied: bool = enemy.try_attack_target()
+		_check(attack_applied and player.health == health_before - 1, "enemy damages its assigned player target inside attack range")
+		var cooldown_blocked: bool = not enemy.try_attack_target() and player.health == health_before - 1
+		_check(cooldown_blocked, "enemy attack cooldown prevents an immediate duplicate hit")
 		player.health = health_before
 		enemy.position = Vector3(6.0, 0.1, 5.8)
 	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
+	var limbo_mentor := app.find_child("MentorNPC", true, false) as NPCNavigation
+	var mentor_bt_player := limbo_mentor.get_node_or_null("LimboAI") as BTPlayer if limbo_mentor != null else null
+	_check(mentor_bt_player != null, "runtime attaches a LimboAI wander tree to the mentor")
+	_check(mentor_bt_player != null and mentor_bt_player.get_bt_instance() != null, "mentor LimboAI wander tree successfully instantiates with its agent")
 	if player != null:
 		var rig := player.get_node_or_null("PlayerHumanoidRig")
 		_check(rig != null and rig.get_node_or_null("Skeleton3D") is Skeleton3D, "segmented source character builds a separate humanoid skeleton")
@@ -81,6 +141,18 @@ func _run() -> void:
 			for _frame in 10:
 				await process_frame
 			_check(playback.get_current_node() == "Idle", "animation state machine can return to Idle")
+			playback.travel("Walk")
+			for _frame in 10:
+				await process_frame
+			playback.travel("Celebrate")
+			for _frame in 10:
+				await process_frame
+			_check(playback.get_current_node() == "Celebrate", "animation state machine can enter Celebrate from Walk")
+			player.celebrate()
+			# Headless CI runs frames as fast as possible; wait for real animation time,
+			# not an arbitrary frame count that may complete before the clip finishes.
+			await create_timer(1.2).timeout
+			_check(playback.get_current_node() == "Idle", "non-looping celebration returns to Idle automatically")
 		var summary: Dictionary = player.get_meta("rig_summary", {})
 		_check(int(summary.get("mapped_meshes", 0)) > 0, "automatic rigid-part mapping attaches named player meshes")
 		_check(not bool(summary.get("source_skin_weights", true)), "test records that source GLB has no skin weights")
@@ -136,14 +208,66 @@ func _run() -> void:
 		await process_frame
 	_check(actor_paths.size() == 51, "test discovers 1 player, 10 mentors, and 40 NPC source models")
 	_check(actor_rigs_failed == 0, "%d of %d supplied humanoids build separate rigid-part rigs and animation trees" % [actor_rigs_passed, actor_paths.size()])
-	if int(_extension.get("load_status")) == OK:
-		_check(true, "LimboAI 4.8 GDExtension loads successfully")
-	else:
-		_check(false, "LimboAI GDExtension loads (status %s)" % error_string(int(_extension.get("load_status"))))
 	if app != null:
 		app.queue_free()
 	await process_frame
 	_finish()
+
+
+func _test_disk_save_recovery() -> void:
+	var test_path := "user://code_realm_test_%d.json" % Time.get_ticks_usec()
+	var save_test := ProgressStoreScript.new()
+	save_test.save_path_override = test_path
+	var restored := ProgressStoreScript.new()
+	restored.save_path_override = test_path
+	save_test.stars = 17
+	_check(not save_test.complete_world(1), "progression cannot complete a locked world out of order")
+	_check(save_test.collect_item("test_pickup", 2), "pickup reward is persisted before collection")
+	var gems_after_pickup := save_test.gems
+	_check(not save_test.collect_item("test_pickup", 2) and save_test.gems == gems_after_pickup, "duplicate pickup cannot grant duplicate gems")
+	_check(save_test.complete_world(0), "the currently unlocked world can be completed")
+	var stars_after_completion := save_test.stars
+	var gems_after_completion := save_test.gems
+	_check(save_test.complete_world(0) and save_test.stars == stars_after_completion and save_test.gems == gems_after_completion, "replaying a completed world cannot grant duplicate rewards")
+	_check(save_test.save_game(), "isolated save writes to disk")
+	var first_saved_stars := save_test.stars
+	save_test.stars += 1
+	_check(save_test.save_game(), "second save rotates the previous valid file to backup")
+	restored.load_game()
+	_check(restored.stars == first_saved_stars + 1, "fresh store instance reads the primary disk save")
+	var corrupt_file := FileAccess.open(test_path, FileAccess.WRITE)
+	if corrupt_file != null:
+		corrupt_file.store_string("{ invalid json")
+		corrupt_file.close()
+	var recovered := ProgressStoreScript.new()
+	recovered.save_path_override = test_path
+	recovered.load_game()
+	_check(recovered.stars == first_saved_stars, "corrupt primary save recovers from the last valid backup")
+	for path in [test_path, test_path + ".tmp", test_path + ".bak"]:
+		var absolute := ProjectSettings.globalize_path(path)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(absolute)
+	save_test.free()
+	restored.free()
+	recovered.free()
+
+func _has_physical_key(action: StringName, keycode: int) -> bool:
+	if not InputMap.has_action(action):
+		return false
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key_event := event as InputEventKey
+			if key_event.physical_keycode == keycode or key_event.keycode == keycode:
+				return true
+	return false
+
+
+func _input_event_counts() -> Dictionary:
+	var counts := {}
+	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact"]:
+		counts[action] = InputMap.action_get_events(action).size()
+	return counts
+
 
 func _check(condition: bool, label: String) -> void:
 	if condition:

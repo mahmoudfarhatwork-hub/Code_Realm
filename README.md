@@ -2,41 +2,32 @@
 
 **Learn to Code. Build Your World.**
 
-Code Realm is an Arabic-first, online 3D learning RPG designed to take players from zero programming knowledge to the ability to design, build, test, and present real software projects.
+Code Realm is an Arabic-first 3D educational adventure that teaches programming through exploration, guided lessons, challenges, and projects.
 
-> **Project status:** Early playable foundation, still in active development. The `GAME_DELIVERY/Game_Project` folder now contains a Godot 4.8 vertical slice with 10 connected realm scenes, a player controller, lesson tile challenges, progression/save data, navigation, physics props, generated sound effects, UI, and runtime-derived humanoid animation systems. This is not a complete game or production-ready release; see `GAME_DELIVERY/Documentation/STATUS.md` for verified coverage and remaining work.
+> **Current status:** Early playable foundation / prototype. The Godot 4.8 project is in `GAME_DELIVERY/Game_Project`. It includes a shared realm hub, ten realm environment models, a third-person player, mentor/NPC prototypes, LimboAI-driven enemy attack/chase/idle behavior, tile-order lessons, local progression, UI, audio, and procedural rigid-part animation. It is not a complete game or a production release. See [the verified status](GAME_DELIVERY/Documentation/STATUS.md).
 
-The development branch is `development/full-game`. The original downloaded archives are preserved in `GAME_DELIVERY/Original_Assets`; model source files remain static. Runtime rigs and animation clips are generated separately and do not modify the source GLBs.
+## Release scope
 
-## Product at a glance
+| Release | Target | Scope |
+|---|---|---|
+| **V1** | **Windows desktop only** | First complete playable release for keyboard/mouse; Windows export, installation, local save, and desktop QA. |
+| **V2** | **Android and iOS** | Mobile adaptation after V1 acceptance: touch controls, responsive UI, mobile performance, device lifecycle, mobile saves, and Android/iOS exports. |
+
+V1 is not required to ship Android or iOS builds. The code should use platform-neutral gameplay actions and avoid unnecessary desktop-only coupling so V2 can reuse the game logic. Mobile controls, mobile layouts, mobile export presets, and store packaging are explicitly V2 work.
+
+## Product direction
 
 | Area | Direction |
 |---|---|
 | Genre | Educational RPG, adventure, exploration, puzzles |
-| World | Large, explorable 3D world built progressively |
-| Visual direction | High-quality stylized / cartoon 3D |
-| Learning language | Arabic-first explanations and UI; programming syntax and technical identifiers remain in their original form |
+| Visual direction | Stylized 3D |
+| Learning language | Arabic-first explanations and UI; original programming identifiers remain in their native form |
 | First programming language | Python |
-| Engine | Godot |
-| Connectivity | Online-first product vision |
-| Business model | Free core experience with optional subscription |
-| Audience | Broad audience; learning paths and safety controls must account for different ages |
-| Initial development constraint | Zero-budget start; prefer free/open-source tooling and defer paid infrastructure until justified |
-
-## What players should be able to build
-
-Learning is organized around outcomes, not memorizing syntax. Across the full curriculum, players work toward building:
-
-- Websites, frontends, backends, APIs, and full-stack applications.
-- Mobile applications for Android and iOS.
-- Desktop applications, command-line tools, and developer utilities.
-- Databases, integrations, bots, scripts, and automation.
-- 2D and 3D games and game-development tools.
-- Data-processing, analytics, and introductory AI/ML projects.
-- Linux, networking, deployment, cloud, and DevOps workflows.
-- Tested, documented, maintainable software projects suitable for a public portfolio.
-
-Finishing the game is not a job guarantee and cannot make someone an expert in every technology. The intended outcome is a strong shared foundation, demonstrable project experience, and deep competence in one or more chosen specializations.
+| Engine | Godot 4.8 |
+| V1 connectivity | Offline/local-first prototype; no live account or backend service is claimed |
+| V1 platform | Windows desktop |
+| V2 platform | Android and iOS |
+| Initial development constraint | Prefer free/open-source tools and defer paid infrastructure until justified |
 
 ## The ten learning realms
 
@@ -51,18 +42,17 @@ Finishing the game is not a job guarantee and cannot make someone an expert in e
 9. **Systems & Infrastructure** — Linux, networking, cloud concepts, containers, CI/CD, and operations.
 10. **Software Engineering Citadel** — architecture, testing, security, performance, collaboration, and maintainability.
 
-Each realm is intended to contain regions, missions, challenges, projects, mastery checks, and optional advanced branches. The curriculum must be authored and reviewed as a coherent dependency graph before large-scale content production.
+Each realm is intended to contain authored regions, missions, challenges, projects, mastery checks, and optional advanced branches. In the current prototype, the ten models are loaded into a shared hub-style play space; they are not yet ten complete independent levels.
 
 ## Core design principles
 
-- **Build real things:** every major learning segment should lead to a working artifact or explainable skill.
+- **Build real things:** major learning segments should lead to a working artifact or explainable skill.
 - **Teach understanding:** explain why a solution works, not only what to type.
 - **Progressive challenge:** use hints, feedback, debugging, and mastery checks instead of answer-copying.
-- **Accessible Arabic-first learning:** clear Arabic instruction, with original English technical terms introduced consistently.
+- **Accessible Arabic-first learning:** clear Arabic instruction with consistent English technical terms.
 - **Honest mastery:** distinguish exposure, practice, independent implementation, and verified mastery.
-- **Safe by design:** untrusted learner code must run in isolated execution environments, never inside the trusted game or API process.
-- **Online with resilience:** account and progress services should be designed for secure synchronization and graceful handling of disconnections.
-- **Evidence over claims:** features are complete only after documented tests and acceptance checks pass.
+- **Safe by design:** future learner-code execution must use isolated workers, never the trusted game process.
+- **Evidence over claims:** a feature is complete only after documented tests and acceptance checks pass.
 
 ## Repository map
 
@@ -75,58 +65,78 @@ Each realm is intended to contain regions, missions, challenges, projects, maste
 ├── CHANGELOG.md
 ├── .gitignore
 ├── .gitattributes
-└── docs/
-    ├── vision/
-    ├── game-design/
-    ├── curriculum/
-    ├── specializations/
-    ├── world-design/
-    ├── technical/
-    ├── security/
-    ├── ui-ux/
-    ├── monetization/
-    ├── testing/
-    └── development/
+├── docs/
+└── GAME_DELIVERY/
+    ├── Game_Project/
+    ├── Original_Assets/
+    ├── Development_Tools/
+    ├── Documentation/
+    └── Build_Reports/
 ```
-
-See [the roadmap](ROADMAP.md) for the proposed delivery sequence and [the documentation index](docs/README.md) for the blueprint.
 
 ## Development approach
 
-The product vision describes the intended complete game. Implementation is phased so the project can start without a development budget:
+The current implementation is a prototype, not the complete product. The delivery sequence is:
 
-1. Validate the product, curriculum, and technical assumptions.
-2. Build a small, testable Godot vertical slice around one complete Python learning loop.
-3. Add content and systems behind stable interfaces.
-4. Introduce online services and isolated code execution only with security, cost, and operational controls.
-5. Expand the realms using reusable content pipelines and measurable learning outcomes.
+1. Make the Windows V1 project reproducible from a clean Git clone.
+2. Stabilize core gameplay, save data, UI, input, and automated tests.
+3. Replace prototype animation/rigging with verified production assets and animation clips.
+4. Build ten authored, distinct realm experiences and a complete Python learning path.
+5. Complete Windows export, installer, clean-machine testing, and V1 acceptance.
+6. Begin mobile-specific controls, layouts, performance work, and Android/iOS packaging for V2.
 
-The initial milestone is **not** a full open world. It is a verified learning experience that proves the teaching loop, game feel, accessibility, and technical foundation.
+## Technology direction
 
-## Current technology direction
-
-- **Game engine:** Godot. The exact engine version and renderer are to be pinned when the project build is created.
-- **Game scripting:** GDScript for engine-side logic; other languages are taught inside the learning experience as curriculum content.
-- **Backend:** provider-agnostic service architecture; choose concrete hosting and database providers only after evaluating cost, security, and operational needs.
-- **Data:** relational storage for account and progression records; object storage for appropriate user-generated artifacts and content.
-- **Code evaluation:** isolated, ephemeral execution workers with strict resource, filesystem, network, and time limits.
-- **Quality:** automated tests plus manual gameplay, accessibility, security, and learning-outcome reviews.
+- **Game engine:** Godot 4.8.
+- **Game scripting:** GDScript.
+- **V1 renderer:** Compatibility renderer, subject to Windows performance validation.
+- **AI in V1:** LimboAI 1.9.0 BehaviorTrees for NPC/enemy decision logic; Godot NavigationAgent3D for pathfinding. The Windows GDExtension DLLs are downloaded from the official release and SHA-256 verified by the setup script on each provisioning/check run.
+- **Future code evaluation:** isolated, ephemeral execution workers with strict resource, filesystem, network, and time limits.
+- **Quality:** automated tests plus manual gameplay, accessibility, performance, security, and learning-outcome reviews.
 
 No credentials, API keys, private learner data, or production secrets belong in this repository.
 
+## Windows V1 setup and checks
+
+Use Godot 4.8.x on Windows x86_64. For opening the editor without running the full test suite, provision LimboAI from the pinned official release:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1
+```
+
+For full automated validation, run only the combined check script below; it invokes the same dependency setup itself, so there is no need to run the setup command first:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\run_v1_windows_checks.ps1 -GodotConsolePath "C:\PATH\TO\Godot_v4.8-stable_win64_console.exe"
+```
+
+Both scripts download the pinned official archive and compare the installed DLL hashes, so each invocation requires internet access. The combined check then imports the project and runs the headless test harness. It does not replace visual playtesting or clean-machine installer acceptance.
+
+Before packaging, stage both provisioned LimboAI DLLs explicitly:
+
+```powershell
+git add GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
+git add GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
+```
+
+The delivery verifier rejects a Windows package if either DLL, its `.gdextension` mapping, or the pinned `v1.9.0` version is missing from the Git index and manifest.
+
 ## Getting involved
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROJECT_RULES.md](PROJECT_RULES.md) before making changes. Product decisions that affect architecture, curriculum scope, safety, or monetization should be recorded in an Architecture Decision Record (ADR) or the relevant blueprint document.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROJECT_RULES.md](PROJECT_RULES.md) before making changes. Important architecture, curriculum, safety, platform, and release decisions should be documented.
 
 ## Current limitations
 
-- No playable Godot project has been added yet.
-- No backend, database, authentication, payment, or code-runner service has been implemented.
-- No curriculum is yet approved lesson-by-lesson; the curriculum document is a framework and scope map.
-- No art assets, music, fonts, or other third-party assets are included.
-- No service is claimed to be production-ready until implemented, tested, and reviewed.
+- The current project is an early playable foundation, not a complete game.
+- Current lessons are deterministic instruction-tile puzzles; they do not execute Python or provide a full code editor.
+- The current ten realm models are presented through a shared hub scene; distinct, authored levels and quests remain to be built.
+- Current humanoid rigs are rigid-part visual approximations, not weighted production rigs.
+- LimboAI 1.9.0 is the selected V1 AI framework. The integration code is in the project; the Windows native DLLs must be provisioned with the setup script before the project is opened. Runtime tests have not yet been rerun against the provisioned DLLs.
+- No backend, account service, payment, cloud save, or isolated code runner is implemented.
+- No Windows installer or final production build is currently claimed.
+- Android/iOS delivery belongs to V2, not V1.
 
 ---
 
-**Status:** Blueprint initialized.  
+**Current branch:** `fix/v1-desktop-foundation` (proposed fixes); integration target: `development/full-game`.  
 **Repository:** [mahmoudfarhatwork-hub/Code_Realm](https://github.com/mahmoudfarhatwork-hub/Code_Realm)
