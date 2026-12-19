@@ -73,7 +73,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output="$(timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/run_godot_tests.gd --quit-after 1800 2>&1)" || {
+          output="$(timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/test_runner.gd --quit-after 1800 2>&1)" || {
             printf '%s\n' "$output"
             exit 1
           }
@@ -82,7 +82,7 @@ jobs:
             echo "Godot logic tests reported script errors." >&2
             exit 1
           fi
-          if ! grep -Fqx 'Code Realm logic tests: 0 failures' <<< "$output"; then
+          if ! grep -Eq 'TEST_RESULT[[:space:]]*\|[[:space:]]*passed=[0-9]+[[:space:]]*\|[[:space:]]*failed=0' <<< "$output"; then
             echo "Godot logic test summary is missing or reports failures." >&2
             exit 1
           fi
