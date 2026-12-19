@@ -74,8 +74,8 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("Windows", plan)
         self.assertIn("V2", plan)
         self.assertIn("Android", plan)
-        self.assertIn("Windows desktop only", status)
-        self.assertIn("Android and iOS", status)
+        self.assertRegex(status, r"(?m)^- \\*\\*V1:\\*\\*.*Windows")
+        self.assertRegex(status, r"(?m)^- \\*\\*V2:\\*\\*.*Android")
 
     def test_asset_inventory_is_crc_clean_and_has_91_unique_glb_sources(self) -> None:
         inventory_path = self.delivery_root / "GAME_DELIVERY" / "Build_Reports" / "asset_inventory.json"
