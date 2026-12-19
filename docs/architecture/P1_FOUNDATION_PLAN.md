@@ -65,7 +65,7 @@ P1 defines the contracts and proves the host integration. V3 builds the first co
 - Measure resource use, startup time, package size, offline behavior, and licensing.
 - Keep the default Theia terminal and arbitrary task execution disabled.
 
-**Exit:** GO / CONDITIONAL GO / NO-GO decision documented in [IDE adoption decision](IDE_ADOPTION_DECISION.md).
+**Exit:** Stage A manual Windows checks pass, then Stage B passes its integration/security checklist; GO / CONDITIONAL GO / NO-GO is recorded in [IDE adoption decision](IDE_ADOPTION_DECISION.md).
 
 ### P1.2 — Workspace/project model
 Define a versioned workspace manifest with:
