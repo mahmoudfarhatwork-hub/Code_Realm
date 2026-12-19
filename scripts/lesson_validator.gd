@@ -1,16 +1,42 @@
 extends RefCounted
 ## Deterministic, restricted lesson checkers. Learner text is parsed; never executed.
 
-static func evaluate(source_code: String, exercise_type: String) -> Dictionary:
+const ERROR_TRANSLATIONS := {
+	"نوع التدريب غير مدعوم.": "This exercise type is not supported.",
+	"الكود أطول من الحد المسموح لهذا التدريب.": "The code is longer than this exercise allows.",
+	"اكتب تعليمة print واحدة فقط في هذا الدرس.": "Write exactly one print statement for this lesson.",
+	"الصيغة المطلوبة: print(\"النص\") أو print('النص').": "Use this form: print(\"text\") or print('text').",
+	"اكتب سطرًا لتعريف متغير، ثم سطرًا لطباعة المتغير.": "Write one line to define a variable, then one line to print it.",
+	"عرّف المتغير باستخدام علامة =.": "Define the variable using the = sign.",
+	"اسم المتغير يجب أن يبدأ بحرف أو _ ولا يكون print.": "A variable name must start with a letter or _ and cannot be print.",
+	"قيمة المتغير يجب أن تكون نصاً بين علامتي تنصيص.": "The variable value must be text inside quotation marks.",
+	"اكتب تعليمة print واحدة تحتوي على عملية جمع واحدة.": "Write one print statement containing a single addition.",
+	"استخدم الصيغة print(عدد + عدد).": "Use the form print(number + number).",
+	"هذا التمرين يقبل عملية جمع واحدة فقط.": "This exercise accepts only one addition operation.",
+	"استخدم عددين صحيحين موجبين من دون علامات أو كسور.": "Use two positive whole numbers without signs or decimals.",
+	"ضع النص بين علامتي تنصيص.": "Put the text inside quotation marks.",
+	"يجب أن يبدأ النص بعلامة تنصيص مفردة أو مزدوجة.": "The text must start with a single or double quotation mark.",
+	"علامتا التنصيص غير متطابقتين.": "The opening and closing quotation marks do not match.",
+	"علامة التنصيص داخل النص غير مهروبة.": "A quotation mark inside the text is not escaped.",
+	"تسلسل الهروب غير مكتمل.": "The escape sequence is incomplete.",
+	"هذا التدريب يدعم فقط \\n و\\t و\\\\ وعلامات التنصيص المهروبة.": "This exercise supports only \\n, \\t, \\\\, and escaped quotation marks."
+}
+
+static func evaluate(source_code: String, exercise_type: String, language: String = "ar") -> Dictionary:
+	var result: Dictionary
 	match exercise_type:
 		"print_string":
-			return evaluate_single_print(source_code)
+			result = evaluate_single_print(source_code)
 		"variable_print":
-			return evaluate_variable_print(source_code)
+			result = evaluate_variable_print(source_code)
 		"integer_addition":
-			return evaluate_integer_addition(source_code)
+			result = evaluate_integer_addition(source_code)
 		_:
-			return _failure("نوع التدريب غير مدعوم.")
+			result = _failure("نوع التدريب غير مدعوم.")
+	if language == "en" and not bool(result.get("success", false)):
+		var message := String(result.get("message", ""))
+		result["message"] = String(ERROR_TRANSLATIONS.get(message, "Review the required syntax and try again."))
+	return result
 
 static func evaluate_single_print(source_code: String) -> Dictionary:
 	if source_code.length() > 200:
