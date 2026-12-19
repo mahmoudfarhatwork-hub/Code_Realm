@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: code-realm-unified-integration
-  cancel-in-progress: false
+  group: code-realm-unified-integration-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   resolve-sources:
