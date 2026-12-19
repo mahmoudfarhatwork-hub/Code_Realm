@@ -261,6 +261,7 @@ func _build_ui() -> void:
 	ui.menu_requested.connect(_return_to_menu)
 	ui.settings_changed.connect(_on_settings_changed)
 	ui.python_lab_requested.connect(_open_python_lab)
+	ui.tutorial_completed_requested.connect(_on_tutorial_completed)
 	python_lab = PythonLabScript.new()
 	python_lab.name = "PythonLab"
 	python_lab.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -484,6 +485,14 @@ func _return_to_menu() -> void:
 	get_tree().paused = false
 	ui.show_menu()
 	player.set_enabled(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+
+func _on_tutorial_completed() -> void:
+	if ui == null or player == null:
+		return
+	ui.show_hud()
+	player.set_enabled(true)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
 
