@@ -107,9 +107,12 @@ func _run() -> void:
 	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
 	if enemy != null and player != null:
 		var health_before := player.health
-		enemy.global_position = player.global_position
-		await physics_frame
-		_check(player.health == health_before - 1, "enemy damages player on its tested contact cooldown")
+		enemy.target = player
+		enemy.global_position = player.global_position + Vector3(0.45, 0.0, 0.0)
+		var attack_applied: bool = enemy.try_attack_target()
+		_check(attack_applied and player.health == health_before - 1, "enemy damages its assigned player target inside attack range")
+		var cooldown_blocked: bool = not enemy.try_attack_target() and player.health == health_before - 1
+		_check(cooldown_blocked, "enemy attack cooldown prevents an immediate duplicate hit")
 		player.health = health_before
 		enemy.position = Vector3(6.0, 0.1, 5.8)
 	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
@@ -146,8 +149,9 @@ func _run() -> void:
 				await process_frame
 			_check(playback.get_current_node() == "Celebrate", "animation state machine can enter Celebrate from Walk")
 			player.celebrate()
-			for _frame in 90:
-				await process_frame
+			# Headless CI runs frames as fast as possible; wait for real animation time,
+			# not an arbitrary frame count that may complete before the clip finishes.
+			await create_timer(1.2).timeout
 			_check(playback.get_current_node() == "Idle", "non-looping celebration returns to Idle automatically")
 		var summary: Dictionary = player.get_meta("rig_summary", {})
 		_check(int(summary.get("mapped_meshes", 0)) > 0, "automatic rigid-part mapping attaches named player meshes")

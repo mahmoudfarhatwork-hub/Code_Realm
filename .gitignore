@@ -7,6 +7,9 @@ dist/
 exports/
 export.cfg
 export_presets.cfg
+!GAME_DELIVERY/Game_Project/export_presets.cfg
+artifacts/
+.godot-ci-cache/
 
 # IDE and OS files
 .vscode/

@@ -91,7 +91,7 @@ for relative in sorted(selected):
     ))
 
 with manifest.open("w", newline="", encoding="utf-8") as destination:
-    writer = csv.writer(destination)
+    writer = csv.writer(destination, lineterminator="\n")
     writer.writerow(("path", "bytes", "sha256"))
     writer.writerows(rows)
 

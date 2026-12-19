@@ -174,11 +174,22 @@ static func _add_animations(rig_root: Node3D, skeleton: Skeleton3D) -> void:
 	for from_state in ["Idle", "Walk", "Talk"]:
 		for to_state in ["Idle", "Walk", "Talk"]:
 			if from_state != to_state:
-				machine.add_transition(from_state, to_state, AnimationNodeStateMachineTransition.new())
-		machine.add_transition(from_state, "Celebrate", AnimationNodeStateMachineTransition.new())
-	for to_state in ["Idle", "Walk", "Talk"]:
-		machine.add_transition("Celebrate", to_state, AnimationNodeStateMachineTransition.new())
-	machine.add_transition("Start", "Idle", AnimationNodeStateMachineTransition.new())
+				var manual_transition := AnimationNodeStateMachineTransition.new()
+				manual_transition.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_ENABLED
+				machine.add_transition(from_state, to_state, manual_transition)
+		var enter_celebration := AnimationNodeStateMachineTransition.new()
+		enter_celebration.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_ENABLED
+		machine.add_transition(from_state, "Celebrate", enter_celebration)
+
+	var celebration_exit := AnimationNodeStateMachineTransition.new()
+	celebration_exit.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
+	celebration_exit.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_AT_END
+	celebration_exit.xfade_time = 0.08
+	machine.add_transition("Celebrate", "Idle", celebration_exit)
+
+	var start_transition := AnimationNodeStateMachineTransition.new()
+	start_transition.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_DISABLED
+	machine.add_transition("Start", "Idle", start_transition)
 	var tree := AnimationTree.new()
 	tree.name = "AnimationTree"
 	tree.anim_player = NodePath("../AnimationPlayer")
