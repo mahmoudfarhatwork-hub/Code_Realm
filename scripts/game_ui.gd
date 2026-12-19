@@ -6,6 +6,7 @@ signal world_requested(world_id: int)
 signal lesson_submitted(world_id: int, steps: Array[String])
 signal lesson_closed
 signal lesson_requested
+signal mentor_challenge_requested
 signal atlas_requested
 signal menu_requested
 signal settings_changed(key: String, value: Variant)
@@ -16,6 +17,10 @@ var _menu: Control
 var _hud: Control
 var _atlas: Control
 var _lesson: Control
+var _dialogue: Control
+var _dialogue_title: Label
+var _dialogue_body: Label
+var _dialogue_objective: Label
 var _settings: Control
 var _tutorial: Control
 var _reward: Control
@@ -66,6 +71,7 @@ func _build_tree() -> void:
 	_hud = _build_hud()
 	_atlas = _build_atlas()
 	_lesson = _build_lesson()
+	_dialogue = _build_mentor_dialogue()
 	_settings = _build_settings()
 	_tutorial = _build_tutorial()
 	_reward = _build_reward()
@@ -240,6 +246,29 @@ func _build_lesson() -> Control:
 	_lesson_feedback = _label(column, "", 17, Color(0.78, 0.88, 1.0))
 	return center
 
+func _build_mentor_dialogue() -> Control:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(center)
+	var panel := _panel()
+	panel.custom_minimum_size = Vector2(760, 470)
+	center.add_child(panel)
+	var column := _column(panel, 18)
+	_dialogue_title = _label(column, "", 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	_dialogue_body = _label(column, "", 21, Color(0.89, 0.93, 1.0))
+	_dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dialogue_body.custom_minimum_size.y = 150
+	_dialogue_objective = _label(column, "", 20, Color(0.98, 0.84, 0.43))
+	_dialogue_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := _row(column, 12)
+	var start_button := _button(actions, _t("mentor_dialogue_start", "ابدأ التحدي"), func():
+		mentor_challenge_requested.emit()
+	)
+	start_button.name = "MentorStartChallenge"
+	var later_button := _button(actions, _t("mentor_dialogue_later", "لاحقاً"), func(): show_hud())
+	later_button.name = "MentorDialogueLater"
+	return center
+
 var _current_lesson_id := 0
 
 func show_lesson(world_id: int, feedback: String = "") -> void:
@@ -381,6 +410,16 @@ func is_tutorial_visible() -> bool:
 func _close_lesson() -> void:
 	show_hud()
 
+func show_mentor_dialogue() -> void:
+	_dialogue_title.text = _t("mentor_dialogue_title", "مهمة البداية: أعد تشغيل منارة المنطق")
+	_dialogue_body.text = _t("mentor_dialogue_body", "رتّب التعليمات حتى تصل العربة إلى البلورة.")
+	_dialogue_objective.text = _t("mentor_dialogue_objective", "هدف المهمة: رتّب التعليمات الأربع بالترتيب الصحيح.")
+	_show_only(_dialogue)
+	_apply_accessibility()
+
+func is_mentor_dialogue_visible() -> bool:
+	return _dialogue != null and _dialogue.visible
+
 func show_tutorial() -> void:
 	_hide_all()
 	_tutorial.show()
@@ -416,6 +455,8 @@ func _rebuild_for_language() -> void:
 		active_screen = "lesson"
 	elif _atlas != null and _atlas.visible:
 		active_screen = "atlas"
+	elif _dialogue != null and _dialogue.visible:
+		active_screen = "dialogue"
 	elif _tutorial != null and _tutorial.visible:
 		active_screen = "tutorial"
 	elif _reward != null and _reward.visible:
@@ -435,6 +476,7 @@ func _rebuild_for_language() -> void:
 			_update_lesson_output()
 		"atlas": show_atlas()
 		"tutorial": show_tutorial()
+		"dialogue": show_mentor_dialogue()
 		"reward": show_reward()
 		"hud": show_hud()
 		_: show_menu()
@@ -445,6 +487,7 @@ func _hide_all() -> void:
 	_hud.hide()
 	_atlas.hide()
 	_lesson.hide()
+	_dialogue.hide()
 	_settings.hide()
 	_tutorial.hide()
 	_reward.hide()
