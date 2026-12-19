@@ -149,8 +149,9 @@ func _run() -> void:
 				await process_frame
 			_check(playback.get_current_node() == "Celebrate", "animation state machine can enter Celebrate from Walk")
 			player.celebrate()
-			for _frame in 90:
-				await process_frame
+			# Headless CI runs frames as fast as possible; wait for real animation time,
+			# not an arbitrary frame count that may complete before the clip finishes.
+			await create_timer(1.2).timeout
 			_check(playback.get_current_node() == "Idle", "non-looping celebration returns to Idle automatically")
 		var summary: Dictionary = player.get_meta("rig_summary", {})
 		_check(int(summary.get("mapped_meshes", 0)) > 0, "automatic rigid-part mapping attaches named player meshes")
