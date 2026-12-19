@@ -372,7 +372,7 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
     _require_string(adapter.get("display_name"), "display_name", maximum=80)
 
     status = adapter.get("implementation_status")
-    if status not in _IMPLEMENTATION_STATUSES:
+    if not isinstance(status, str) or status not in _IMPLEMENTATION_STATUSES:
         raise ValueError("invalid implementation_status")
 
     toolchain = adapter.get("toolchain")
@@ -389,7 +389,8 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
     }
     if set(toolchain) - toolchain_allowed:
         raise ValueError("toolchain contains unknown fields")
-    if toolchain.get("kind") not in _TOOLCHAIN_KINDS:
+    toolchain_kind = toolchain.get("kind")
+    if not isinstance(toolchain_kind, str) or toolchain_kind not in _TOOLCHAIN_KINDS:
         raise ValueError("invalid toolchain.kind")
     _require_string(toolchain.get("distribution_id"), "toolchain.distribution_id", maximum=120)
     _require_string(toolchain.get("version"), "toolchain.version", maximum=80)
@@ -414,8 +415,8 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
         )
 
     capabilities = adapter.get("capabilities")
-    if not isinstance(capabilities, list):
-        raise ValueError("capabilities must be a list")
+    if not isinstance(capabilities, list) or any(not isinstance(item, str) for item in capabilities):
+        raise ValueError("capabilities must be a list of strings")
     if len(capabilities) != len(set(capabilities)):
         raise ValueError("capabilities must not contain duplicates")
     unknown_capabilities = set(capabilities) - _LANGUAGE_CAPABILITIES
@@ -433,8 +434,8 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
 
     platforms = adapter.get("platforms")
     if platforms is not None:
-        if not isinstance(platforms, list):
-            raise ValueError("platforms must be a list")
+        if not isinstance(platforms, list) or any(not isinstance(item, str) for item in platforms):
+            raise ValueError("platforms must be a list of strings")
         if len(platforms) != len(set(platforms)):
             raise ValueError("platforms must not contain duplicates")
         unknown_platforms = set(platforms) - _SUPPORTED_PLATFORMS
