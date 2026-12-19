@@ -169,7 +169,7 @@ func _build_hud() -> Control:
 	bottom.offset_bottom = 0
 	bottom.custom_minimum_size = Vector2(440, 64)
 	overlay.add_child(bottom)
-	_status = _label(_column(bottom, 8), "WASD • Space • E", 17, Color(0.83, 0.9, 1.0))
+	_status = _label(_column(bottom, 8), _t("controls_hint", "WASD • Space • E"), 17, Color(0.83, 0.9, 1.0))
 	return margin
 
 func _build_atlas() -> Control:
@@ -227,7 +227,7 @@ func _build_lesson() -> Control:
 	var code_panel := _panel()
 	column.add_child(code_panel)
 	var code_col := _column(code_panel, 7)
-	_lesson_output = _label(code_col, "ابدأ باختيار تعليمة", 18, Color(0.98, 0.84, 0.43))
+	_lesson_output = _label(code_col, _t("lesson_output_placeholder", "اختر تعليمة للبدء"), 18, Color(0.98, 0.84, 0.43))
 	var pool_label := _label(column, _t("instruction_blocks", "كتل التعليمات"), 20, Color(0.88, 0.92, 1.0))
 	pool_label.name = "TilePoolTitle"
 	var pool := GridContainer.new()
