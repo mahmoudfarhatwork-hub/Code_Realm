@@ -23,6 +23,7 @@ func _run() -> void:
 	_progress = root.get_node_or_null("ProgressStore")
 	_check(_progress != null, "project progress autoload initializes")
 	_test_python_learning_foundation()
+	_test_starter_dialogue_content()
 	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
 	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
 	_check(ClassDB.class_exists("BTSelector"), "LimboAI selector native class registers")
@@ -104,6 +105,17 @@ func _run() -> void:
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
+	var game_ui := app.find_child("GameUI", true, false) as GameUI
+	_check(game_ui != null, "runtime creates the named game UI")
+	if game_ui != null:
+		game_ui.show_mentor_dialogue()
+		_check(game_ui.is_mentor_dialogue_visible(), "mentor interaction opens the starter mission dialogue")
+		var start_challenge := game_ui.find_child("MentorStartChallenge", true, false) as Button
+		_check(start_challenge != null, "mentor dialogue exposes a start-challenge action")
+		if start_challenge != null:
+			start_challenge.pressed.emit()
+			_check(game_ui.is_lesson_visible(), "starting the mentor challenge opens the first-world lesson")
+		game_ui.show_hud()
 	var python_lab := app.find_child("PythonLab", true, false)
 	_check(python_lab != null and python_lab is CanvasLayer, "Python foundations lab is connected to the unified game UI")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
@@ -263,6 +275,21 @@ func _test_python_learning_foundation() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_file))
 	python_progress.free()
 	restored_python_progress.free()
+
+func _test_starter_dialogue_content() -> void:
+	for language in ["ar", "en"]:
+		var path := "res://localization/ui_%s.json" % language
+		var file := FileAccess.open(path, FileAccess.READ)
+		_check(file != null, "starter dialogue %s localization file opens" % language)
+		if file == null:
+			continue
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		_check(parsed is Dictionary, "starter dialogue %s localization parses" % language)
+		if not (parsed is Dictionary):
+			continue
+		for key in ["mentor_dialogue_title", "mentor_dialogue_body", "mentor_dialogue_objective", "mentor_dialogue_start", "mentor_dialogue_later"]:
+			_check(parsed.has(key) and parsed[key] is String and not String(parsed[key]).strip_edges().is_empty(), "starter dialogue %s includes %s" % [language, key])
 
 func _test_disk_save_recovery() -> void:
 	var test_path := "user://code_realm_test_%d.json" % Time.get_ticks_usec()
