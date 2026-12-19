@@ -58,12 +58,12 @@ P1 defines the contracts and proves the host integration. V3 builds the first co
 **Exit:** inventory and interface-preservation checklist.
 
 ### P1.1 — IDE host feasibility
-- Build a disposable Godot 4.8 shell separate from production game scenes.
-- Build a minimal Theia browser application with pinned packages.
-- Test Godot WRY on Windows using WebView2 as the native host.
-- Verify open/close, focus, keyboard, mouse, high DPI, resize, fullscreen, and overlay behavior.
-- Measure resource use, startup time, package size, offline behavior, and licensing.
-- Keep the default Theia terminal and arbitrary task execution disabled.
+
+**P1.1A — WRY host proof:** use the isolated scaffold in `spikes/ide_host/`. The PowerShell launcher creates a temporary Godot 4.8 project outside the repository, downloads Godot WRY v1.0.2, verifies its pinned SHA-256, and opens a local static page. Test the native overlay, JS/GDScript round-trip, focus, keyboard, mouse, clipboard, resize, and close behavior. This stage does not run learner code and does not modify the production game.
+
+**P1.1B — Theia frontend proof:** a minimal Theia v1.78.0 browser dependency manifest is prepared under `spikes/ide_host/theia/`; it pins all direct Theia packages and CLI, requires Node 24+, and excludes terminal, task, debugger, VS Code extension host, and VSX registry packages. Do not install/build it until P1.1A passes. Then generate and commit a reviewed lockfile, build the browser app, load it through WRY, and test workspace save/reopen, LSP diagnostics, local backend authentication, loopback-only binding, and child-process cleanup.
+
+For both stages, record exact versions, licenses, startup time, resource use, package size, offline behavior, and manual Windows observations.
 
 **Exit:** Stage A manual Windows checks pass, then Stage B passes its integration/security checklist; GO / CONDITIONAL GO / NO-GO is recorded in [IDE adoption decision](IDE_ADOPTION_DECISION.md).
 
