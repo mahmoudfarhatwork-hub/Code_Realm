@@ -565,7 +565,7 @@ func _open_lesson() -> void:
 	ui.show_lesson(current_world_id)
 
 func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
-	var result := LessonEngine.evaluate(world_id, steps)
+	var result := LessonEngine.evaluate(world_id, steps, ProgressStore.language)
 	ui.set_lesson_feedback(String(result.message), bool(result.ok))
 	if not bool(result.ok):
 		audio.call("play_sfx", "error")
