@@ -18,11 +18,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
+      - name: Download exact source snapshot (SHA-256 repository compatible)
+        env:
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
+            echo "Invalid source commit identifier: $SOURCE_REF" >&2
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/code-realm-source.zip"
+          extract="$RUNNER_TEMP/code-realm-source"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/mahmoudfarhatwork-hub/Code_Realm/zip/$SOURCE_REF" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
 
       - name: Python structure checks
         run: python3 -m unittest discover -s tests -v
