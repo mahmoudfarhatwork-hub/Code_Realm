@@ -14,6 +14,10 @@ A single-project, desktop-first, single-player 3D programming-learning RPG. The 
 - [ ] Supplied player, mentor, NPC, and world GLBs import from root assets/models.
 - [ ] Arabic RTL and English LTR game UI both load; code remains LTR.
 - [ ] Shared profile handles progress, preferences, and recoverable local saves.
+- [ ] World and Python lesson rewards grant XP exactly once.
+- [ ] One XP award can cross multiple level thresholds and reports the resulting level.
+- [ ] HUD shows current level and progress to the next level in Arabic and English.
+- [ ] Version-one local saves migrate to version two without losing progress or preferences; the original file is retained as a backup.
 
 ## Python foundations acceptance
 
