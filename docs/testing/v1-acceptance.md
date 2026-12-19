@@ -16,6 +16,8 @@ A single-project, desktop-first, single-player 3D programming-learning RPG. The 
 - [ ] Shared profile handles progress, preferences, and recoverable local saves.
 - [ ] World and Python lesson rewards grant XP exactly once.
 - [ ] One XP award can cross multiple level thresholds and reports the resulting level.
+- [ ] First-clear result screen shows the exact XP, star, and gem rewards.
+- [ ] Replaying a completed challenge shows completion feedback without displaying or granting new rewards.
 - [ ] HUD shows current level and progress to the next level in Arabic and English, including a visual XP bar.
 - [ ] Version-one local saves migrate to version two without losing progress or preferences; the original file is retained as a backup.
 
