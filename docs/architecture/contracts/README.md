@@ -8,6 +8,12 @@ These contracts define the boundary between the IDE surface, project workspaces,
 - schemas/language-adapter.schema.json — declared language/toolchain capabilities and actual runtime identity.
 - schemas/worker-message.schema.json — versioned request/response/event envelope for local IPC.
 - schemas/execution-policy.schema.json — default filesystem, network, and resource limits.
+- schemas/identity-provider-link.schema.json — server-side provider-to-internal-identity mapping without OAuth tokens.
+- schemas/learner-profile.schema.json — minimal profile, accessibility, and private-by-default privacy preferences.
+- schemas/progress-event.schema.json — idempotent client learning events; identity and mastery are validated by the server.
+- schemas/ctf-attempt-record.schema.json — server-verified CTF result metadata without storing submitted flags or answers.
+- schemas/lab-session.schema.json — lab control-plane lifecycle, resource profile, network policy, and expiry.
+- schemas/external-provider-connector.schema.json — provider capability and content-rights record for approved integrations.
 - examples/default-execution-policy.json — a least-privilege example with workspace-only files, denied network, bounded resources, restricted identity, and process-tree cleanup.
 
 ## Core invariants
@@ -26,6 +32,16 @@ These contracts define the boundary between the IDE surface, project workspaces,
 The JSON Schema rejects common absolute and traversal forms, but a schema regex is not a filesystem security boundary. The execution host must also canonicalize paths and verify the final resolved path remains under the assigned workspace root. On Windows it must account for drive letters, UNC paths, backslashes, alternate data streams, reserved device names, junctions, and symlinks.
 
 A valid manifest path is a logical name only. Never use it as a host path without worker-side resolution and containment checks.
+
+## Online identity and learner data
+
+- Provider identity is stored as a server-side link to an internal identity/profile. OAuth access tokens, refresh tokens, service-role keys, and client secrets are not fields in these contracts.
+- The learner profile contains only display, locale, accessibility, and privacy preferences. It intentionally has no date of birth, identity-document field, or public contact information.
+- Privacy defaults are private profile visibility, disabled friend requests, disabled direct messages, and disabled portfolio sharing. JSON Schema `default` values are documentation; the API/database layer must actually apply and test those defaults.
+- Progress events carry an idempotency key and a content reference. The backend derives the authenticated profile identity and verifies mastery/rewards; a client event does not authoritatively award XP or badges.
+- CTF attempt records contain a submission fingerprint and a server-verified outcome. Raw flags/answers are verified transiently and are not persisted as plaintext in the record.
+- Lab session records contain lifecycle/resource/network policy metadata only. Short-lived connection credentials are issued separately, never included in the session record, and revoked at teardown.
+- External provider connectors must record the official authorization basis and content rights before they are enabled. `credential_ref` is only an opaque pointer to a server-side secret store, never a token value.
 
 ## Project manifest rules
 
