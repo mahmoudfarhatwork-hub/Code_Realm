@@ -41,7 +41,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") and ui != null:
-		if ui.is_pause_visible() or ui.is_lesson_visible() or ui.is_atlas_visible():
+		if ui.is_settings_visible():
+			ui.close_settings()
+		elif ui.is_mentor_dialogue_visible() or ui.is_reward_visible() or ui.is_pause_visible() or ui.is_lesson_visible() or ui.is_atlas_visible():
 			_resume_game()
 		elif ui.is_hud_visible():
 			_pause_game()
@@ -61,14 +63,14 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 		return false
 	if world_id > ProgressStore.unlocked_world:
 		if ui != null:
-			ui.set_status("أكمل التحدي السابق لفتح هذا العالم.")
+			ui.set_status(_localized("locked_world_message", "أكمل تحدي العالم السابق لفتح هذه البوابة."))
 		return false
 
 	# Prepare the required world scene before replacing the currently playable world.
 	var world_asset := _instantiate_world_asset(world_id)
 	if world_asset == null:
 		if ui != null:
-			ui.set_status("تعذر تحميل ملفات هذا العالم. لم يتم تغيير العالم الحالي.")
+			ui.set_status(_localized("world_load_failed", "تعذر تحميل العالم. لم يتم تغيير تقدمك."))
 		return false
 
 	var previous_world_root := _world_root
@@ -492,19 +494,19 @@ func _on_start() -> void:
 
 func _on_portal_entered(world_id: int) -> void:
 	if world_id > ProgressStore.unlocked_world:
-		ui.set_status("أكمل تحدي العالم السابق لفتح هذه البوابة.")
+		ui.set_status(_localized("locked_world_message", "أكمل تحدي العالم السابق لفتح هذه البوابة."))
 		return
 	_on_world_requested(world_id)
 
 func _on_world_requested(world_id: int) -> void:
 	var previous_world_id := ProgressStore.current_world
 	if not load_world(world_id):
-		ui.set_status("تعذر تحميل العالم. لم يتم تغيير تقدمك.")
+		ui.set_status(_localized("world_load_failed", "تعذر تحميل العالم. لم يتم تغيير تقدمك."))
 		return
 	if not ProgressStore.set_current_world(world_id):
 		# The save failed: restore the previously selected world and its scene.
 		load_world(previous_world_id)
-		ui.set_status("تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق.")
+		ui.set_status(_localized("world_save_failed", "تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق."))
 		return
 
 func _on_lesson_closed() -> void:
@@ -571,7 +573,7 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 		audio.call("play_sfx", "error")
 		return
 	if not ProgressStore.complete_world(world_id, int(result.stars)):
-		ui.set_lesson_feedback("تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى.", false)
+		ui.set_lesson_feedback(_localized("lesson_progress_save_failed", "تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى."), false)
 		audio.call("play_sfx", "error")
 		return
 	_update_portals()
@@ -584,10 +586,13 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 
 func _on_settings_changed(key: String, value: Variant) -> void:
 	if not ProgressStore.set_preference(key, value):
-		ui.set_status("تعذر حفظ الإعداد. تحقق من مساحة التخزين.")
+		ui.set_status(_localized("settings_save_failed", "تعذر حفظ الإعداد. تحقق من مساحة التخزين."))
 		return
 	if key == "sound_enabled" and audio != null:
 		audio.call("set_music_enabled", bool(value))
+
+func _localized(key: String, fallback: String) -> String:
+	return ui.translate_text(key, fallback) if ui != null else fallback
 
 func _refresh_hud(_world_id: int) -> void:
 	if ui != null:
