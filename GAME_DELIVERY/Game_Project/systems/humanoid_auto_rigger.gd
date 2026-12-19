@@ -183,6 +183,7 @@ static func _add_animations(rig_root: Node3D, skeleton: Skeleton3D) -> void:
 
 	var celebration_exit := AnimationNodeStateMachineTransition.new()
 	celebration_exit.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
+	celebration_exit.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_AT_END
 	celebration_exit.xfade_time = 0.08
 	machine.add_transition("Celebrate", "Idle", celebration_exit)
 
