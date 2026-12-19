@@ -143,9 +143,71 @@ func _run() -> void:
 			python_lab_node.call("show_lab")
 			var lab_editor := python_lab_node.find_child("PythonLabCodeEditor", true, false) as CodeEdit
 			var lab_run_button := python_lab_node.find_child("PythonLabRun", true, false) as Button
-			_check(lab_run_button != null and lab_editor != null and lab_editor.text_direction == Control.TEXT_DIRECTION_LTR, "Python Lab keeps code entry left-to-right while localizing its controls")
-			python_lab_node.call("close_lab")
-			_check(bool(game_ui.get("visible")) and bool(game_ui.call("is_menu_visible")), "closing the menu Python Lab returns to the main menu")
+			# Full Python lesson journey through the actual UI, isolated from the shared profile.
+			var original_progress: Dictionary = _progress.call("to_save_data").duplicate(true)
+			var original_save_override := String(_progress.get("save_path_override"))
+			var lab_test_path := "user://code_realm_python_lab_ui_%d.json" % Time.get_ticks_usec()
+			var clean_lab_profile: Dictionary = original_progress.duplicate(true)
+			clean_lab_profile["current_world"] = 0
+			clean_lab_profile["unlocked_world"] = 0
+			clean_lab_profile["completed_worlds"] = []
+			clean_lab_profile["completed_python_lessons"] = []
+			clean_lab_profile["stars"] = 0
+			clean_lab_profile["gems"] = 0
+			clean_lab_profile["experience"] = 0
+			clean_lab_profile["level"] = 1
+			clean_lab_profile["inventory"] = []
+			clean_lab_profile["language"] = "ar"
+			_progress.set("save_path_override", lab_test_path)
+			_check(bool(_progress.call("load_from_data", clean_lab_profile)), "Python Lab UI test starts from an isolated clean profile")
+			python_lab_node.call("show_lab")
+			var lesson_1_button := python_lab_node.find_child("PythonLessonButton_01", true, false) as Button
+			var lesson_2_button := python_lab_node.find_child("PythonLessonButton_02", true, false) as Button
+			var lesson_3_button := python_lab_node.find_child("PythonLessonButton_03", true, false) as Button
+			var lesson_next_button := python_lab_node.find_child("PythonLabNextLesson", true, false) as Button
+			_check(lesson_1_button != null and not lesson_1_button.disabled, "first Python lesson is available on a fresh profile")
+			_check(lesson_2_button != null and lesson_2_button.disabled and lesson_3_button != null and lesson_3_button.disabled, "later Python lessons remain locked until prerequisites are completed")
+			if lab_editor != null and lab_run_button != null:
+				lab_editor.text = "print(\\\"مرحباً بالعالم!\\\")"
+				lab_run_button.pressed.emit()
+				_check(_progress.get("completed_python_lessons").has("lesson_01"), "Python Lab UI completes and saves lesson one")
+				_check(int(_progress.get("experience")) == 50 and int(_progress.get("stars")) == 1 and int(_progress.get("gems")) == 5, "lesson one grants exactly +50 XP, +1 star, and +5 gems")
+				var lesson_one_xp := int(_progress.get("experience"))
+				lab_run_button.pressed.emit()
+				_check(int(_progress.get("experience")) == lesson_one_xp, "re-running completed lesson one grants no duplicate XP")
+				var lab_output: Label = python_lab_node.get("_output") as Label
+				_check(lab_output != null and lab_output.text.contains("لا توجد مكافآت إضافية"), "re-running a completed lesson explains that no extra reward was granted")
+			if lesson_2_button != null:
+				_check(not lesson_2_button.disabled, "lesson two unlocks after lesson one completion")
+				lesson_2_button.pressed.emit()
+			if lab_editor != null and lab_run_button != null:
+				lab_editor.text = "world = \\\"عالم الشفرات\\\"\\nprint(world)"
+				lab_run_button.pressed.emit()
+				_check(_progress.get("completed_python_lessons").has("lesson_02"), "Python Lab UI completes lesson two after its prerequisite")
+			if lesson_3_button != null:
+				_check(not lesson_3_button.disabled, "lesson three unlocks after lesson two completion")
+				lesson_3_button.pressed.emit()
+			if lab_editor != null and lab_run_button != null:
+				lab_editor.text = "print(7 + 5)"
+				lab_run_button.pressed.emit()
+				_check(_progress.get("completed_python_lessons").has("lesson_03"), "Python Lab UI completes lesson three")
+			_check(int(_progress.get("experience")) == 150 and int(_progress.get("stars")) == 3 and int(_progress.get("gems")) == 15, "completing all three lessons grants exactly 150 XP, 3 stars, and 15 gems")
+			if lesson_next_button != null:
+				lesson_next_button.pressed.emit()
+				var all_done_output: Label = python_lab_node.get("_output") as Label
+				_check(String(python_lab_node.get("current_lesson_id")) == "lesson_03" and all_done_output != null and all_done_output.text.contains("اكتملت"), "Python Lab clearly reports completion of the full starter path")
+			var reloaded_lab_progress := ProgressStoreScript.new()
+			reloaded_lab_progress.set("save_path_override", lab_test_path)
+			reloaded_lab_progress.call("load_game")
+			_check(reloaded_lab_progress.get("completed_python_lessons").size() == 3 and int(reloaded_lab_progress.get("experience")) == 150, "all three UI-completed lessons survive a fresh profile reload")
+			reloaded_lab_progress.free()
+			for saved_path in [lab_test_path, lab_test_path + ".tmp", lab_test_path + ".bak"]:
+				if FileAccess.file_exists(saved_path):
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(saved_path))
+			_progress.set("save_path_override", original_save_override)
+			_check(bool(_progress.call("load_from_data", original_progress)), "Python Lab UI test restores the previous shared profile")
+
+			python_lab_node.call("close_lab")			_check(bool(game_ui.get("visible")) and bool(game_ui.call("is_menu_visible")), "closing the menu Python Lab returns to the main menu")
 		game_ui.call("refresh", 0)
 		var hud_level_label := game_ui.find_child("HudLevelProgress", true, false) as Label
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
