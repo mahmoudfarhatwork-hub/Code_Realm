@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.platform_contracts import (  # noqa: E402
     MAX_MESSAGE_BYTES,
+    validate_execution_policy,
     validate_language_adapter,
     validate_project_manifest,
     validate_relative_workspace_path,
@@ -45,6 +46,8 @@ class WorkspacePathTests(unittest.TestCase):
             r"C:\Users\Student\file.py",
             r"\\server\share\file.py",
             "folder/file:stream",
+            "folder/query?.txt",
+            "folder/line\nbreak.txt",
             "folder/CON.txt",
             "folder/trailing.",
             "folder/trailing ",
@@ -109,6 +112,8 @@ class WorkerMessageTests(unittest.TestCase):
             validate_worker_message(self.make_message(project_id="not-a-uuid"))
         with self.assertRaises(ValueError):
             validate_worker_message(self.make_message(protocol_version=2))
+        with self.assertRaises(ValueError):
+            validate_worker_message(self.make_message(protocol_version=True))
 
     def test_rejects_oversized_messages(self) -> None:
         message = self.make_message(payload={"data": "x" * MAX_MESSAGE_BYTES})
@@ -305,6 +310,64 @@ class LanguageAdapterTests(unittest.TestCase):
             validate_language_adapter(self.make_adapter(platforms=None))
         with self.assertRaises(ValueError):
             validate_language_adapter(self.make_adapter(adapter_api_version=True))
+
+
+
+class ExecutionPolicyTests(unittest.TestCase):
+    def make_policy(self, **overrides):
+        policy = {
+            "policy_version": 1,
+            "filesystem_scope": "workspace_only",
+            "network_access": "deny",
+            "resource_limits": {
+                "wall_time_ms": 10000,
+                "memory_mib": 256,
+                "cpu_time_ms": 5000,
+                "stdout_bytes": 65536,
+                "disk_mib": 64,
+                "process_count": 8,
+            },
+            "process_policy": {
+                "restricted_identity": True,
+                "kill_process_tree": True,
+                "inherit_host_environment": False,
+            },
+        }
+        policy.update(overrides)
+        return policy
+
+    def test_accepts_default_restricted_execution_policy(self) -> None:
+        policy = self.make_policy()
+        self.assertEqual(validate_execution_policy(policy), policy)
+
+    def test_rejects_broader_filesystem_scope_and_unknown_network(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_execution_policy(self.make_policy(filesystem_scope="host"))
+        with self.assertRaises(ValueError):
+            validate_execution_policy(self.make_policy(network_access="unrestricted"))
+
+    def test_rejects_boolean_or_out_of_range_resource_limits(self) -> None:
+        limits = self.make_policy()["resource_limits"]
+        for field, value in (("memory_mib", True), ("process_count", 0), ("stdout_bytes", 50_000_000)):
+            with self.subTest(field=field, value=value):
+                invalid_limits = dict(limits)
+                invalid_limits[field] = value
+                with self.assertRaises(ValueError):
+                    validate_execution_policy(
+                        self.make_policy(resource_limits=invalid_limits)
+                    )
+
+    def test_rejects_host_environment_inheritance_or_missing_tree_cleanup(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_execution_policy(
+                self.make_policy(
+                    process_policy={
+                        "restricted_identity": True,
+                        "kill_process_tree": True,
+                        "inherit_host_environment": True,
+                    }
+                )
+            )
 
 
 class SchemaFileTests(unittest.TestCase):
