@@ -261,10 +261,10 @@ func _is_valid_save_data(value: Variant) -> bool:
 	for key in required_keys:
 		if not data.has(key):
 			return false
-	if typeof(data.version) != TYPE_INT or int(data.version) != SAVE_VERSION:
+	if not _is_integer_number(data.version) or int(data.version) != SAVE_VERSION:
 		return false
 	for key in ["current_world", "unlocked_world", "stars", "gems"]:
-		if typeof(data[key]) != TYPE_INT:
+		if not _is_integer_number(data[key]):
 			return false
 	if int(data.current_world) < 0 or int(data.unlocked_world) < 0:
 		return false
@@ -278,7 +278,7 @@ func _is_valid_save_data(value: Variant) -> bool:
 		return false
 	var seen_worlds: Array[int] = []
 	for item in data.completed_worlds:
-		if typeof(item) != TYPE_INT:
+		if not _is_integer_number(item):
 			return false
 		var world_id := int(item)
 		if world_id < 0 or world_id >= GameCatalog.WORLDS.size() or seen_worlds.has(world_id):
@@ -308,6 +308,17 @@ func _is_valid_save_data(value: Variant) -> bool:
 
 func _is_number(value: Variant) -> bool:
 	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+
+func _is_integer_number(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return true
+	if typeof(value) != TYPE_FLOAT:
+		return false
+	var number := float(value)
+	# JSON parsers may represent integral JSON numbers as floats. Accept only
+	# finite, whole values that can be represented exactly before converting.
+	return is_finite(number) and floor(number) == number and absf(number) <= 9007199254740991.0
 
 func _remove_file_absolute(path: String) -> void:
 	if FileAccess.file_exists(path):
