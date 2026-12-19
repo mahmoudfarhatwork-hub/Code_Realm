@@ -266,6 +266,7 @@ func _build_ui() -> void:
 	python_lab.closed.connect(_on_python_lab_closed)
 	add_child(python_lab)
 	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
+	ProgressStore.level_up.connect(_on_level_up)
 
 func _instantiate_world_asset(world_id: int) -> Node3D:
 	var path := GameCatalog.world_model_path(world_id)
@@ -580,9 +581,13 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 	player.celebrate()
 	audio.call("play_sfx", "success")
 	await get_tree().create_timer(1.2).timeout
+	if not ui.is_lesson_visible():
+		return
 	ui.show_reward()
-	player.set_enabled(true)
-	_mentor_body.set_active(true)
+	player.set_enabled(false)
+	player.set_talking(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
 
 func _on_settings_changed(key: String, value: Variant) -> void:
 	if not ProgressStore.set_preference(key, value):
@@ -593,6 +598,10 @@ func _on_settings_changed(key: String, value: Variant) -> void:
 
 func _localized(key: String, fallback: String) -> String:
 	return ui.translate_text(key, fallback) if ui != null else fallback
+
+func _on_level_up(_previous_level: int, new_level: int) -> void:
+	var message := _localized("level_up_message", "ارتقيت إلى المستوى %d!")
+	ui.set_status(message % new_level)
 
 func _refresh_hud(_world_id: int) -> void:
 	if ui != null:
