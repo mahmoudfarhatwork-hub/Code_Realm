@@ -8,14 +8,11 @@ from pathlib import Path
 
 
 class RepositoryContractTests(unittest.TestCase):
+    main_root: Path
+    delivery_root: Path
+
     @classmethod
     def setUpClass(cls) -> None:
-        parser = argparse.ArgumentParser()
-        parser.add_argument("--main-root", type=Path, required=True)
-        parser.add_argument("--delivery-root", type=Path, required=True)
-        args = parser.parse_args()
-        cls.main_root = args.main_root.resolve()
-        cls.delivery_root = args.delivery_root.resolve()
         cls.game_root = cls.delivery_root / "GAME_DELIVERY" / "Game_Project"
 
     @staticmethod
@@ -104,4 +101,10 @@ class RepositoryContractTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--main-root", type=Path, required=True)
+    parser.add_argument("--delivery-root", type=Path, required=True)
+    args = parser.parse_args()
+    RepositoryContractTests.main_root = args.main_root.resolve()
+    RepositoryContractTests.delivery_root = args.delivery_root.resolve()
+    unittest.main(argv=["repository_contracts.py"], verbosity=2)
