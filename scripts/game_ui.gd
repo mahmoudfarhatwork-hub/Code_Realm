@@ -272,6 +272,7 @@ func _build_mentor_dialogue() -> Control:
 	center.add_child(panel)
 	var column := _column(panel, 18)
 	_dialogue_title = _label(column, "", 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	_dialogue_title.name = "MentorDialogueTitle"
 	_dialogue_body = _label(column, "", 21, Color(0.89, 0.93, 1.0))
 	_dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_body.custom_minimum_size.y = 150
