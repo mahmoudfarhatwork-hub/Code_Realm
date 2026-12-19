@@ -59,7 +59,10 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Run pure logic and persistence tests
-        run: godot --headless --path . --script res://tests/run_godot_tests.gd
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM 120s godot --headless --path . --script res://tests/run_godot_tests.gd
 
       - name: Launch title screen headlessly
         run: godot --headless --path . --quit-after 3
