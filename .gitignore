@@ -1,15 +1,21 @@
 # Godot generated project data
 .godot/
+**/.godot/
 
-# Builds and exports (local outputs, not source)
+# Builds and exports
 build/
 dist/
 exports/
 export.cfg
-export_presets.cfg
-!GAME_DELIVERY/Game_Project/export_presets.cfg
 artifacts/
 .godot-ci-cache/
+outputs/
+work/
+temp/
+tmp/
+
+# Keep the root Windows export preset
+!/export_presets.cfg
 
 # IDE and OS files
 .vscode/
@@ -23,10 +29,6 @@ Thumbs.db
 *.log
 *.tmp
 *.temp
-/tmp/
-/temp/
-/outputs/
-/work/
 
 # Secrets and local configuration
 .env
@@ -58,11 +60,14 @@ coverage/
 *.so
 *.dylib
 
-# Required pinned LimboAI 1.9.0 / Godot 4.8 Windows V1 libraries.
-!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
-!GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
+# Keep the verified root LimboAI 1.9.0 Windows runtime libraries stageable.
+!addons/
+!addons/limboai/
+!addons/limboai/bin/
+!addons/limboai/bin/liblimboai.windows.editor.x86_64.dll
+!addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll
+
+# Archives are not build output when they are original input packages.
 *.7z
 *.zip
-
-# Preserve the original input packages needed to reproduce asset imports.
 !GAME_DELIVERY/Original_Assets/*.zip

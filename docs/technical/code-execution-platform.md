@@ -1,41 +1,49 @@
-# Code Execution Platform
+# Code Execution Platform — trust boundary and desktop worker
 
-## Purpose
-Learners need to run and test code. Submitted code is untrusted and must be treated as potentially harmful, even when an exercise is benign.
+## Current status
+
+The game currently has no general-purpose code execution service. Its three Python foundation exercises use a restricted deterministic checker. This document defines the future boundary for real learner code; the detailed implementation and acceptance sequence are in PYTHON_WORKBENCH_ROADMAP.md.
 
 ## Non-negotiable boundary
-Never execute learner code inside the Godot client, trusted backend API process, CI runner with secrets, or a shared environment containing other learners' data.
 
-## Logical components
-1. **Submission API:** authenticates the player, validates lesson permissions, and enforces input-size and request quotas.
-2. **Job queue:** creates a short-lived job with a unique ID, runtime profile, test bundle version, and resource policy.
-3. **Scheduler:** assigns work only to an eligible isolated worker pool.
-4. **Ephemeral worker:** executes one bounded task and is destroyed or reset before reuse.
-5. **Result normalizer:** returns structured output, exit status, test outcomes, and safe error categories.
-6. **Cleanup and audit:** removes temporary data and retains only justified metadata under a defined retention policy.
+Never execute learner code inside the Godot game process, the trusted build pipeline, a CI runner containing secrets, or a shared environment containing another learner's data.
 
-## Isolation requirements
-- Use operating-system or virtualization isolation appropriate to the threat model.
-- Apply strict CPU, memory, process, disk, output, and wall-clock limits.
-- Restrict network access by default; exceptions must be explicit and reviewed.
-- Mount only minimum read-only test inputs and a bounded temporary workspace.
-- Do not mount host paths, container sockets, secrets, service credentials, or other learners' files.
-- Run with least privilege and prevent privilege escalation through platform controls.
-- Separate runtime images by language/version; keep them patched and reproducibly built.
-- Enforce output truncation and cleanup after success, timeout, crash, or cancellation.
+For the first real workbench release, use a separate local Windows worker process. A future hosted/cloud execution service may reuse the same versioned worker protocol, but it is a separate service with its own authentication, quotas, queue, tenant isolation, and security review.
 
-## Assessment model
-- Prefer deterministic tests and explicit rubrics.
-- Keep hidden tests separate from learner-readable solution material.
-- Validate submissions against the lesson's declared runtime and input/output contract.
-- Avoid exact source-string matching where behavior is what matters.
-- AI feedback can explain results but cannot override objective tests without a reviewable policy.
+## Desktop worker components
 
-## Abuse and cost controls
-Use per-account/IP/global quotas as appropriate; request-size, queue-depth, and concurrency ceilings; timeouts and cancellation; backpressure; monitoring; budget alerts; and an emergency disable switch.
+1. **Godot host:** editor, project explorer, curriculum, run controls, result presentation, and progress events.
+2. **Local worker supervisor:** starts, authenticates, monitors, restarts, and terminates worker processes.
+3. **Python runtime:** pinned CPython build plus one virtual environment per learner project.
+4. **Workspace manager:** assigns a dedicated project directory and validates every path operation.
+5. **Execution session:** handles REPL state, script execution, stdin/stdout/stderr, exit codes, and cancellation.
+6. **Debugger/test adapters:** connect debugging and test protocols over local IPC.
+7. **Package manager adapter:** installs explicitly approved/pinned packages into the active project environment.
+8. **Cleanup and audit:** deletes temporary data and retains only justified local session metadata.
 
-## Privacy
-Do not place secrets or personal data in execution environments. Do not retain source code/output longer than needed unless the learner explicitly saves a portfolio artifact under clear terms.
+Use local named pipes or stdio for Godot-to-worker communication. Do not expose a listening TCP port.
 
-## Validation gates
-Before public use, commission a security review of isolation and test resource exhaustion, tenant separation, cleanup, and recovery. Passing ordinary unit tests is not evidence that a sandbox is secure.
+## Windows isolation
+
+Treat learner code, project files, native wheels, package build steps, and shell commands as untrusted.
+
+Evaluate AppContainer or an equivalent Windows-enforced restricted execution identity. Explicitly grant only the project workspace and required runtime files. Disable network access by default and do not pass the host user's credentials or unrestricted home-directory access to the worker.
+
+Use Job Objects separately to manage the worker process tree and enforce resource limits such as memory, CPU rate/time, and termination. Job Objects are not a substitute for filesystem/network isolation.
+
+References:
+- https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation
+- https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer
+- https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects
+
+## Hosted execution — later option
+
+If the product later supports cloud execution, add:
+- authenticated submission gateway and account-level quotas;
+- a job queue with bounded concurrency and backpressure;
+- isolated ephemeral workers by runtime/version;
+- per-job workspace, resource limits, network policy, and cleanup;
+- structured result normalization and privacy-aware retention;
+- security review and abuse/cost controls.
+
+Do not add a cloud service just to implement the first offline Windows workbench. Keep the local worker protocol versioned so the client can later support a remote backend without mixing it into the trusted Godot process.
