@@ -19,6 +19,17 @@
 - LimboAI behavior integration: root `addons/limboai` and `systems/limbo_ai_factory.gd`.
 - Python foundations: `scripts/python_lab.gd`, `scripts/lesson_catalog.gd`, `scripts/lesson_validator.gd`, and `data/lessons/`.
 
+## V1 content update — current working branch
+
+The V1 completion branch adds:
+- A bilingual first-world mentor dialogue and a persisted three-stage Logic Beacon quest (not started → active → complete), including HUD status, a unique badge, and a one-time +100 XP quest reward.
+- A real pause screen with resume, settings return routing, and scene-tree pause.
+- Arabic/English labels, tile instructions, mentor missions, completion explanations, and feedback for all ten catalogue entries. These are catalogue entries; the project still has one shared playable hub, not ten separate playable realms.
+- A level/XP HUD, first-clear reward details, replay-safe feedback, and version-3 save migration from both version 1 and 2.
+- A bilingual Python Foundations Lab UI for the three restricted-checker lessons, with left-to-right code editing and saved text-scale/high-contrast preferences.
+
+These changes are being reviewed in PR #12 and are not part of `main` until merged.
+
 ## Python learning status — do not overstate
 
 The game UI now includes a Python Foundations Lab with three bilingual exercises. Completion is saved in the same profile as realm progress.
@@ -29,7 +40,7 @@ The three starter exercises still use a restricted deterministic checker. They d
 
 - The ten realm definitions currently share a hub-style play space. They are not ten separately authored playable regions.
 - Current humanoid rigs attach segmented meshes as rigid parts; they are not production weighted skinning.
-- Quest chains, richer NPC roles/dialogue, combat balancing, and final animation/art polish remain future work.
+- V1 includes one Logic Beacon starter quest. Broader quest chains, richer NPC roles/dialogue, combat balancing, and final animation/art polish remain future work.
 - Manual visual playthrough, clean Windows user-profile save/reload, scaling/accessibility review, minimum-hardware performance, upgrade/uninstall behavior, and asset redistribution license review remain release acceptance tasks.
 
 ## CI and release evidence
