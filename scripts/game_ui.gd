@@ -7,6 +7,7 @@ signal lesson_submitted(world_id: int, steps: Array[String])
 signal lesson_closed
 signal lesson_requested
 signal mentor_challenge_requested
+signal resume_requested
 signal atlas_requested
 signal menu_requested
 signal settings_changed(key: String, value: Variant)
@@ -22,6 +23,8 @@ var _dialogue_title: Label
 var _dialogue_body: Label
 var _dialogue_objective: Label
 var _settings: Control
+var _pause: Control
+var _settings_return_screen := "menu"
 var _tutorial: Control
 var _reward: Control
 var _lesson_steps: Array[String] = []
@@ -73,6 +76,7 @@ func _build_tree() -> void:
 	_lesson = _build_lesson()
 	_dialogue = _build_mentor_dialogue()
 	_settings = _build_settings()
+	_pause = _build_pause()
 	_tutorial = _build_tutorial()
 	_reward = _build_reward()
 	_hide_all()
@@ -344,7 +348,30 @@ func _build_settings() -> Control:
 	_button(column, _t("sound", "الصوت: تشغيل / إيقاف"), func():
 		settings_changed.emit("sound_enabled", not ProgressStore.sound_enabled)
 	)
-	_button(column, _t("back", "رجوع"), func(): show_menu())
+	var settings_back := _button(column, _t("back", "رجوع"), func():
+		if _settings_return_screen == "pause":
+			show_pause()
+		else:
+			show_menu()
+	)
+	settings_back.name = "SettingsBack"
+	return center
+
+func _build_pause() -> Control:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(center)
+	var panel := _panel()
+	panel.custom_minimum_size = Vector2(620, 430)
+	center.add_child(panel)
+	var column := _column(panel, 20)
+	_label(column, _t("pause_title", "اللعبة متوقفة مؤقتاً"), 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	var resume_button := _button(column, _t("pause_resume", "استئناف اللعب"), func(): resume_requested.emit())
+	resume_button.name = "PauseResume"
+	var settings_button := _button(column, _t("pause_settings", "الإعدادات"), func(): show_settings("pause"))
+	settings_button.name = "PauseSettings"
+	var menu_button := _button(column, _t("pause_menu", "العودة للقائمة الرئيسية"), func(): menu_requested.emit())
+	menu_button.name = "PauseMainMenu"
 	return center
 
 func _build_tutorial() -> Control:
@@ -394,9 +421,27 @@ func show_atlas() -> void:
 	_hide_all()
 	_atlas.show()
 
-func show_settings() -> void:
+func show_settings(return_screen: String = "menu") -> void:
+	_settings_return_screen = return_screen if return_screen == "pause" else "menu"
 	_hide_all()
 	_settings.show()
+
+func show_pause() -> void:
+	_hide_all()
+	_pause.show()
+	_apply_accessibility()
+
+func is_pause_visible() -> bool:
+	return _pause != null and _pause.visible
+
+func is_settings_visible() -> bool:
+	return _settings != null and _settings.visible
+
+func is_hud_visible() -> bool:
+	return _hud != null and _hud.visible
+
+func is_atlas_visible() -> bool:
+	return _atlas != null and _atlas.visible
 
 func is_lesson_visible() -> bool:
 	return _lesson != null and _lesson.visible
@@ -449,6 +494,7 @@ func _rebuild_for_language() -> void:
 	var active_screen := "menu"
 	var retained_lesson_steps := _lesson_steps.duplicate()
 	var retained_lesson_feedback := _lesson_feedback.text if _lesson_feedback != null else ""
+	var retained_settings_return_screen := _settings_return_screen
 	if _settings != null and _settings.visible:
 		active_screen = "settings"
 	elif _lesson != null and _lesson.visible:
@@ -457,6 +503,8 @@ func _rebuild_for_language() -> void:
 		active_screen = "atlas"
 	elif _dialogue != null and _dialogue.visible:
 		active_screen = "dialogue"
+	elif _pause != null and _pause.visible:
+		active_screen = "pause"
 	elif _tutorial != null and _tutorial.visible:
 		active_screen = "tutorial"
 	elif _reward != null and _reward.visible:
@@ -469,7 +517,8 @@ func _rebuild_for_language() -> void:
 	_build_tree()
 	_apply_accessibility()
 	match active_screen:
-		"settings": show_settings()
+		"settings": show_settings(retained_settings_return_screen)
+		"pause": show_pause()
 		"lesson":
 			show_lesson(_current_lesson_id, retained_lesson_feedback)
 			_lesson_steps = retained_lesson_steps
@@ -489,6 +538,7 @@ func _hide_all() -> void:
 	_lesson.hide()
 	_dialogue.hide()
 	_settings.hide()
+	_pause.hide()
 	_tutorial.hide()
 	_reward.hide()
 
