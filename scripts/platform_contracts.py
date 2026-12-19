@@ -477,7 +477,7 @@ def validate_execution_policy(policy: Mapping[str, Any]) -> dict[str, Any]:
     if policy.get("filesystem_scope") != "workspace_only":
         raise ValueError("filesystem_scope must be workspace_only")
     network_access = policy.get("network_access")
-    if network_access not in {"deny", "approved_package_gateway"}:
+    if not isinstance(network_access, str) or network_access not in {"deny", "approved_package_gateway"}:
         raise ValueError("network_access must be deny or approved_package_gateway")
 
     limit_ranges = {
