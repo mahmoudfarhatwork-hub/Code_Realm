@@ -115,6 +115,9 @@ class DeliveryGitIndexTests(unittest.TestCase):
 
         (self.delivery / "Documentation").mkdir()
         (self.delivery / "Documentation" / "fixture.md").write_text("fixture documentation\n", encoding="utf-8")
+        (self.root / "scenes").mkdir()
+        (self.root / "project.godot").write_text('[application]\nrun/main_scene="res://scenes/main.tscn"\n', encoding="utf-8")
+        (self.root / "scenes" / "main.tscn").write_text('[gd_scene format=3]\n', encoding="utf-8")
         (self.limbo.parent / "version.txt").write_text("v1.9.0\n", encoding="utf-8")
         (self.limbo / "limboai.gdextension").write_text(
             '[configuration]\n'
