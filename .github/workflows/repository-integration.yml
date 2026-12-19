@@ -103,6 +103,9 @@ jobs:
           test -n "$source_root"
           mkdir -p "$RUNNER_TEMP/main-project"
           cp -a "$source_root/." "$RUNNER_TEMP/main-project/"
+          # The integrated snapshot contains both Godot projects. Isolate the
+          # compact root project for its own test job.
+          rm -rf "$RUNNER_TEMP/main-project/GAME_DELIVERY"
           echo "MAIN_PROJECT_ROOT=$RUNNER_TEMP/main-project" >> "$GITHUB_ENV"
 
       - name: Python structure tests
@@ -248,6 +251,9 @@ jobs:
           test -n "$source_root"
           mkdir -p "$RUNNER_TEMP/main-contract-project"
           cp -a "$source_root/." "$RUNNER_TEMP/main-contract-project/"
+          # Contract checks receive the compact project as a distinct root;
+          # the full repository remains available as DEVELOPMENT_PROJECT_ROOT.
+          rm -rf "$RUNNER_TEMP/main-contract-project/GAME_DELIVERY"
           echo "MAIN_CONTRACT_ROOT=$RUNNER_TEMP/main-contract-project" >> "$GITHUB_ENV"
 
       - name: Run delivery-tooling integration tests
