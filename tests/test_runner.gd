@@ -119,8 +119,14 @@ func _run() -> void:
 	var game_ui: Node = app.find_child("GameUI", true, false)
 	_check(game_ui != null, "runtime creates the named game UI")
 	if game_ui != null:
-		game_ui.call("show_mentor_dialogue")
+		game_ui.call("show_mentor_dialogue", 0)
 		_check(bool(game_ui.call("is_mentor_dialogue_visible")), "mentor interaction opens the starter mission dialogue")
+		var escape_dialogue := InputEventAction.new()
+		escape_dialogue.action = "ui_cancel"
+		escape_dialogue.pressed = true
+		app.call("_unhandled_input", escape_dialogue)
+		_check(bool(game_ui.call("is_hud_visible")), "Escape closes mentor dialogue and returns to gameplay")
+		game_ui.call("show_mentor_dialogue", 0)
 		var start_challenge := game_ui.find_child("MentorStartChallenge", true, false) as Button
 		_check(start_challenge != null, "mentor dialogue exposes a start-challenge action")
 		if start_challenge != null:
@@ -135,6 +141,12 @@ func _run() -> void:
 		if pause_settings != null:
 			pause_settings.pressed.emit()
 			_check(bool(game_ui.call("is_settings_visible")), "pause settings opens the settings screen")
+			var escape_settings := InputEventAction.new()
+			escape_settings.action = "ui_cancel"
+			escape_settings.pressed = true
+			app.call("_unhandled_input", escape_settings)
+			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "Escape closes settings back to the paused game")
+			pause_settings.pressed.emit()
 			var settings_back := game_ui.find_child("SettingsBack", true, false) as Button
 			_check(settings_back != null, "settings screen provides a back action")
 			if settings_back != null:
