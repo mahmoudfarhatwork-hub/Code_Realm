@@ -314,3 +314,29 @@ Use semantic versioning: major for incompatible/release milestones, minor for co
 | Date | Decision |
 |---|---|
 | 2026-12-14 | Map the existing phased roadmap to explicit V1–V5 releases and acceptance gates. |
+
+
+---
+
+## Active program update — 2026-12-19
+
+This section records the current execution order and supersedes the older V2–V5 release mapping above wherever the sequence conflicts. The active long-range plan is [RELEASE_MAP_V1_V50.md](docs/roadmap/RELEASE_MAP_V1_V50.md). Existing V1 acceptance criteria remain applicable.
+
+### Current verified position
+
+- The unified Windows V1 release candidate has been built.
+- The unified integration workflow completed with 137 automated Godot tests passing and the Windows build/export/install smoke checks passing. See [workflow run 50505625749](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50505625749).
+- The V1 manual gameplay trial is explicitly deferred by the user. The release is **not manually accepted**, and feedback-driven gameplay fixes remain paused until observations are received.
+
+### Current next work
+
+The active next phase is **P1 — Shared Platform Foundation**:
+- IDE framework feasibility and Godot integration proof;
+- reusable workspace and project model;
+- language-adapter and worker protocol contracts;
+- LSP/DAP, terminal, test, and package capability interfaces;
+- execution trust boundaries and future cloud/lab service contracts.
+
+P1 preparation is tracked in [P1_FOUNDATION_PLAN.md](docs/architecture/P1_FOUNDATION_PLAN.md). Theia remains a candidate until its integration proof passes; see [IDE_ADOPTION_DECISION.md](docs/architecture/IDE_ADOPTION_DECISION.md).
+
+No production Supabase project, Google OAuth provider, external training-platform connector, or cybersecurity lab is being created in P1. These remain later releases in the V1–V50 map.
