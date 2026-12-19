@@ -71,5 +71,6 @@ A green CI run is evidence for automated checks only. Manual keyboard/mouse play
 - [P1 foundation plan](docs/architecture/P1_FOUNDATION_PLAN.md) — the next active preparation phase.
 - [IDE adoption decision](docs/architecture/IDE_ADOPTION_DECISION.md) — Theia feasibility proof and fallback choices.
 - [Isolated labs architecture](docs/security/ISOLATED_LABS_ARCHITECTURE.md) — future CTF and cybersecurity training environment requirements.
+- [IDE host spike](spikes/ide_host/README.md) — isolated Windows WebView bridge smoke test; generates a temporary project and does not modify the game.
 
 The Windows V1 release candidate is awaiting the user's manual gameplay trial. Until feedback is provided, the next active engineering work is P1 platform architecture; gameplay feedback fixes are paused.
