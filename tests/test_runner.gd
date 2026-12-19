@@ -121,6 +121,20 @@ func _run() -> void:
 	var game_ui: Node = app.find_child("GameUI", true, false)
 	_check(game_ui != null, "runtime creates the named game UI")
 	if game_ui != null:
+		var python_lab_node: Node = app.find_child("PythonLab", true, false)
+		var menu_lab_button := game_ui.find_child("MenuPythonLabButton", true, false) as Button
+		_check(python_lab_node != null and menu_lab_button != null, "Python Lab can be opened from the main menu")
+		if python_lab_node != null and menu_lab_button != null:
+			menu_lab_button.pressed.emit()
+			_check(bool(python_lab_node.get("visible")) and not bool(game_ui.get("visible")), "main-menu Python Lab action opens the lab as a focused screen")
+			var lab_heading := python_lab_node.find_child("PythonLabHeading", true, false) as Label
+			var expected_lab_heading := "مختبر أساسيات Python" if String(_progress.get("language")) == "ar" else "Python Foundations Lab"
+			_check(lab_heading != null and lab_heading.text == expected_lab_heading, "Python Lab heading follows the selected language")
+			var lab_editor := python_lab_node.find_child("", true, false) as CodeEdit
+			var lab_run_button := python_lab_node.find_child("PythonLabRun", true, false) as Button
+			_check(lab_run_button != null and lab_editor != null and lab_editor.text_direction == Control.TEXT_DIRECTION_LTR, "Python Lab keeps code entry left-to-right while localizing its controls")
+			python_lab_node.call("close_lab")
+			_check(bool(game_ui.get("visible")) and bool(game_ui.call("is_menu_visible")), "closing the menu Python Lab returns to the main menu")
 		game_ui.call("refresh", 0)
 		var hud_level_label := game_ui.find_child("HudLevelProgress", true, false) as Label
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
@@ -169,6 +183,13 @@ func _run() -> void:
 		_check(int(_progress.get("experience")) == 300 and int(_progress.get("stars")) == 3 and int(_progress.get("gems")) == 3, "replaying a completed challenge grants no extra XP, stars, or gems")
 		_check(bool(_progress.call("load_from_data", replay_snapshot)), "test restores the original shared progression profile")
 		game_ui.call("show_hud")
+		var hud_lab_button := game_ui.find_child("HudPythonLabButton", true, false) as Button
+		_check(hud_lab_button != null, "Python Lab is available from the gameplay HUD")
+		if python_lab_node != null and hud_lab_button != null:
+			hud_lab_button.pressed.emit()
+			_check(bool(python_lab_node.get("visible")) and not bool(game_ui.get("visible")), "HUD Python Lab action opens the lab")
+			python_lab_node.call("close_lab")
+			_check(bool(game_ui.call("is_hud_visible")), "closing the HUD Python Lab returns to gameplay")
 		app.call("_pause_game")
 		_check(app.get_tree().paused, "pause action freezes the game scene tree")
 		_check(bool(game_ui.call("is_pause_visible")), "Escape pause flow has a dedicated pause screen")
@@ -334,6 +355,10 @@ func _test_python_learning_foundation() -> void:
 	var addition_result: Dictionary = PythonLessonValidator.evaluate("print(7 + 5)", "integer_addition")
 	_check(bool(addition_result.get("success", false)) and str(addition_result.get("output", "")) == "12", "Python integer-addition checker returns twelve")
 	_check(not bool(PythonLessonValidator.evaluate("print(7 / 0)", "integer_addition").get("success", false)), "restricted Python checker rejects unsupported division")
+	var arabic_error: Dictionary = PythonLessonValidator.evaluate("print(7 / 0)", "integer_addition", "ar")
+	var english_error: Dictionary = PythonLessonValidator.evaluate("print(7 / 0)", "integer_addition", "en")
+	_check(not String(arabic_error.get("message", "")).is_empty() and String(arabic_error.get("message", "")) != String(english_error.get("message", "")), "restricted Python validation errors are localized")
+	_check(String(english_error.get("message", "")).contains("addition"), "English validation error explains the unsupported exercise operation")
 	var isolated_path := "user://code_realm_python_lesson_test_%d.json" % Time.get_ticks_usec()
 	var python_progress := ProgressStoreScript.new()
 	python_progress.save_path_override = isolated_path
