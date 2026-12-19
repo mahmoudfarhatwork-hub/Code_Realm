@@ -6,7 +6,7 @@ import pathlib
 import struct
 import wave
 
-ROOT = pathlib.Path(__file__).resolve().parents[1] / "Game_Project" / "audio"
+ROOT = pathlib.Path(__file__).resolve().parents[2] / "audio"
 RATE = 22050
 
 
