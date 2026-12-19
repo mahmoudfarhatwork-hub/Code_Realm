@@ -31,9 +31,11 @@ var _lesson_steps: Array[String] = []
 var _lesson_output: Label
 var _lesson_feedback: Label
 var _hud_world: Label
+var _hud_quest: Label
 var _hud_level_progress: Label
 var _hud_xp_bar: ProgressBar
 var _hud_progress: Label
+var _reward_details: Label
 var _status: Label
 var _tutorial_status: Label
 var _atlas_grid: GridContainer
@@ -143,10 +145,12 @@ func _build_hud() -> Control:
 	var top := _panel()
 	top.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	top.position = Vector2(0, 0)
-	top.custom_minimum_size = Vector2(390, 148)
+	top.custom_minimum_size = Vector2(410, 174)
 	overlay.add_child(top)
 	var top_col := _column(top, 8)
 	_hud_world = _label(top_col, "", 23, Color(0.4, 0.87, 1.0))
+	_hud_quest = _label(top_col, "", 15, Color(0.98, 0.84, 0.43))
+	_hud_quest.name = "HudStarterQuest"
 	_hud_level_progress = _label(top_col, "", 16, Color(0.84, 0.9, 1.0))
 	_hud_level_progress.name = "HudLevelProgress"
 	_hud_xp_bar = ProgressBar.new()
@@ -423,8 +427,8 @@ func _build_reward() -> Control:
 	var column := _column(panel, 18)
 	_label(column, _t("great", "أحسنت!"), 32, Color(0.54, 1.0, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(column, _t("reward", "أنهيت تحدي هذا العالم. تمت إضافة المكافآت إلى تقدمك."), 19, Color(0.87, 0.93, 1.0))
-	var reward_details := _label(column, _t("reward_details", "+300 خبرة • +3 نجوم • +3 جواهر"), 20, Color(0.98, 0.84, 0.43), HORIZONTAL_ALIGNMENT_CENTER)
-	reward_details.name = "RewardDetails"
+	_reward_details = _label(column, _t("reward_details", "+300 خبرة • +3 نجوم • +3 جواهر"), 20, Color(0.98, 0.84, 0.43), HORIZONTAL_ALIGNMENT_CENTER)
+	_reward_details.name = "RewardDetails"
 	_button(column, _t("continue", "تابع الاستكشاف"), func(): show_hud())
 	return center
 
@@ -499,6 +503,12 @@ func show_mentor_dialogue(world_id: int = 0) -> void:
 	_dialogue_title.text = "%s • %s" % [mentor_name, mission_title]
 	_dialogue_body.text = String(definition.get("dialogue_ar" if is_arabic else "dialogue_en", ""))
 	_dialogue_objective.text = String(definition.get("objective_ar" if is_arabic else "objective_en", ""))
+	if world_id == 0 and ProgressStore.starter_quest_stage == 1:
+		_dialogue_body.text = _t("starter_quest_active_body", "أعد ترتيب التعليمات ثم أكمل التحدي لإحياء المنارة.")
+		_dialogue_objective.text = _t("starter_quest_active_objective", "المهمة النشطة: أكمل تحدي منارة المنطق.")
+	elif world_id == 0 and ProgressStore.starter_quest_stage >= 2:
+		_dialogue_body.text = _t("starter_quest_complete_body", "لقد أحييت منارة المنطق وفتحت الطريق. أحسنت!")
+		_dialogue_objective.text = _t("starter_quest_complete_objective", "اكتملت المهمة وحصلت على شارة منارة المنطق.")
 	_show_only(_dialogue)
 	_apply_accessibility()
 
@@ -510,6 +520,8 @@ func show_tutorial() -> void:
 	_tutorial.show()
 
 func show_reward() -> void:
+	if _reward_details != null:
+		_reward_details.text = _t("starter_quest_reward_details", "+400 خبرة • +3 نجوم • +3 جواهر • شارة المنارة") if ProgressStore.starter_quest_stage >= 2 else _t("reward_details", "+300 خبرة • +3 نجوم • +3 جواهر")
 	_hide_all()
 	_reward.show()
 
@@ -520,6 +532,13 @@ func refresh(world_id: int) -> void:
 	var definition := GameCatalog.world(world_id)
 	var name := String(definition.name_ar if ProgressStore.language == "ar" else definition.name)
 	_hud_world.text = "%02d  %s" % [world_id + 1, name]
+	match ProgressStore.starter_quest_stage:
+		0:
+			_hud_quest.text = _t("starter_quest_not_started", "المهمة: تحدث مع مرشد المنطق")
+		1:
+			_hud_quest.text = _t("starter_quest_active", "المهمة: أكمل تحدي منارة المنطق")
+		_:
+			_hud_quest.text = _t("starter_quest_complete", "المهمة مكتملة: منارة المنطق")
 	var level_label := _t("level_short", "مستوى")
 	var xp_label := _t("xp_short", "خبرة")
 	_hud_level_progress.text = "%s %d   %s %d/%d" % [level_label, ProgressStore.level, xp_label, ProgressStore.xp_progress_in_level(), ProgressStore.xp_required_for_next_level()]
