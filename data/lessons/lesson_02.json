@@ -1,0 +1,29 @@
+{
+  "id": "lesson_02",
+  "schema_version": 1,
+  "exercise_type": "variable_print",
+  "requires": ["lesson_01"],
+  "title": "الدرس الثاني: صندوق المتغيرات 📦",
+  "content": "أحسنت! الآن تعرّف إلى المتغيرات.\n\nالمتغير اسم نخزن بداخله قيمة. عرّف متغيراً باسم world واجعل قيمته عالم الشفرات، ثم اطبعه باستخدام print(world).\n\nيجب أن يكون الحل من سطرين: تعريف المتغير ثم طباعته.",
+  "initial_code": "world = \"اكتب اسم العالم هنا\"\nprint(world)\n",
+  "expected_output": "عالم الشفرات",
+  "hint": "غيّر النص الموجود بين علامتي التنصيص فقط، ثم اطبع المتغير نفسه.",
+  "xp_reward": 50,
+  "difficulty": "سهل",
+  "translations": {
+    "ar": {
+      "title": "الدرس الثاني: صندوق المتغيرات 📦",
+      "content": "أحسنت! الآن تعرّف إلى المتغيرات.\n\nالمتغير اسم نخزن بداخله قيمة. عرّف متغيراً باسم world واجعل قيمته عالم الشفرات، ثم اطبعه باستخدام print(world).\n\nيجب أن يكون الحل من سطرين: تعريف المتغير ثم طباعته.",
+      "initial_code": "world = \"اكتب اسم العالم هنا\"\nprint(world)\n",
+      "expected_output": "عالم الشفرات",
+      "hint": "غيّر النص الموجود بين علامتي التنصيص فقط، ثم اطبع المتغير نفسه."
+    },
+    "en": {
+      "title": "Lesson 02: The Variable Box 📦",
+      "content": "Great work! Now meet variables.\n\nA variable is a name that stores a value. Create a variable named world with the value Code Realm, then print it using print(world).\n\nUse exactly two lines: assign the variable, then print it.",
+      "initial_code": "world = \"Type the world name here\"\nprint(world)\n",
+      "expected_output": "Code Realm",
+      "hint": "Change only the text inside the quotation marks to Code Realm, then print the variable."
+    }
+  }
+}

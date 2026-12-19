@@ -1,0 +1,29 @@
+{
+  "id": "lesson_01",
+  "schema_version": 1,
+  "exercise_type": "print_string",
+  "requires": [],
+  "title": "الدرس الأول: مرحباً بالعالم! 👋",
+  "content": "أهلاً بك في أكاديمية الشفرات!\n\nفي هذا التدريب ستتعلم كيف تعرض رسالة باستخدام print().\n\nاكتب تعليمة واحدة تطبع النص المطلوب تماماً.\n\nملاحظة: هذا تدريب محدود للتحقق من نص print؛ لا يتم تشغيل Python فعلياً في V1.",
+  "initial_code": "# اكتب تعليمة print هنا\n",
+  "expected_output": "مرحباً بالعالم!",
+  "hint": "اكتب print ثم ضع الرسالة بين علامتي تنصيص.",
+  "xp_reward": 50,
+  "difficulty": "سهل",
+  "translations": {
+    "ar": {
+      "title": "الدرس الأول: مرحباً بالعالم! 👋",
+      "content": "أهلاً بك في أكاديمية الشفرات!\n\nفي هذا التدريب ستتعلم كيف تعرض رسالة باستخدام print().\n\nاكتب تعليمة واحدة تطبع النص المطلوب تماماً.\n\nملاحظة: هذا تدريب محدود للتحقق من نص print؛ لا يتم تشغيل Python فعلياً في V1.",
+      "initial_code": "# اكتب تعليمة print هنا\n",
+      "expected_output": "مرحباً بالعالم!",
+      "hint": "اكتب print ثم ضع الرسالة بين علامتي تنصيص."
+    },
+    "en": {
+      "title": "Lesson 01: Hello, World!",
+      "content": "Welcome to the Code Academy!\n\nIn this practice you will display a message using print().\n\nWrite one statement that prints exactly: Hello, World!\n\nNote: This is a limited print-text checker; Python is not executed in V1.",
+      "initial_code": "# Write your print statement here\n",
+      "expected_output": "Hello, World!",
+      "hint": "Write print and put Hello, World! inside quotation marks."
+    }
+  }
+}
