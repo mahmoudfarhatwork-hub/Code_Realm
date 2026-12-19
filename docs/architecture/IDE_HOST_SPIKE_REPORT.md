@@ -67,7 +67,7 @@ gdCEF is an open-source Chromium Embedded Framework extension for Godot 4 and do
 
 ## Current outcome
 
-- Theia: retained as the full IDE framework candidate.
+- Theia: retained as the full IDE framework candidate. A minimal browser-target manifest is prepared at `spikes/ide_host/theia/package.json`; all direct Theia packages are pinned to 1.78.0, Node.js 24+ is required, and terminal/task/debug/VS Code extension host/VSX marketplace packages are omitted. No lockfile has been generated, and no installation or build has been run. Stage B remains gated on Stage A manual validation.
 - Godot WRY: selected as the first Windows in-window host candidate for the spike.
 - godot-webview: excluded under its current embedded-use terms and documented renderer requirements.
 - gdCEF: retained as a secondary option, subject to CEF licensing and packaging review.
