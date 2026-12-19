@@ -132,9 +132,10 @@ This is a target structure, not a claim that every listed file currently exists.
 - Mentor NPC, dialogue, and interaction flow.
 - Arabic UI shell with RTL support where needed.
 - Main menu, HUD, pause/settings, lesson, and result interfaces.
-- One beginner Python lesson with deterministic validation.
+- Three sequenced bilingual Python foundation lessons with deterministic validation.
 - Be explicit that V1's lesson validation is not a full Python interpreter.
-- XP, level progression, and duplicate-reward prevention.
+- A persisted Logic Beacon starter quest, mentor dialogue, and HUD quest state.
+- XP, level progression, a one-time quest badge/reward, and duplicate-reward prevention.
 - Local save/resume with validation and safe handling of missing or corrupt data.
 - Basic audio and usable placeholder visuals.
 - Windows x86_64 export configuration, tested EXE, installer, and clean-machine validation. Android and iOS export, touch controls, and mobile device testing are explicitly V2 work.
