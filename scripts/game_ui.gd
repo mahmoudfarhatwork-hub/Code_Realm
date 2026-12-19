@@ -283,6 +283,7 @@ func _build_mentor_dialogue() -> Control:
 	_dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_body.custom_minimum_size.y = 150
 	_dialogue_objective = _label(column, "", 20, Color(0.98, 0.84, 0.43))
+	_dialogue_objective.name = "MentorDialogueObjective"
 	_dialogue_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := _row(column, 12)
 	var start_button := _button(actions, _t("mentor_dialogue_start", "ابدأ التحدي"), func():
