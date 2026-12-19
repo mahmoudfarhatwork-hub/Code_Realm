@@ -373,7 +373,7 @@ class ExecutionPolicyTests(unittest.TestCase):
 class SchemaFileTests(unittest.TestCase):
     def test_all_contract_schemas_are_valid_json_and_versioned(self) -> None:
         schema_files = sorted(SCHEMA_DIR.glob("*.schema.json"))
-        self.assertGreaterEqual(len(schema_files), 4)
+        self.assertGreaterEqual(len(schema_files), 10)
         for path in schema_files:
             with self.subTest(schema=path.name):
                 schema = json.loads(path.read_text(encoding="utf-8"))
@@ -383,6 +383,64 @@ class SchemaFileTests(unittest.TestCase):
                 )
                 self.assertEqual(schema.get("type"), "object")
                 self.assertTrue(schema.get("required"))
+
+
+
+class PlatformDataContractTests(unittest.TestCase):
+    def load_schema(self, name: str):
+        return json.loads((SCHEMA_DIR / name).read_text(encoding="utf-8"))
+
+    def test_identity_link_contains_no_provider_tokens_or_client_secrets(self) -> None:
+        schema = self.load_schema("identity-provider-link.schema.json")
+        self.assertFalse(schema["additionalProperties"])
+        properties = schema["properties"]
+        self.assertIn("provider_subject_ref", properties)
+        forbidden = {"access_token", "refresh_token", "client_secret", "service_role_key"}
+        self.assertFalse(forbidden & set(properties))
+
+    def test_profile_defaults_are_private_and_minimize_personal_data(self) -> None:
+        schema = self.load_schema("learner-profile.schema.json")
+        properties = schema["properties"]
+        self.assertNotIn("date_of_birth", properties)
+        self.assertNotIn("national_id", properties)
+        privacy = properties["privacy"]["properties"]
+        self.assertEqual(privacy["visibility"]["default"], "private")
+        self.assertFalse(privacy["friend_requests_enabled"]["default"])
+        self.assertFalse(privacy["direct_messages_enabled"]["default"])
+        self.assertFalse(privacy["portfolio_sharing_enabled"]["default"])
+
+    def test_progress_events_are_idempotent_and_not_client_authoritative(self) -> None:
+        schema = self.load_schema("progress-event.schema.json")
+        self.assertIn("idempotency_key", schema["required"])
+        properties = schema["properties"]
+        self.assertNotIn("profile_id", properties)
+        self.assertNotIn("xp_awarded", properties)
+        self.assertNotIn("score", properties)
+
+    def test_ctf_attempt_records_store_verified_results_not_raw_flags(self) -> None:
+        schema = self.load_schema("ctf-attempt-record.schema.json")
+        self.assertIn("outcome", schema["required"])
+        self.assertIn("points_awarded", schema["required"])
+        properties = schema["properties"]
+        self.assertIn("submission_fingerprint", properties)
+        forbidden = {"flag", "answer", "submitted_value", "access_token"}
+        self.assertFalse(forbidden & set(properties))
+
+    def test_lab_sessions_do_not_store_connection_credentials(self) -> None:
+        schema = self.load_schema("lab-session.schema.json")
+        self.assertIn("resource_profile_id", schema["required"])
+        self.assertIn("network_policy_id", schema["required"])
+        properties = schema["properties"]
+        forbidden = {"access_token", "connection_secret", "ssh_private_key", "endpoint_password"}
+        self.assertFalse(forbidden & set(properties))
+
+    def test_external_connector_requires_authorization_and_content_rights(self) -> None:
+        schema = self.load_schema("external-provider-connector.schema.json")
+        self.assertIn("authorization_basis", schema["required"])
+        self.assertIn("content_rights", schema["required"])
+        properties = schema["properties"]
+        self.assertNotIn("access_token", properties)
+        self.assertNotIn("refresh_token", properties)
 
 
 if __name__ == "__main__":
