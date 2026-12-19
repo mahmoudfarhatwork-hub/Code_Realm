@@ -35,7 +35,7 @@ class AssetAuditTests(unittest.TestCase):
         self.delivery = self.temp_root / "delivery"
         self.source.mkdir()
         (self.delivery / "Development_Tools").mkdir(parents=True)
-        (self.delivery / "Game_Project").mkdir()
+        (self.delivery.parent / "assets").mkdir()
         shutil.copy2(TOOLS_ROOT / "audit_assets.py", self.delivery / "Development_Tools" / "audit_assets.py")
         for archive_name in (
             "player_character_v1_package.zip",
@@ -106,8 +106,7 @@ class DeliveryGitIndexTests(unittest.TestCase):
         self.root = Path(self.temp.name) / "fixture"
         self.delivery = self.root / "GAME_DELIVERY"
         self.tools = self.delivery / "Development_Tools"
-        self.project = self.delivery / "Game_Project"
-        self.limbo = self.project / "addons" / "limboai" / "bin"
+        self.limbo = self.root / "addons" / "limboai" / "bin"
         self.tools.mkdir(parents=True)
         self.limbo.mkdir(parents=True)
 
@@ -116,6 +115,9 @@ class DeliveryGitIndexTests(unittest.TestCase):
 
         (self.delivery / "Documentation").mkdir()
         (self.delivery / "Documentation" / "fixture.md").write_text("fixture documentation\n", encoding="utf-8")
+        (self.root / "scenes").mkdir()
+        (self.root / "project.godot").write_text('[application]\nrun/main_scene="res://scenes/main.tscn"\n', encoding="utf-8")
+        (self.root / "scenes" / "main.tscn").write_text('[gd_scene format=3]\n', encoding="utf-8")
         (self.limbo.parent / "version.txt").write_text("v1.9.0\n", encoding="utf-8")
         (self.limbo / "limboai.gdextension").write_text(
             '[configuration]\n'
@@ -167,7 +169,9 @@ class DeliveryGitIndexTests(unittest.TestCase):
         with zipfile.ZipFile(first) as archive:
             names = archive.namelist()
             self.assertIn("GAME_DELIVERY/Build_Reports/delivery_manifest.csv", names)
-            self.assertIn("GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll", names)
+            self.assertIn("addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll", names)
+            self.assertIn("project.godot", names)
+            self.assertIn("scenes/main.tscn", names)
             self.assertTrue(all(item.date_time == (1980, 1, 1, 0, 0, 0) for item in archive.infolist()))
 
     def test_verifier_rejects_worktree_drift_and_missing_native_runtime(self) -> None:
@@ -181,7 +185,7 @@ class DeliveryGitIndexTests(unittest.TestCase):
         tracked_doc.write_bytes(original)
 
         release_dll = self.limbo / "liblimboai.windows.template_release.x86_64.dll"
-        relative_release_dll = "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"
+        relative_release_dll = "addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"
         self.git("rm", "--cached", relative_release_dll)
         self.build_and_stage_manifest()
         missing = self.python_script("verify_delivery.py")
@@ -202,9 +206,9 @@ class DeliveryGitIndexTests(unittest.TestCase):
 class GeneratedAudioTests(unittest.TestCase):
     def test_audio_generator_produces_valid_deterministic_wav_layouts(self) -> None:
         with tempfile.TemporaryDirectory(prefix="code-realm-audio-") as temporary:
-            root = Path(temporary) / "GAME_DELIVERY"
-            tools = root / "Development_Tools"
-            audio = root / "Game_Project" / "audio"
+            root = Path(temporary)
+            tools = root / "GAME_DELIVERY" / "Development_Tools"
+            audio = root / "audio"
             tools.mkdir(parents=True)
             audio.mkdir(parents=True)
             script = tools / "generate_audio.py"

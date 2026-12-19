@@ -1,41 +1,56 @@
-# V1 Acceptance Gate
+# Unified Windows V1 Acceptance Gate
 
 ## Release intent
 
-A desktop-first, single-player learning RPG vertical slice with one academy zone and a three-lesson introductory path. This is not a full Python runtime or an online service.
+A single-project, desktop-first, single-player 3D programming-learning RPG. The whole game opens from the repository-root project.godot and scenes/main.tscn. V1 includes the 3D adventure foundation and a three-lesson bilingual Python foundations path. It does not yet include a general Python runtime or online service.
 
-## Functional acceptance
+## Project and gameplay acceptance
 
-- [ ] Clean import with Godot 4.8 stable; no parser or resource errors.
-- [ ] Title screen loads the original emblem and academy backdrop.
-- [ ] Player name is bounded and saved before entering the world.
-- [ ] Player can move, jump, look around, and interact with the mentor.
-- [ ] Dialogue, lesson, pause, and settings acquire/release only their own input locks.
-- [ ] Lesson catalog loads all three lessons, rejects missing/unsupported schema, invalid exercise type, duplicate IDs, invalid prerequisites, and incomplete Arabic/English translations.
-- [ ] Lesson 2 is locked until lesson 1 is complete; lesson 3 is locked until lesson 2 is complete.
-- [ ] The checker validates literal string print, a two-line string-variable assignment/print, and one positive-integer addition; all other forms are rejected.
-- [ ] Arabic and English each use their own prompt, starter code, hint, and expected output.
-- [ ] Each correct lesson is rewarded only once; incorrect answers grant nothing.
-- [ ] XP and level are derived from one authoritative XP value.
-- [ ] Save writes use a temporary file, rotate a backup, and recover from a corrupt primary save.
-- [ ] A reward is not shown as successful if persistence fails.
-- [ ] Arabic RTL and English LTR layouts work; the code editor remains LTR.
-- [ ] Dark/light themes apply consistently to menu, dialogue, HUD, settings, pause, lesson, and result screens.
-- [ ] Camera sensitivity and master volume preferences persist.
-- [ ] Escape opens/closes pause; returning to menu safely unpauses the tree.
-- [ ] Headless title-screen and gameplay-scene startups pass.
-- [ ] Full manual journey passes: menu → world → mentor → lesson 1 → lesson 2 → lesson 3 → path completion → quit/reopen → restored progress.
+- [ ] Exactly one project.godot exists in the repository.
+- [ ] Clean import with Godot 4.8 stable; no parser, missing-resource, or extension errors.
+- [ ] Main scene, player, third-person camera, mentor, NPC, navigation region, ten portals, and shared hub initialise.
+- [ ] Player can move, jump, look around, interact, and pause.
+- [ ] LimboAI enemy/NPC behavior classes and runtime instances initialise.
+- [ ] Supplied player, mentor, NPC, and world GLBs import from root assets/models.
+- [ ] Arabic RTL and English LTR game UI both load; code remains LTR.
+- [ ] Shared profile handles progress, preferences, and recoverable local saves.
 
-## Verification evidence
+## Python foundations acceptance
 
-- Python structure tests: python -m unittest discover -s tests -v.
-- Godot logic/save tests: godot --headless --path . --script res://tests/run_godot_tests.gd.
-- Godot import, title start, and gameplay start: GitHub Actions workflow.
-- Manual controls, Arabic shaping, display scaling, clean-profile save recovery, and desktop export must be recorded before release.
+- [ ] The main menu and in-game HUD both open the Python Foundations Lab.
+- [ ] Three bilingual lessons load with ordered prerequisites.
+- [ ] Lesson 1 checks a string print statement.
+- [ ] Lesson 2 checks a variable assignment and print.
+- [ ] Lesson 3 checks integer addition.
+- [ ] Incorrect answers grant no reward.
+- [ ] Completing a lesson persists in the same profile as realm progress.
+- [ ] Replaying a completed lesson cannot grant duplicate rewards.
+- [ ] A fresh profile instance can reload Python completion from disk.
+- [ ] The Lab clearly identifies that its current checker is restricted and does not execute arbitrary Python.
 
-## Explicitly deferred
+## Important limitation
 
-- General Python execution/sandbox: V3.
-- Mobile touch controls and Android APK acceptance: later platform release.
-- Additional lesson packs and multi-zone quest chains beyond the starter path, cloud accounts/sync, multiplayer, and online services: later releases.
-- Final production 3D character/creature models, voice acting, and sound design: later art milestone.
+The Python Foundations Lab in this V1 integration is a real in-game lesson UI, but its current three exercise types use a deterministic restricted checker. It is not CPython, a persistent REPL, a general terminal, pip/package manager, debugger, or arbitrary code execution environment. The complete real Python Workbench is tracked separately in docs/technical/PYTHON_WORKBENCH_ROADMAP.md.
+
+## Automated evidence
+
+- Python repository structure checks: python -m unittest discover -s tests -v.
+- Delivery tooling checks: python -m unittest discover -s GAME_DELIVERY/Development_Tools/tests -v.
+- Godot runtime tests: godot --headless --path . --script res://tests/test_runner.gd.
+- Unified GitHub Actions import/parser, gameplay startup, asset integrity, delivery manifest, and Windows build/install/uninstall checks.
+
+## Manual Windows acceptance
+
+- [ ] Full keyboard/mouse playthrough on a physical Windows PC.
+- [ ] Arabic shaping, RTL layout, English LTR, and code-editor LTR verified.
+- [ ] Window resizing, common display scaling, and accessibility options reviewed.
+- [ ] Fresh Windows user-profile save/reload and corruption recovery tested.
+- [ ] Upgrade over a previous install, uninstall, and save-data retention behavior reviewed.
+- [ ] Minimum supported hardware performance and stability reviewed.
+- [ ] Redistribution license review completed for all supplied assets and add-ons.
+
+## Deferred
+
+- Real CPython execution, interactive REPL, general terminal, debugger, package management, workspace/files, and Windows sandbox: Python Workbench milestone plan.
+- Android/iOS touch adaptation: V2.
+- Separate authored realm regions, expanded quests/NPC roles/combat, production weighted character rigs, and final art polish: later game milestones.

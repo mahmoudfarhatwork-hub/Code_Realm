@@ -1,71 +1,43 @@
 # Verified development status
 
-**Stage:** playable 3D prototype / Windows release candidate. The automated build is working; the full game and final V1 acceptance are not complete.
+**Project structure:** single Godot 4.8 project at repository root. The former nested game project has been moved into the root project; `GAME_DELIVERY/` now contains delivery assets, documentation, and tools only.
 
 ## Release boundaries
 
-- **V1:** Windows x86_64 desktop, keyboard/mouse, local save, export and installer.
+- **V1:** Windows x86_64 desktop, keyboard/mouse, local profile, export and installer.
 - **V2:** Android/iOS adaptation, touch controls, responsive mobile UI, lifecycle handling, mobile profiling, and platform export.
-- The V1 renderer is Godot Compatibility. The current game is not claimed to be mobile-ready.
+- The current renderer is Godot Compatibility. V2 still requires real-device performance and interaction testing.
 
-## Repository and engine
+## Unified game architecture
 
-- Repository: `https://github.com/mahmoudfarhatwork-hub/Code_Realm`.
-- Main compact vertical slice: `main` branch, repository-root `project.godot`.
-- Larger 3D game: `development/full-game`, `GAME_DELIVERY/Game_Project/project.godot`.
-- The two projects are maintained and tested separately by the unified repository workflow.
-- Engine baseline: Godot `4.8.stable.official.6b1d9928d`.
-- V1 behavior framework: LimboAI v1.9.0. The Windows build provisions the official Godot 4.8 extension package and verifies the pinned SHA-256 and the editor/release DLLs.
+- Root entry: `project.godot`.
+- Main scene: `scenes/main.tscn`.
+- Game host: `scripts/main_game.gd`.
+- Game UI: `scripts/game_ui.gd`.
+- Shared local progression: `systems/progress_store.gd`.
+- Realm catalogue and tile challenge engine: `systems/game_catalog.gd`, `systems/lesson_engine.gd`.
+- LimboAI behavior integration: root `addons/limboai` and `systems/limbo_ai_factory.gd`.
+- Python foundations: `scripts/python_lab.gd`, `scripts/lesson_catalog.gd`, `scripts/lesson_validator.gd`, and `data/lessons/`.
 
-## Implemented prototype scope
+## Python learning status — do not overstate
 
-- Main menu, HUD, world atlas, lesson UI, settings, Arabic/English interface resources, and accessibility preferences.
-- Third-person player, camera, keyboard movement, jump, interaction, realm portals, ten environment models, and mentor/NPC models.
-- Ten ordered-token lesson entries. The lesson engine validates a constrained learning grammar; it does not run arbitrary Python.
-- Local JSON progression with backup recovery, world unlocks, rewards, inventory, language, display preferences, and sound preference.
-- Godot NavigationAgent3D pathfinding with LimboAI behavior trees for enemy attack/chase/idle and NPC wandering.
-- Basic encounter prototype, pickups, pushable physics prop, and audio cues.
-- Procedural rigid-part character rigs and simple animation-state transitions. Source GLBs remain unchanged.
+The game UI now includes a Python Foundations Lab with three bilingual exercises. Completion is saved in the same profile as realm progress.
 
-## Automated test evidence
+The three starter exercises still use a restricted deterministic checker. They do **not** execute arbitrary Python and do not yet provide CPython, a persistent REPL, general terminal, debugger, `pip`, or arbitrary multi-file project execution. The complete implementation plan and security requirements are documented in `docs/technical/PYTHON_WORKBENCH_ROADMAP.md`.
 
-The unified workflow's last successful run before the newly added cross-project contract tests was run **50490881196** (2026-12-19):
+## Remaining game work
 
-| Area | Result |
-|---|---:|
-| Root `main` Python structure tests | 14 passed |
-| Root `main` Godot logic/persistence | 0 failures |
-| Root title-screen startup | Passed |
-| Root gameplay-scene startup | Passed |
-| Delivery-tooling integration tests | 6 passed |
-| Windows Godot integration suite | 120 passed, 0 failed |
-| Windows import/parser and LimboAI setup | Passed |
-| Windows EXE export and headless smoke launch | Passed |
-| NSIS Setup build | Passed |
-| Silent install, installed-game launch, silent uninstall | Passed |
+- The ten realm definitions currently share a hub-style play space. They are not ten separately authored playable regions.
+- Current humanoid rigs attach segmented meshes as rigid parts; they are not production weighted skinning.
+- Quest chains, richer NPC roles/dialogue, combat balancing, and final animation/art polish remain future work.
+- Manual visual playthrough, clean Windows user-profile save/reload, scaling/accessibility review, minimum-hardware performance, upgrade/uninstall behavior, and asset redistribution license review remain release acceptance tasks.
 
-The unified workflow also verifies ZIP CRCs, GLB v2 parsing, 91 unique source GLB models, delivery-manifest hashes against the Git index, deterministic ZIP packaging, rejection of path traversal, worktree/index drift, missing native DLLs, and generated WAV file structure.
+## CI and release evidence
 
-A further cross-project contract suite has been added to check both project roots together: engine/renderer alignment, entry scenes, autoload paths, language resources, V1/V2 release boundaries, asset inventory, and workflow/test entry points. Its newest workflow result must be checked before marking this additional layer accepted.
+The unified GitHub Actions gate is expected to verify the single project from the repository root:
+- Python structure and delivery-tool tests.
+- Godot 4.8 import/parser, game integration, shared profile recovery, and Python foundation checks.
+- Archive CRC/GLB inventory and delivery manifest/package integrity.
+- Windows export, executable smoke launch, NSIS Setup creation, silent install, installed launch, and uninstall.
 
-## Known product limitations
-
-- The ten realm environments currently appear in a shared hub. They are not ten distinct authored playable levels.
-- The lessons are introductory deterministic puzzles, not a complete Python course or a general-purpose code editor/runtime.
-- The current humanoid auto-rigging is rigid-part attachment, not weighted skeletal skinning, natural deformation, facial morph targets, or production animation.
-- NPC behaviors, quest chains, role-specific dialogue, enemy encounters, combat, and balancing are incomplete.
-- No online accounts, backend, cloud saves, multiplayer, payment system, or isolated Python execution service are included.
-- Android/iOS and touch controls remain V2.
-- Asset redistribution rights must be reviewed before public or commercial release.
-
-## Manual acceptance still required
-
-Automated CI does not replace:
-- A complete visual playthrough on a physical Windows PC.
-- Save/reload testing on a clean Windows user profile.
-- Arabic RTL and English LTR review, display scaling, and accessibility checks.
-- A minimum-hardware performance and stability test.
-- Upgrade-over-existing-install, uninstall, and save-data-retention checks on a clean machine.
-- Final asset-license and redistribution review.
-
-No final `v1.0.0` release approval or tag is implied by a passing CI run.
+A CI pass does not replace manual acceptance. The Windows artifact is a release candidate until the manual acceptance work is completed.

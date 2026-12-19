@@ -1,28 +1,23 @@
 # Changelog
 
-Notable repository changes are recorded here. Entries describe repository changes, not shipped game releases.
+Notable repository changes are recorded here. Entries describe source changes, not shipped game releases.
 
 ## Unreleased
 
-### Compact root V1 project
-- Added the Godot 4.8 V1 project structure with Compatibility renderer baseline.
-- Added title/menu, gameplay, player, NPC, HUD, lesson UI, pause, and settings flows.
-- Added a three-lesson bilingual starter path, prerequisite checks, XP progression, achievements, and local save recovery.
-- Replaced heuristic lesson matching with a constrained deterministic parser; arbitrary Python execution is not implemented.
-- Added Python structure tests, Godot logic/persistence tests, and root V1 acceptance documentation.
+### Single Godot project integration
+- Consolidated the larger 3D adventure and the compact Python starter path into one Godot 4.8 project at the repository root.
+- Moved the former nested game scenes, scripts, systems, assets, audio, localization, LimboAI addon, export preset, and runtime tests into the root project.
+- Removed the duplicate nested Godot project and obsolete compact-game runtime scenes/scripts.
+- Preserved the brand assets, bilingual lesson JSON, lesson catalog, restricted starter checker, and save validation helpers.
 
-### Larger 3D game prototype
-- Added the Godot 4.8 playable foundation under GAME_DELIVERY/Game_Project.
-- Added ten realm environment/mentor definitions, third-person movement, shared hub, NPC/enemy prototypes, LimboAI behavior integration, tile-order lessons, local progression, UI, audio, and procedural rigid-part character visuals.
-- Preserved original source asset archives and GLB models; generated runtime rigs remain separate from source models.
-- Added Windows provisioning, integrity, manifest, packaging, export, installer, launch, and uninstall tooling.
+### Unified learning path
+- Connected a Python Foundations Lab entry point to the main game menu and HUD.
+- Added shared-profile tracking for the three bilingual starter lessons, including duplicate-safe rewards and save/reload validation.
+- Added headless checks for the lesson catalog, starter checker behavior, shared profile persistence, and Python Lab wiring.
+- The current Lab still uses a restricted deterministic checker; it does not execute arbitrary Python. Full CPython, terminal, debugger, package manager, and isolation are planned in the Python Workbench roadmap.
 
-### Repository integration and quality
-- Added unified validation for both independent Godot project roots, delivery tooling, source assets, repository contracts, and Windows release-candidate packaging.
-- Added deterministic artifact/package integrity checks and negative tests for corrupted archives, manifest/path errors, repository drift, and missing runtime dependencies.
-- Documented current implementation boundaries, V1/V2 platform scope, remaining manual acceptance, and future secure Python runtime/workbench requirements.
-
-## Earlier blueprint initialization
-- Initialized the Code Realm project README.
-- Added the initial product, game-design, curriculum, specialization, world, technical, security, UX, monetization, testing, and production blueprints.
-- Recorded Godot as the current engine direction.
+### Delivery and validation
+- Updated Windows import/export/installer scripts to build the root Godot project.
+- Updated LimboAI provisioning and manifest verification for the addon at root `addons/limboai`.
+- Updated delivery packaging to include the single project and required root runtime dependency files.
+- Reworked repository contracts to require exactly one `project.godot`.

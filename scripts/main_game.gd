@@ -5,10 +5,13 @@ const NpcScript = preload("res://scripts/npc_navigation.gd")
 const PortalScript = preload("res://scripts/portal.gd")
 const PickupScript = preload("res://scripts/pickup.gd")
 const EnemyScript = preload("res://scripts/enemy_ai.gd")
+const PythonLabScript = preload("res://scripts/python_lab.gd")
 
 var player: PlayerController
 var ui: GameUI
+var python_lab: PythonLab
 var audio: Node
+var _python_lab_return_screen := "menu"
 var current_world_id := 0
 var _world_root: Node3D
 var _portal_root: Node3D
@@ -28,9 +31,14 @@ func _ready() -> void:
 	_build_ui()
 	load_world(ProgressStore.current_world, true)
 	ui.show_menu()
+	player.set_enabled(false)
 	set_process_unhandled_input(true)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and python_lab != null and python_lab.visible:
+		python_lab.close_lab()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("open_atlas") and ui != null:
 		ui.show_atlas()
 		player.set_enabled(false)
@@ -233,6 +241,12 @@ func _build_ui() -> void:
 	ui.lesson_submitted.connect(_on_lesson_submitted)
 	ui.lesson_closed.connect(_on_lesson_closed)
 	ui.settings_changed.connect(_on_settings_changed)
+	ui.python_lab_requested.connect(_open_python_lab)
+	python_lab = PythonLabScript.new()
+	python_lab.name = "PythonLab"
+	python_lab.layer = 10
+	python_lab.closed.connect(_on_python_lab_closed)
+	add_child(python_lab)
 	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
 
 func _instantiate_world_asset(world_id: int) -> Node3D:
@@ -456,6 +470,40 @@ func _on_lesson_closed() -> void:
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
 	_mentor_close = false
+
+func _open_python_lab() -> void:
+	if ui == null or python_lab == null:
+		return
+	if ui.is_menu_visible():
+		_python_lab_return_screen = "menu"
+	elif ui.is_tutorial_visible():
+		_python_lab_return_screen = "tutorial"
+	else:
+		_python_lab_return_screen = "hud"
+	player.set_enabled(false)
+	player.set_talking(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
+	ui.hide()
+	python_lab.show_lab()
+
+func _on_python_lab_closed() -> void:
+	if ui == null:
+		return
+	ui.show()
+	match _python_lab_return_screen:
+		"menu":
+			ui.show_menu()
+			player.set_enabled(false)
+		"tutorial":
+			ui.show_tutorial()
+			player.set_enabled(false)
+		_:
+			ui.show_hud()
+			player.set_enabled(true)
+	player.set_talking(false)
+	if _python_lab_return_screen == "hud" and is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
 
 func _open_lesson() -> void:
 	if ui == null:

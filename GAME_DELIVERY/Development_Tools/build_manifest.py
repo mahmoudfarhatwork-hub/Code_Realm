@@ -62,10 +62,15 @@ def load_blobs(object_ids: set[str]) -> dict[str, bytes]:
     return blobs
 
 
+def manifest_path(relative: str) -> str:
+    return relative.removeprefix("GAME_DELIVERY/") if relative.startswith("GAME_DELIVERY/") else relative
+
+
 def is_delivery_file(relative: str) -> bool:
-    if not relative.startswith("GAME_DELIVERY/"):
-        return False
-    if relative == "GAME_DELIVERY/Build_Reports/delivery_manifest.csv":
+    if relative.startswith("GAME_DELIVERY/"):
+        if relative == "GAME_DELIVERY/Build_Reports/delivery_manifest.csv":
+            return False
+    elif not relative.startswith("addons/limboai/"):
         return False
     parts = relative.split("/")
     if ".godot" in parts or "__pycache__" in parts:
@@ -85,7 +90,7 @@ rows = []
 for relative in sorted(selected):
     data = blobs[selected[relative]]
     rows.append((
-        relative.removeprefix("GAME_DELIVERY/"),
+        manifest_path(relative),
         len(data),
         hashlib.sha256(data).hexdigest(),
     ))

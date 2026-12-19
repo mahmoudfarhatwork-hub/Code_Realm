@@ -65,12 +65,23 @@ def load_blobs(object_ids: set[str]) -> dict[str, bytes]:
 
 
 def is_delivery_file(relative: str) -> bool:
-    if not relative.startswith("GAME_DELIVERY/") or relative == manifest_relative:
+    if relative.startswith("GAME_DELIVERY/"):
+        if relative == manifest_relative:
+            return False
+    elif not relative.startswith("addons/limboai/"):
         return False
     parts = relative.split("/")
     if ".godot" in parts or "__pycache__" in parts:
         return False
     return not relative.lower().endswith(".log")
+
+
+def manifest_path(relative: str) -> str:
+    return relative.removeprefix("GAME_DELIVERY/") if relative.startswith("GAME_DELIVERY/") else relative
+
+
+def git_path_for_manifest(relative: str) -> str:
+    return relative if relative.startswith("addons/limboai/") else "GAME_DELIVERY/" + relative
 
 
 entries = git_index_entries()
@@ -86,10 +97,7 @@ errors: list[str] = []
 if manifest.read_bytes() != blobs[entries[manifest_relative][1]]:
     errors.append("Manifest has unstaged changes; run git add GAME_DELIVERY/Build_Reports/delivery_manifest.csv.")
 
-tracked_delivery = {
-    path.removeprefix("GAME_DELIVERY/")
-    for path in selected_entries
-}
+tracked_delivery = {manifest_path(path) for path in selected_entries}
 
 listed: set[str] = set()
 with manifest.open(newline="", encoding="utf-8-sig") as source:
@@ -108,7 +116,7 @@ with manifest.open(newline="", encoding="utf-8-sig") as source:
             errors.append(f"Invalid manifest path: {relative}")
             continue
 
-        git_path = "GAME_DELIVERY/" + relative
+        git_path = git_path_for_manifest(relative)
         if git_path not in selected_entries:
             errors.append(f"Manifest file is not a staged delivery file: {relative}")
             continue
@@ -128,7 +136,7 @@ with manifest.open(newline="", encoding="utf-8-sig") as source:
         if len(expected_hash) != 64 or actual_hash != expected_hash:
             errors.append(f"Git-index SHA-256 mismatch: {relative}")
 
-        file_path = delivery_root / Path(relative)
+        file_path = repo_root / Path(git_path)
         if not file_path.is_file():
             errors.append(f"Missing working-tree file: {relative}")
             continue
@@ -141,8 +149,8 @@ for missing in sorted(tracked_delivery - listed):
 # A Windows V1 package with the GDExtension descriptor but without both native
 # libraries is not runnable. Require the verified binaries in the staged index.
 required_runtime_paths = (
-    "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll",
-    "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll",
+    "addons/limboai/bin/liblimboai.windows.editor.x86_64.dll",
+    "addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll",
 )
 for runtime_path in required_runtime_paths:
     if runtime_path not in selected_entries:
@@ -155,7 +163,7 @@ for runtime_path in required_runtime_paths:
     if manifest_path not in listed:
         errors.append(f"Required Windows V1 runtime library is absent from the manifest: {manifest_path}")
 
-extension_path = "GAME_DELIVERY/Game_Project/addons/limboai/bin/limboai.gdextension"
+extension_path = "addons/limboai/bin/limboai.gdextension"
 extension_entry = selected_entries.get(extension_path)
 if extension_entry is None:
     errors.append("LimboAI .gdextension descriptor is not staged in Git.")
@@ -169,7 +177,7 @@ else:
         if library_line not in extension_text:
             errors.append(f"LimboAI descriptor is missing required Windows mapping: {library_line}")
 
-version_path = "GAME_DELIVERY/Game_Project/addons/limboai/version.txt"
+version_path = "addons/limboai/version.txt"
 version_entry = selected_entries.get(version_path)
 if version_entry is None:
     errors.append("LimboAI version.txt is not staged in Git.")

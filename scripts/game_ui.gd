@@ -9,6 +9,7 @@ signal lesson_requested
 signal atlas_requested
 signal menu_requested
 signal settings_changed(key: String, value: Variant)
+signal python_lab_requested
 
 var _root: Control
 var _menu: Control
@@ -93,13 +94,21 @@ func _build_menu() -> Control:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var panel := _panel()
-	panel.custom_minimum_size = Vector2(610, 520)
+	panel.custom_minimum_size = Vector2(640, 650)
 	center.add_child(panel)
-	var column := _column(panel, 24)
+	var column := _column(panel, 18)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/branding/code_realm_logo.svg")
+	logo.custom_minimum_size = Vector2(104, 104)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(logo)
 	_label(column, _t("title", "مملكة الشيفرة"), 38, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(column, _t("subtitle", "رحلة ثلاثية الأبعاد لتعلّم البرمجة"), 22, Color(0.81, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_add_spacer(column, 8)
 	_button(column, _t("start", "ابدأ الرحلة"), func(): start_requested.emit())
+	_button(column, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
 	_button(column, _t("atlas", "خريطة العوالم"), func():
 		atlas_requested.emit()
 		show_atlas()
@@ -134,6 +143,7 @@ func _build_hud() -> Control:
 	right.offset_right = 0
 	right.add_theme_constant_override("separation", 10)
 	overlay.add_child(right)
+	_button(right, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
 	_button(right, _t("atlas_m", "خريطة العوالم [M]"), func():
 		atlas_requested.emit()
 		show_atlas()
@@ -362,6 +372,12 @@ func show_settings() -> void:
 func is_lesson_visible() -> bool:
 	return _lesson != null and _lesson.visible
 
+func is_menu_visible() -> bool:
+	return _menu != null and _menu.visible
+
+func is_tutorial_visible() -> bool:
+	return _tutorial != null and _tutorial.visible
+
 func _close_lesson() -> void:
 	show_hud()
 
@@ -380,7 +396,7 @@ func refresh(world_id: int) -> void:
 	var definition := GameCatalog.world(world_id)
 	var name := String(definition.name_ar if ProgressStore.language == "ar" else definition.name)
 	_hud_world.text = "%02d  %s" % [world_id + 1, name]
-	_hud_progress.text = "★ %d     ◆ %d     🎒 %d" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size()]
+	_hud_progress.text = "★ %d     ◆ %d     🎒 %d     🧪 %d/3" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
 	_refresh_atlas()
 	_apply_accessibility()
 

@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 $WorkspaceRoot = (Resolve-Path -LiteralPath $WorkspaceRoot).Path
 $GodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
 $DeliveryRoot = Join-Path $WorkspaceRoot "GAME_DELIVERY"
-$ProjectRoot = Join-Path $DeliveryRoot "Game_Project"
+$ProjectRoot = $WorkspaceRoot
 $ToolsRoot = Join-Path $DeliveryRoot "Development_Tools"
 $ReportRoot = Join-Path $DeliveryRoot "Build_Reports"
 $OutputRoot = Join-Path $WorkspaceRoot "artifacts/v1-windows"
@@ -94,8 +94,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "Python delivery-tool syntax validation failed."
 }
 
-$EditorDllRelative = "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.editor.x86_64.dll"
-$ReleaseDllRelative = "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"
+$EditorDllRelative = "addons/limboai/bin/liblimboai.windows.editor.x86_64.dll"
+$ReleaseDllRelative = "addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"
 $EditorDll = Join-Path $WorkspaceRoot $EditorDllRelative
 $ReleaseDll = Join-Path $WorkspaceRoot $ReleaseDllRelative
 foreach ($dll in @($EditorDll, $ReleaseDll)) {

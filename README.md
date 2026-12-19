@@ -2,65 +2,63 @@
 
 **Learn to Code. Build Your World.**
 
-Code Realm is an Arabic-first 3D learning RPG that teaches programming through exploration, guided lessons, challenges, and practical projects.
+Code Realm is an Arabic-first 3D programming-learning RPG built with Godot 4.8. The 3D adventure, progression, local profile, introductory Python learning path, and future code workbench share **one Godot project rooted in this repository**.
 
-## Repository layout
+## One project, one entry point
 
-This repository intentionally contains two separately rooted Godot 4.8 projects:
+- The only Godot project is the root `project.godot`.
+- The only game entry scene is `scenes/main.tscn`.
+- The 3D game runtime, player, realms, NPCs, enemies, LimboAI, navigation, and audio live under root `scripts/`, `systems/`, `scenes/`, `assets/`, `addons/`, and `audio/`.
+- `GAME_DELIVERY/` contains source asset packages, delivery documentation, tests, and Windows build/packaging tools. It is not a second Godot project.
+- The former nested `GAME_DELIVERY/Game_Project` project has been moved into the root project. Do not open a nested project.
 
-- **Compact V1 vertical slice:** the repository root. A starter learning loop with title screen, academy zone, mentor, three bilingual introductory lessons, progression, settings, and local save recovery.
-- **Larger 3D game prototype:** GAME_DELIVERY/Game_Project. It contains the shared realm hub, ten realm environment models, third-person player, mentor/NPC prototypes, LimboAI behaviors, tile-based lessons, local progression, and audio/UI foundations.
+## Current playable and learning features
 
-The two projects remain independent Godot roots. Unified CI validates both from the same integrated repository snapshot; it does not combine their scenes, scripts, or project settings.
+The unified game contains the larger 3D adventure foundation: third-person movement, the shared realm hub, ten realm/mentor definitions, portals, NPCs, enemy behavior through LimboAI, local progression, settings, bilingual UI, and audio.
 
-## Current implementation status
+The main menu and HUD also open a Python Foundations Lab with three bilingual starter lessons:
+1. `print()` and text output.
+2. Variables and printing a variable.
+3. Integer addition.
 
-Automated checks cover Godot 4.8 import/parser validation, logic and persistence tests, scene startup, delivery tooling, source-asset integrity, repository contracts, and the Windows export/installer smoke pipeline.
+Lesson completion is saved in the same local profile used by the game, and rewards are protected against duplicate completion.
 
-A passing CI run is evidence for the checks it actually performs. It is not a substitute for manual gameplay, physical-device testing, complete curriculum acceptance, or asset-license review.
+**Important current limitation:** these three exercises still use a restricted deterministic checker. They do not execute Python source code. The current Lab screen is an integrated starter lesson interface, not yet the full CPython editor, interactive REPL, shell terminal, debugger, or package manager. Those are defined in [the Python Workbench roadmap](docs/technical/PYTHON_WORKBENCH_ROADMAP.md) and must not be described as complete until the real runtime is integrated and tested.
 
-### Important product limits
-
-- The compact root project has a three-lesson introductory path. Its lesson checker is a deterministic parser for a small exercise subset; it does not execute Python.
-- The larger game uses ordered instruction tiles and a deterministic lesson engine; it does not execute arbitrary Python or provide a real terminal.
-- The ten realm models currently use a shared hub-style environment, not ten separately authored playable worlds.
-- Current humanoid rigs are rigid-part visual approximations, not production weighted skinning.
-- Quest chains, role-specific dialogue, combat, balancing, and final art/animation work remain incomplete.
-- No backend accounts, cloud saves, multiplayer, payments, or isolated code-execution service are implemented.
-- Windows desktop is the V1 target. Android/iOS and touch adaptation remain V2.
-
-## Run the compact root project
+## Open the game
 
 1. Install Godot 4.8 stable.
-2. Open the repository root as a Godot project.
-3. Run the project; its main scene is scenes/main_menu.tscn.
+2. Open this repository root as a Godot project.
+3. Press Run. Godot starts `res://scenes/main.tscn`.
 
-Run its checks:
+Windows V1 exports and installs through the verified pipeline in `GAME_DELIVERY/Development_Tools/build_windows_v1.ps1`.
+
+## Run the checks
+
+Python structure and delivery tooling checks:
 
     python -m unittest discover -s tests -v
-    godot --headless --path . --script res://tests/run_godot_tests.gd
+    python -m unittest discover -s GAME_DELIVERY/Development_Tools/tests -v
 
-## Run the larger 3D prototype
+Godot runtime integration tests:
 
-1. Install/open Godot 4.8 stable.
-2. Open GAME_DELIVERY/Game_Project/project.godot as a separate project.
-3. Run its main scene.
+    godot --headless --path . --script res://tests/test_runner.gd
 
-Windows LimboAI native dependencies are provisioned and hash-verified by the Windows delivery pipeline. For the full import, test, export, installer, install, launch, and uninstall process, see GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md.
+The unified GitHub Actions workflow also imports/parses the project, tests the gameplay systems and Python foundation path, audits source assets, verifies delivery manifests, builds Windows EXE/Setup/Portable outputs, installs the Setup, launches the installed game, and uninstalls it.
 
-## Validation
+A green CI run is evidence for automated checks only. Manual keyboard/mouse play, visual accessibility review, clean-profile save/reload, minimum-device profiling, and asset-license review remain separate acceptance work.
 
-The Unified Repository Integration workflow validates:
+## Current limitations
 
-- Root V1 Python structure tests, Godot import/parser, logic/persistence, and title/gameplay startup.
-- Delivery-tool compilation, ZIP CRC/GLB checks, manifest/index verification, deterministic packaging, negative integrity tests, and audio structure.
-- Cross-project contracts: project-root separation, Godot/renderer baseline, entry scenes, autoload paths, bilingual resources, release boundaries, assets, and CI/test entry points.
-- Windows Godot/LimboAI integration, EXE export, smoke launch, NSIS Setup, silent installation, installed launch, and uninstall.
+- Ten realm models are available, but the game still uses a shared hub-style environment rather than ten individually authored playable worlds.
+- The current character auto-rigging uses rigid-part attachments; it is not production weighted skinning.
+- Quest chains, full NPC roles/dialogue, combat balancing, and final animation/art polish remain incomplete.
+- The Python learning path is currently three introductory exercises; the real interpreter, workspace, terminal, debugger, package manager, and execution sandbox are planned work.
+- V1 targets Windows desktop. Android/iOS and touch adaptation remain V2.
 
-See GAME_DELIVERY/Documentation/STATUS.md, docs/testing/v1-acceptance.md, and ROADMAP.md.
+## Delivery and design references
 
-## Product direction
-
-The long-term direction is a practical learning path from programming fundamentals to building desktop/mobile apps, web services, automation, games, and data/AI projects. Each realm should teach concepts through real code, then use increasingly substantial projects to verify that the learner can apply them.
-
-A real Python interpreter, editor/runtime workbench, terminal, debugger, package management, and safely isolated code execution are future implementation work. They must not be represented as present until integrated and verified end-to-end.
+- `GAME_DELIVERY/Documentation/STATUS.md` — current verified status and limitations.
+- `GAME_DELIVERY/Documentation/ARCHITECTURE.md` — unified runtime architecture.
+- `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md` — Windows build and release-candidate process.
+- `docs/technical/PYTHON_WORKBENCH_ROADMAP.md` — architecture and acceptance gates for the complete Python learning environment.

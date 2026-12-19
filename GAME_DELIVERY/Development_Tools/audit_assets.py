@@ -84,7 +84,7 @@ def main() -> None:
     args = parser.parse_args()
     source = args.source.resolve()
     delivery = args.delivery.resolve()
-    project = delivery / "Game_Project"
+    project = delivery.parent
     original = delivery / "Original_Assets"
     reports = delivery / "Build_Reports"
     original.mkdir(parents=True, exist_ok=True)

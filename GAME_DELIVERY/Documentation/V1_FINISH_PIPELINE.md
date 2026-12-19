@@ -1,67 +1,41 @@
-# Code Realm V1 finish pipeline
+# Unified Windows V1 finish pipeline
 
 ## Purpose
 
-This workflow turns the Windows V1 branch into a reproducible release-candidate build. It performs Windows-only work on a GitHub-hosted Windows runner; the local developer machine does not need Godot, Blender, NSIS, or a Windows environment to run the pipeline.
+Build and test the one Godot project rooted at the repository root. Windows-only work runs on a GitHub-hosted Windows runner; the local developer machine does not need Godot, Blender, NSIS, or Windows to execute the hosted pipeline.
 
 ## What the pipeline does
 
-1. Checks out the exact PR commit and installs Python 3.12 for the delivery tools.
-2. Downloads the official Godot 4.8 Windows x86_64 editor package and verifies its pinned SHA-256.
-3. Downloads the official Godot 4.8 export-template archive, verifies its pinned SHA-256, and extracts only the Windows x86_64 release template. The extracted template is cached for later runs.
-4. Runs the LimboAI Windows dependency script. It downloads the pinned official LimboAI v1.9.0 Godot 4.8 package and verifies the archive and both Windows DLLs.
-5. Imports the project in headless Godot and runs the Godot integration test harness. The run fails if import/runtime errors appear, the test summary is missing, or a test fails.
-6. Stages the two verified LimboAI DLLs in the temporary Actions checkout, generates the SHA-256 delivery manifest from the Git index, verifies every staged delivery file, and creates the reproducible source ZIP.
-7. Exports CodeRealm.exe using the committed Windows Desktop export preset.
-8. Starts the exported EXE headlessly on the Windows runner and checks the runtime log.
-9. Installs NSIS, builds CodeRealm-Setup.exe, silently installs it into a temporary directory, starts the installed game, then silently uninstalls it.
-10. Creates a portable ZIP, source ZIP, build report, and SHA256SUMS.txt. GitHub Actions uploads all outputs and diagnostic logs as an artifact.
+1. Downloads the exact source snapshot and prepares a local SHA-1 Git index for delivery-manifest tools.
+2. Acquires the official Godot 4.8 Windows x86_64 editor package and verifies its pinned SHA-256.
+3. Acquires the official Godot 4.8 export templates, verifies their pinned SHA-256, and extracts the Windows x86_64 release template.
+4. Runs `GAME_DELIVERY/Development_Tools/prepare_limboai_windows.ps1`, which downloads the pinned official LimboAI v1.9.0 Godot 4.8 package, verifies the archive hash, and places the required Windows DLLs under root `addons/limboai/bin`.
+5. Imports the root `project.godot` in headless Godot and runs `res://tests/test_runner.gd`.
+6. Stages the verified root LimboAI DLLs, generates the SHA-256 delivery manifest from the Git index, verifies staged delivery files, and creates a deterministic source archive.
+7. Exports `CodeRealm.exe` using the root `export_presets.cfg`.
+8. Starts the exported EXE headlessly and checks its runtime log.
+9. Builds `CodeRealm-Setup.exe`, silently installs it into a temporary folder, starts the installed game, and silently uninstalls it.
+10. Creates portable/source archives, a build report, checksums, and diagnostic logs as GitHub Actions artifacts.
 
 ## Unified repository validation
 
-The root repository now has a separate `.github/workflows/repository-integration.yml` workflow. It resolves the exact current source revision for both project trees and runs them as one CI gate:
+The `Unified Repository Integration` workflow validates one Godot project from the repository root:
+- Python structure tests and the unified Godot runtime test harness.
+- Godot 4.8 import/parser and gameplay scene startup.
+- Python delivery-tool compilation, ZIP CRC/GLB inventory, manifest/index verification, deterministic source packaging, negative integrity cases, and generated WAV validation.
+- Repository contracts: exactly one `project.godot`, root main scene/autoload resolution, LimboAI dependency path, bilingual UI/lessons, release boundaries, and asset inventory.
+- Windows import, LimboAI provisioning, export, EXE smoke launch, NSIS Setup, silent install, installed launch, and silent uninstall.
 
-- Root `main` project: Python structure tests, Godot 4.8 import/parser, logic/persistence tests, and title/gameplay scene startup.
-- `GAME_DELIVERY` tooling: Python compilation, asset ZIP CRC and GLB inventory, manifest/index verification, deterministic packaging, negative security/integrity cases, and generated audio validation.
-- Cross-project contracts: Godot 4.8/Compatibility renderer alignment, entry scenes, autoload resources, Arabic/English localization, V1/V2 platform boundaries, asset inventory, and required CI/test entry points.
-- Windows delivery: the end-to-end export, executable smoke launch, NSIS setup build, silent install, installed-game smoke launch, and silent uninstall described above.
-
-The unified workflow tests the two existing project trees in their own layouts. It does not merge the root V1 vertical slice into `GAME_DELIVERY/Game_Project`, nor pretend they are one Godot project. The latest successful run should be checked in GitHub Actions before a release is approved.
-
-## Workflow entry points
-
-- Pull requests targeting fix/v1-desktop-foundation or development/full-game.
-- Pushes to the pipeline branch, fix/v1-desktop-foundation, or development/full-game.
-- Manual start from GitHub Actions: Code Realm V1 Windows pipeline.
-
-The workflow uses the official Godot 4.8 stable release, not a floating latest version. The official Godot downloads and LimboAI dependencies are version/hash checked before use.
+The workflow must not delete or relocate the root project before running the contract tests. The former `GAME_DELIVERY/Game_Project` folder is no longer part of the project structure.
 
 ## Release output
 
 The pipeline produces a release candidate, not a final public release:
+- `CodeRealm.exe` and required runtime libraries.
+- `CodeRealm-Setup.exe`.
+- `CodeRealm-Windows-x64-portable.zip`.
+- `CodeRealm-source-delivery.zip`.
+- `SHA256SUMS.txt`.
+- Windows build report and raw diagnostics.
 
-- CodeRealm.exe plus required runtime libraries.
-- CodeRealm-Setup.exe.
-- CodeRealm-Windows-x64-portable.zip.
-- CodeRealm-source-delivery.zip.
-- SHA256SUMS.txt.
-- V1_WINDOWS_BUILD_REPORT.md and raw logs.
-
-No v1.0.0 tag or public release is created automatically.
-
-## Manual acceptance still required
-
-A passing Windows runner is strong evidence, but it cannot replace final human use on a physical Windows PC. Before calling V1 complete, sign off all of the following:
-
-- Start the game from the installed shortcut and verify the main menu.
-- Complete the first mentor interaction and lesson from start to reward.
-- Close and reopen the game; confirm saved progress restores correctly.
-- Verify keyboard and mouse movement, camera orbit, jump, and interaction.
-- Check Arabic RTL and English LTR text at the target display scale.
-- Review audio levels and verify the six supplied WAV files are available.
-- Play for at least 20 minutes on the agreed minimum Windows hardware and review frame pacing, memory use, and thermal behavior.
-- Test install, upgrade-over-existing-install, and uninstall on a clean Windows user profile.
-- Confirm local save data remains outside the install directory and is not deleted by uninstall.
-- Review original asset licenses before any public or commercial redistribution.
-
-A CI pass does not mark manual acceptance complete. V1 is complete only after all mandatory checks are green and the manual checklist is signed off.
+No public v1.0.0 tag or release is created automatically. Manual visual playthrough, clean-profile save/reload, accessibility/scaling review, minimum-hardware profiling, and asset-license review remain separate acceptance work.

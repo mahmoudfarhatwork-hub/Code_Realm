@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $GodotConsolePath = (Resolve-Path -LiteralPath $GodotConsolePath).Path
 $DeliveryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$ProjectRoot = (Resolve-Path (Join-Path $DeliveryRoot "Game_Project")).Path
+$ProjectRoot = (Resolve-Path (Join-Path $DeliveryRoot "..")).Path
 $ReportRoot = Join-Path $DeliveryRoot "Build_Reports"
 New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null
 

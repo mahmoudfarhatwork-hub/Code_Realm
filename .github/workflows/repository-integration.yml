@@ -79,7 +79,7 @@ jobs:
           echo "DEVELOPMENT_SOURCE_SHA=$dev_ref"
 
   main-project:
-    name: Main V1 vertical slice — Python, Godot import, logic, and scene startup
+    name: Unified Godot game — Python foundations, Godot import, gameplay, and scene startup
     needs: resolve-sources
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -103,9 +103,6 @@ jobs:
           test -n "$source_root"
           mkdir -p "$RUNNER_TEMP/main-project"
           cp -a "$source_root/." "$RUNNER_TEMP/main-project/"
-          # The integrated snapshot contains both Godot projects. Isolate the
-          # compact root project for its own test job.
-          rm -rf "$RUNNER_TEMP/main-project/GAME_DELIVERY"
           echo "MAIN_PROJECT_ROOT=$RUNNER_TEMP/main-project" >> "$GITHUB_ENV"
 
       - name: Python structure tests
@@ -132,6 +129,46 @@ jobs:
           echo "GODOT_VERSION=$version" >> "$GITHUB_ENV"
           echo "Verified $version"
 
+      - name: Install hash-verified LimboAI 1.9.0 Linux GDExtension
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/limboai-gdextension-4.8.zip"
+          curl --fail --location --retry 3 \
+            "https://github.com/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip" \
+            --output "$archive"
+          echo "c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53  $archive" | sha256sum --check -
+          python3 - "$archive" "$MAIN_PROJECT_ROOT" <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+
+          archive_path = pathlib.Path(sys.argv[1])
+          project_root = pathlib.Path(sys.argv[2])
+          required = (
+              "liblimboai.linux.editor.x86_64.so",
+              "liblimboai.linux.template_release.x86_64.so",
+          )
+          destination = project_root / "addons" / "limboai" / "bin"
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive_path) as archive:
+              names = archive.namelist()
+              for filename in required:
+                  matches = [name for name in names if pathlib.PurePosixPath(name).name == filename]
+                  if len(matches) != 1:
+                      raise SystemExit(
+                          f"Expected exactly one {filename} in the verified LimboAI archive; found {len(matches)}"
+                      )
+                  data = archive.read(matches[0])
+                  if not data.startswith(b"\x7fELF"):
+                      raise SystemExit(f"{filename} is not an ELF Linux shared library")
+                  target = destination / filename
+                  target.write_bytes(data)
+                  if target.stat().st_size == 0:
+                      raise SystemExit(f"{filename} was extracted as an empty file")
+                  print(f"LIMBOAI_LINUX_LIBRARY_READY | {filename} | {len(data)} bytes")
+          PY
+
       - name: Import and parse the main Godot project
         shell: bash
         run: |
@@ -152,7 +189,7 @@ jobs:
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/main-godot-tests.log"
-          output="$(timeout --signal=TERM --kill-after=5s 120s "$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" --script res://tests/run_godot_tests.gd --quit-after 1800 2>&1)" || {
+          output="$(timeout --signal=TERM --kill-after=5s 120s "$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" --script res://tests/test_runner.gd --quit-after 1800 2>&1)" || {
             printf '%s\n' "$output" | tee "$log"
             exit 1
           }
@@ -161,7 +198,7 @@ jobs:
             echo "Main project logic tests emitted script errors." >&2
             exit 1
           fi
-          grep -Fqx 'Code Realm logic tests: 0 failures' <<< "$output"
+          grep -Eq 'TEST_RESULT[[:space:]]*\|[[:space:]]*passed=[0-9]+[[:space:]]*\|[[:space:]]*failed=0' <<< "$output"
 
       - name: Launch main menu and gameplay scenes headlessly
         shell: bash
@@ -201,13 +238,12 @@ jobs:
           retention-days: 14
 
   delivery-tooling:
-    name: GAME_DELIVERY — Python tools, archive CRC, asset audit, manifest, and packaging tests
+    name: GAME_DELIVERY — asset integrity, manifests, packaging, and source tooling
     needs: resolve-sources
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       SOURCE_REF: ${{ needs.resolve-sources.outputs.dev_ref }}
-      MAIN_SOURCE_REF: ${{ needs.resolve-sources.outputs.main_ref }}
     steps:
       - name: Download exact development source snapshot
         shell: bash
@@ -234,28 +270,6 @@ jobs:
           set -euo pipefail
           python3 -m compileall -q "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools"
 
-      - name: Download exact main project snapshot for cross-branch contracts
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ ! "$MAIN_SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
-            echo "Invalid main source SHA." >&2
-            exit 1
-          fi
-          archive="$RUNNER_TEMP/code-realm-main-contracts.zip"
-          extract="$RUNNER_TEMP/code-realm-main-contracts"
-          mkdir -p "$extract"
-          curl --fail --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$MAIN_SOURCE_REF" --output "$archive"
-          unzip -q "$archive" -d "$extract"
-          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
-          test -n "$source_root"
-          mkdir -p "$RUNNER_TEMP/main-contract-project"
-          cp -a "$source_root/." "$RUNNER_TEMP/main-contract-project/"
-          # Contract checks receive the compact project as a distinct root;
-          # the full repository remains available as DEVELOPMENT_PROJECT_ROOT.
-          rm -rf "$RUNNER_TEMP/main-contract-project/GAME_DELIVERY"
-          echo "MAIN_CONTRACT_ROOT=$RUNNER_TEMP/main-contract-project" >> "$GITHUB_ENV"
-
       - name: Run delivery-tooling integration tests
         shell: bash
         run: |
@@ -268,15 +282,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The integrated repository contains both projects. Present the
-          # delivery tree as its own root to the separation contract test.
-          rm -f "$DEVELOPMENT_PROJECT_ROOT/project.godot"
           python3 "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools/tests/repository_contracts.py" \
-            --main-root "$MAIN_CONTRACT_ROOT" \
+            --main-root "$DEVELOPMENT_PROJECT_ROOT" \
             --delivery-root "$DEVELOPMENT_PROJECT_ROOT"
 
   full-game-windows:
-    name: GAME_DELIVERY — Godot 4.8, LimboAI, gameplay, export, install, and uninstall
+    name: Windows — unified game, Godot 4.8, LimboAI, export, install, and uninstall
     needs: resolve-sources
     runs-on: windows-2022
     timeout-minutes: 90

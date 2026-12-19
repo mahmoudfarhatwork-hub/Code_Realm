@@ -11,6 +11,7 @@ const SAVE_VERSION := 1
 var unlocked_world: int = 0
 var current_world: int = 0
 var completed_worlds: Array[int] = []
+var completed_python_lessons: Array[String] = []
 var stars: int = 0
 var gems: int = 0
 var inventory: Array[String] = []
@@ -46,6 +47,21 @@ func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if not inventory.has(collectible):
 		inventory.append(collectible)
 	unlocked_world = mini(GameCatalog.WORLDS.size() - 1, maxi(unlocked_world, world_id + 1))
+	if not save_game():
+		load_from_data(before)
+		return false
+	progress_changed.emit()
+	return true
+
+func complete_python_lesson(lesson_id: String, reward_gems: int = 5) -> bool:
+	if not ["lesson_01", "lesson_02", "lesson_03"].has(lesson_id):
+		return false
+	if completed_python_lessons.has(lesson_id):
+		return true
+	var before := to_save_data()
+	completed_python_lessons.append(lesson_id)
+	stars += 1
+	gems += maxi(0, reward_gems)
 	if not save_game():
 		load_from_data(before)
 		return false
@@ -120,6 +136,7 @@ func to_save_data() -> Dictionary:
 		"current_world": current_world,
 		"unlocked_world": unlocked_world,
 		"completed_worlds": completed_worlds.duplicate(),
+		"completed_python_lessons": completed_python_lessons.duplicate(),
 		"stars": stars,
 		"gems": gems,
 		"inventory": inventory.duplicate(),
@@ -189,6 +206,7 @@ func _reset_profile() -> void:
 	unlocked_world = 0
 	current_world = 0
 	completed_worlds.clear()
+	completed_python_lessons.clear()
 	stars = 0
 	gems = 0
 	inventory.clear()
@@ -236,6 +254,11 @@ func load_from_data(parsed: Variant) -> bool:
 		var world_id := int(item)
 		if world_id >= 0 and world_id < GameCatalog.WORLDS.size() and not completed_worlds.has(world_id):
 			completed_worlds.append(world_id)
+	completed_python_lessons.clear()
+	for item in data.get("completed_python_lessons", []):
+		var lesson_id := String(item)
+		if ["lesson_01", "lesson_02", "lesson_03"].has(lesson_id) and not completed_python_lessons.has(lesson_id):
+			completed_python_lessons.append(lesson_id)
 	stars = maxi(0, int(data.get("stars", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
 	inventory.clear()
@@ -294,6 +317,14 @@ func _is_valid_save_data(value: Variant) -> bool:
 		if item_id.is_empty() or item_id.length() > 96 or seen_items.has(item_id):
 			return false
 		seen_items.append(item_id)
+	if data.has("completed_python_lessons"):
+		if not data.completed_python_lessons is Array or data.completed_python_lessons.size() > 3:
+			return false
+		var seen_python_lessons: Array[String] = []
+		for item in data.completed_python_lessons:
+			if typeof(item) != TYPE_STRING or not ["lesson_01", "lesson_02", "lesson_03"].has(item) or seen_python_lessons.has(String(item)):
+				return false
+			seen_python_lessons.append(String(item))
 	if data.has("language") and (typeof(data.language) != TYPE_STRING or not ["ar", "en"].has(data.language)):
 		return false
 	if data.has("text_scale"):
