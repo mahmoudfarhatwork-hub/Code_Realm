@@ -500,7 +500,9 @@ func refresh(world_id: int) -> void:
 	var definition := GameCatalog.world(world_id)
 	var name := String(definition.name_ar if ProgressStore.language == "ar" else definition.name)
 	_hud_world.text = "%02d  %s" % [world_id + 1, name]
-	_hud_progress.text = "★ %d     ◆ %d     🎒 %d     🧪 %d/3" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
+	var level_label := _t("level_short", "مستوى")
+	var xp_label := _t("xp_short", "خبرة")
+	_hud_progress.text = "%s %d   %s %d/%d\n★ %d   ◆ %d   🎒 %d   🧪 %d/3" % [level_label, ProgressStore.level, xp_label, ProgressStore.xp_progress_in_level(), ProgressStore.xp_required_for_next_level(), ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
 	_refresh_atlas()
 	_apply_accessibility()
 
