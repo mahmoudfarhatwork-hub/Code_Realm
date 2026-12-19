@@ -113,7 +113,7 @@ def validate_worker_message(message: Mapping[str, Any]) -> dict[str, Any]:
     if set(message.keys()) - allowed_fields:
         raise ValueError("message contains unknown top-level fields")
 
-    if message.get("protocol_version") != PROTOCOL_VERSION:
+    if type(message.get("protocol_version")) is not int or message["protocol_version"] != PROTOCOL_VERSION:
         raise ValueError("unsupported protocol version")
     if not _is_uuid(message.get("message_id")):
         raise ValueError("message_id must be a UUID")
@@ -122,7 +122,7 @@ def validate_worker_message(message: Mapping[str, Any]) -> dict[str, Any]:
 
     kind = message.get("kind")
     operation = message.get("operation")
-    if kind not in {"request", "response", "event"}:
+    if not isinstance(kind, str) or kind not in {"request", "response", "event"}:
         raise ValueError("unsupported message kind")
     if not isinstance(operation, str):
         raise ValueError("operation must be a string")
@@ -286,7 +286,7 @@ def validate_project_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("entry_point must be present in files")
 
     dependencies = manifest.get("dependencies")
-    if dependencies is not None:
+    if "dependencies" in manifest:
         if not isinstance(dependencies, Mapping):
             raise ValueError("dependencies must be an object")
         if set(dependencies) - {"manifest", "lockfile"}:
@@ -295,7 +295,7 @@ def validate_project_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
             validate_relative_workspace_path(path_value)
 
     curriculum_ref = manifest.get("curriculum_ref")
-    if curriculum_ref is not None:
+    if "curriculum_ref" in manifest:
         if not isinstance(curriculum_ref, Mapping):
             raise ValueError("curriculum_ref must be an object")
         if set(curriculum_ref) - {"path_id", "content_version", "lesson_id"}:
@@ -404,7 +404,9 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("toolchain.pinned must be a boolean")
 
     digest = toolchain.get("sha256")
-    if digest is not None and (not isinstance(digest, str) or not _SHA256.fullmatch(digest)):
+    if "sha256" in toolchain and (
+        not isinstance(digest, str) or not _SHA256.fullmatch(digest)
+    ):
         raise ValueError("toolchain.sha256 must contain 64 hexadecimal characters")
     if "redistribution_license" in toolchain:
         _require_string(
@@ -433,7 +435,7 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("supported adapters require a real execution/build/test/REPL capability")
 
     platforms = adapter.get("platforms")
-    if platforms is not None:
+    if "platforms" in adapter:
         if not isinstance(platforms, list) or any(not isinstance(item, str) for item in platforms):
             raise ValueError("platforms must be a list of strings")
         if len(platforms) != len(set(platforms)):
