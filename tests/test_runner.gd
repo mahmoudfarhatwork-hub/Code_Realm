@@ -536,7 +536,7 @@ func _test_xp_progression() -> void:
 		"version": 1,
 		"current_world": 1,
 		"unlocked_world": 1,
-		"completed_worlds": [0],
+		"completed_worlds": [0.0],
 		"completed_python_lessons": ["lesson_01"],
 		"stars": 12,
 		"gems": 34,
