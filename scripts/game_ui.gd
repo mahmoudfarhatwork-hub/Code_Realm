@@ -287,7 +287,8 @@ func show_lesson(world_id: int, feedback: String = "") -> void:
 	var intro_label := _lesson.find_child("LessonIntro", true, false) as Label
 	intro_label.text = intro
 	_lesson_feedback.text = feedback
-	_build_tiles(definition.tiles)
+	var displayed_tiles: Array = definition.get("tiles_ar", definition.tiles) if ProgressStore.language == "ar" else definition.tiles
+	_build_tiles(definition.tiles, displayed_tiles)
 	_update_lesson_output()
 	_show_only(_lesson)
 
@@ -295,14 +296,15 @@ func set_lesson_feedback(message: String, success: bool) -> void:
 	_lesson_feedback.text = message
 	_lesson_feedback.add_theme_color_override("font_color", Color(0.48, 1.0, 0.66) if success else Color(1.0, 0.77, 0.45))
 
-func _build_tiles(tokens: Array) -> void:
+func _build_tiles(tokens: Array, display_tokens: Array = []) -> void:
 	var pool := _lesson.find_child("TilePool", true, false) as GridContainer
 	for child in pool.get_children():
 		child.queue_free()
-	for token in tokens:
-		var tile := String(token)
+	for index in tokens.size():
+		var tile := String(tokens[index])
+		var display_tile := String(display_tokens[index]) if index < display_tokens.size() else tile
 		var button := Button.new()
-		button.text = tile
+		button.text = display_tile
 		button.custom_minimum_size = Vector2(320, 54)
 		button.pressed.connect(func():
 			_lesson_steps.append(tile)
@@ -311,7 +313,14 @@ func _build_tiles(tokens: Array) -> void:
 		pool.add_child(button)
 
 func _update_lesson_output() -> void:
-	_lesson_output.text = "\n".join(_lesson_steps) if not _lesson_steps.is_empty() else "ابدأ باختيار تعليمة"
+	var definition := GameCatalog.world(_current_lesson_id)
+	var canonical_tiles: Array = definition.get("tiles", [])
+	var localized_tiles: Array = definition.get("tiles_ar", canonical_tiles) if ProgressStore.language == "ar" else canonical_tiles
+	var displayed_steps: Array[String] = []
+	for step in _lesson_steps:
+		var token_index := canonical_tiles.find(step)
+		displayed_steps.append(String(localized_tiles[token_index]) if token_index >= 0 and token_index < localized_tiles.size() else step)
+	_lesson_output.text = "\n".join(displayed_steps) if not displayed_steps.is_empty() else _t("lesson_output_placeholder", "ابدأ باختيار تعليمة")
 
 func _build_settings() -> Control:
 	var center := CenterContainer.new()
