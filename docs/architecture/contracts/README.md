@@ -8,6 +8,7 @@ These contracts define the boundary between the IDE surface, project workspaces,
 - schemas/language-adapter.schema.json — declared language/toolchain capabilities and actual runtime identity.
 - schemas/worker-message.schema.json — versioned request/response/event envelope for local IPC.
 - schemas/execution-policy.schema.json — default filesystem, network, and resource limits.
+- examples/default-execution-policy.json — a least-privilege example with workspace-only files, denied network, bounded resources, restricted identity, and process-tree cleanup.
 
 ## Core invariants
 
@@ -45,6 +46,8 @@ The JSON Schema regex is defense in depth, not the final path boundary. The work
 The metadata validator does not prove that a binary is present or trustworthy. The installer/build pipeline must verify the actual downloaded/bundled binary hash, and language acceptance tests must compile/run/test real projects before the adapter is promoted to `supported`.
 
 A language with only syntax highlighting, LSP diagnostics, or a lesson answer checker is not a real supported language.
+
+The shared preflight code in `scripts/platform_contracts.py` validates project manifests, language adapter descriptors, worker messages, and execution policies. It does not enforce operating-system isolation or verify a downloaded executable; those are later runtime and release-pipeline responsibilities.
 
 ## Worker protocol
 
