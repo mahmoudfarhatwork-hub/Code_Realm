@@ -39,15 +39,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		python_lab.close_lab()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("open_atlas") and ui != null:
+	if event.is_action_pressed("ui_cancel") and ui != null:
+		if ui.is_pause_visible() or ui.is_lesson_visible() or ui.is_atlas_visible():
+			_resume_game()
+		elif ui.is_hud_visible():
+			_pause_game()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("open_atlas") and ui != null and ui.is_hud_visible():
 		ui.show_atlas()
 		player.set_enabled(false)
 		get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_cancel") and ui != null:
-		if ui.is_lesson_visible():
-			ui.show_hud()
-			player.set_enabled(true)
-		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("interact") and _mentor_close:
 		_open_mentor_dialogue()
 		get_viewport().set_input_as_handled()
@@ -243,6 +246,8 @@ func _build_ui() -> void:
 	ui.mentor_challenge_requested.connect(_open_lesson)
 	ui.lesson_submitted.connect(_on_lesson_submitted)
 	ui.lesson_closed.connect(_on_lesson_closed)
+	ui.resume_requested.connect(_resume_game)
+	ui.menu_requested.connect(_return_to_menu)
 	ui.settings_changed.connect(_on_settings_changed)
 	ui.python_lab_requested.connect(_open_python_lab)
 	python_lab = PythonLabScript.new()
@@ -441,6 +446,31 @@ func _update_portals() -> void:
 			continue
 		var open := int(portal.world_id) <= ProgressStore.unlocked_world
 		portal.monitoring = open
+
+func _pause_game() -> void:
+	if ui == null or player == null or not ui.is_hud_visible():
+		return
+	player.set_enabled(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
+	ui.show_pause()
+
+func _resume_game() -> void:
+	if ui == null or player == null:
+		return
+	ui.show_hud()
+	player.set_enabled(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+
+func _return_to_menu() -> void:
+	if ui == null or player == null:
+		return
+	ui.show_menu()
+	player.set_enabled(false)
+	_mentor_close = false
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
 
 func _on_start() -> void:
 	if not ProgressStore.tutorial_seen:
