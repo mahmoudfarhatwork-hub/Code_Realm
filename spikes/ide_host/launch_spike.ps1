@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$GodotVersionPattern = '^4\.8(?:\.|$)'
+$GodotVersionPattern = '^4\.8\.stable(?:\.|$)'
 $WryVersion = "v1.0.2"
 $WryUrl = "https://github.com/doceazedo/godot_wry/releases/download/$WryVersion/godot_wry.zip"
 $ExpectedSha256 = "706b407aca47df0626df26997a3e825a49c91985a199cead3d0b75d35fca783c"
