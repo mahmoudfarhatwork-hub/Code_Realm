@@ -24,7 +24,7 @@
   "onboarding": "Move with WASD and jump with Space. Approach the Logic Guide and press E to talk, then choose “Start challenge”. Press M to open the world atlas, and collect crystals for rewards.",
   "lets_go": "Let's go",
   "great": "Great work!",
-  "reward": "You finished this world's challenge. Stars and a crystal were added to your progress.",
+  "reward": "You completed this world's challenge. The rewards were added to your progress.",
   "continue": "Continue exploring",
   "completed": "Completed",
   "world_open": "Open",
@@ -50,5 +50,7 @@
   "crystal_collected_prefix": "Crystal collected: ",
   "level_short": "LV",
   "xp_short": "XP",
-  "level_up_message": "You reached level %d!"
+  "level_up_message": "You reached level %d!",
+  "reward_details": "+300 XP • +3 stars • +3 gems",
+  "challenge_already_completed": "You solved this challenge again. No additional rewards were granted."
 }
