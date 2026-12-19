@@ -21,6 +21,7 @@ var _navigation_region: NavigationRegion3D
 var _world_instances: Dictionary = {}
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	randomize()
 	_ensure_map_input()
 	_build_environment()
@@ -51,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.set_enabled(false)
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("interact") and _mentor_close:
+	if event.is_action_pressed("interact") and _mentor_close and ui != null and ui.is_hud_visible():
 		_open_mentor_dialogue()
 		get_viewport().set_input_as_handled()
 
@@ -72,7 +73,9 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 
 	var previous_world_root := _world_root
 	current_world_id = world_id
+	_mentor_close = false
 	_world_root = Node3D.new()
+	_world_root.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_world_root.name = "World_" + String(GameCatalog.world(world_id).key)
 	add_child(_world_root)
 	_world_root.add_child(world_asset)
@@ -168,6 +171,7 @@ func _build_nav_mesh() -> void:
 func _build_portals() -> void:
 	_portal_root = Node3D.new()
 	_portal_root.name = "WorldPortals"
+	_portal_root.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_portal_root)
 	for item in GameCatalog.WORLDS:
 		var id := int(item.id)
@@ -221,6 +225,7 @@ func _build_portals() -> void:
 
 func _build_player() -> void:
 	player = PlayerController.new()
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	player.position = Vector3(0, 0.2, 0)
 	player.set_script(PlayerScript)
 	add_child(player)
@@ -232,12 +237,14 @@ func _build_player() -> void:
 func _build_audio() -> void:
 	audio = Node.new()
 	audio.name = "AudioManager"
+	audio.process_mode = Node.PROCESS_MODE_PAUSABLE
 	audio.set_script(load("res://systems/audio_manager.gd"))
 	add_child(audio)
 
 func _build_ui() -> void:
 	ui = GameUI.new()
 	ui.name = "GameUI"
+	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	ui.start_requested.connect(_on_start)
 	ui.atlas_requested.connect(func(): player.set_enabled(false))
@@ -252,6 +259,7 @@ func _build_ui() -> void:
 	ui.python_lab_requested.connect(_open_python_lab)
 	python_lab = PythonLabScript.new()
 	python_lab.name = "PythonLab"
+	python_lab.process_mode = Node.PROCESS_MODE_ALWAYS
 	python_lab.layer = 10
 	python_lab.closed.connect(_on_python_lab_closed)
 	add_child(python_lab)
@@ -453,11 +461,13 @@ func _pause_game() -> void:
 	player.set_enabled(false)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(false)
+	get_tree().paused = true
 	ui.show_pause()
 
 func _resume_game() -> void:
 	if ui == null or player == null:
 		return
+	get_tree().paused = false
 	ui.show_hud()
 	player.set_enabled(true)
 	if is_instance_valid(_mentor_body):
@@ -466,9 +476,9 @@ func _resume_game() -> void:
 func _return_to_menu() -> void:
 	if ui == null or player == null:
 		return
+	get_tree().paused = false
 	ui.show_menu()
 	player.set_enabled(false)
-	_mentor_close = false
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
 
@@ -502,7 +512,6 @@ func _on_lesson_closed() -> void:
 	player.set_talking(false)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
-	_mentor_close = false
 
 func _open_python_lab() -> void:
 	if ui == null or python_lab == null:
