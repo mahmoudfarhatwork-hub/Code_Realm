@@ -191,6 +191,28 @@ func _apply_language() -> void:
 	_next_button.text = "الدرس التالي" if is_arabic else "Next lesson"
 	_note.text = "هذه التدريبات تستخدم مدققًا محدودًا؛ لا تشغّل مفسر Python حقيقيًا ولا تنفذ أي كود عام. المفسر والطرفية وبيئة المشاريع الحقيقية مرحلة منفصلة." if is_arabic else "These exercises use a restricted checker; they do not run a real Python interpreter or execute arbitrary code. The full interpreter, terminal, and project environment are a separate milestone."
 	_refresh_lesson_buttons()
+	_apply_accessibility()
+
+func _apply_accessibility() -> void:
+	var scale := clampf(float(ProgressStore.text_scale), 0.85, 1.6)
+	var controls: Array = [
+		[_heading, 28], [_close_button, 16], [_title, 23], [_intro, 16],
+		[_editor_label, 16], [_editor, 18], [_run_button, 16],
+		[_hint_button, 16], [_next_button, 16], [_hint, 16],
+		[_output, 16], [_note, 15]
+	]
+	for entry in controls:
+		var control: Control = entry[0]
+		control.add_theme_font_size_override("font_size", roundi(float(entry[1]) * scale))
+	for button in _lesson_buttons:
+		button.add_theme_font_size_override("font_size", roundi(16.0 * scale))
+	var label_color := Color.WHITE if ProgressStore.high_contrast else Color("#eaf1ff")
+	for label in [_heading, _title, _intro, _editor_label, _hint]:
+		label.add_theme_color_override("font_color", label_color)
+	_note.add_theme_color_override("font_color", Color.WHITE if ProgressStore.high_contrast else Color("#9fb5d1"))
+	_output.add_theme_color_override("font_color", Color("#fff2a8") if ProgressStore.high_contrast else Color("#f4d27c"))
+	_editor.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_editor.text_direction = Control.TEXT_DIRECTION_LTR
 
 func _can_open_lesson(lesson_id: String) -> bool:
 	if ProgressStore.completed_python_lessons.has(lesson_id):
