@@ -134,6 +134,7 @@ func _add_camera() -> void:
 	_camera_pivot.position = Vector3(0, 2.1, 0)
 	add_child(_camera_pivot)
 	var spring := SpringArm3D.new()
+	spring.name = "SpringArm3D"
 	spring.spring_length = 7.0
 	spring.margin = 0.2
 	spring.position.z = 0.2
