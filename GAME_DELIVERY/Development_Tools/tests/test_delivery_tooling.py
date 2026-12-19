@@ -116,7 +116,7 @@ class DeliveryGitIndexTests(unittest.TestCase):
 
         (self.delivery / "Documentation").mkdir()
         (self.delivery / "Documentation" / "fixture.md").write_text("fixture documentation\n", encoding="utf-8")
-        (self.limbo / "version.txt").write_text("v1.9.0\n", encoding="utf-8")
+        (self.limbo.parent / "version.txt").write_text("v1.9.0\n", encoding="utf-8")
         (self.limbo / "limboai.gdextension").write_text(
             '[configuration]\n'
             'entry_symbol = "limboai_init"\n'
@@ -182,7 +182,7 @@ class DeliveryGitIndexTests(unittest.TestCase):
 
         release_dll = self.limbo / "liblimboai.windows.template_release.x86_64.dll"
         relative_release_dll = "GAME_DELIVERY/Game_Project/addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll"
-        self.git("rm", relative_release_dll)
+        self.git("rm", "--cached", relative_release_dll)
         self.build_and_stage_manifest()
         missing = self.python_script("verify_delivery.py")
         self.assertNotEqual(missing.returncode, 0)
