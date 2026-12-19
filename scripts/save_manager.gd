@@ -31,7 +31,7 @@ static func write_save(data: Dictionary, path: String = DEFAULT_SAVE_PATH) -> bo
 	if file == null:
 		push_error("Could not create temporary save: %s" % FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify(normalized["data"], "\\t"))
+	file.store_string(JSON.stringify(normalized["data"], "\t"))
 	file.flush()
 	var write_error := file.get_error()
 	file.close()
