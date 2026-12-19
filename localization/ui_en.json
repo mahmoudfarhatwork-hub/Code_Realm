@@ -47,5 +47,8 @@
   "python_lab": "Python Lab",
   "controls_hint": "WASD to move • Space to jump • E to interact • M for the map",
   "mentor_interaction_hint": "Press E to talk to the mentor and start the mission.",
-  "crystal_collected_prefix": "Crystal collected: "
+  "crystal_collected_prefix": "Crystal collected: ",
+  "level_short": "LV",
+  "xp_short": "XP",
+  "level_up_message": "You reached level %d!"
 }
