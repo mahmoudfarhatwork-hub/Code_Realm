@@ -162,7 +162,7 @@ static func _normalize_data(raw: Dictionary) -> Dictionary:
 	var settings_value: Variant = raw.get("settings", {})
 	if not (settings_value is Dictionary):
 		settings_value = {}
-	var defaults := default_data()["settings"]
+	var defaults: Dictionary = default_data()["settings"]
 	var language_value: Variant = settings_value.get("language", defaults["language"])
 	var theme_value: Variant = settings_value.get("theme", defaults["theme"])
 	var master_value: Variant = settings_value.get("master_volume", defaults["master_volume"])
