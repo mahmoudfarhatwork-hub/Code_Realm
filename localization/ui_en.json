@@ -37,5 +37,11 @@
   "pause_title": "Game Paused",
   "pause_resume": "Resume Game",
   "pause_settings": "Settings",
-  "pause_menu": "Return to Main Menu"
+  "pause_menu": "Return to Main Menu",
+  "lesson_output_placeholder": "Choose an instruction to begin",
+  "locked_world_message": "Complete the previous world's challenge to unlock this portal.",
+  "world_load_failed": "The world could not be loaded. Your progress was not changed.",
+  "world_save_failed": "The world transition could not be saved. Returned to the previous world.",
+  "lesson_progress_save_failed": "The challenge was solved, but progress could not be saved. Please try again.",
+  "settings_save_failed": "The setting could not be saved. Check available storage."
 }
