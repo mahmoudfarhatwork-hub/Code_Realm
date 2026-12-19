@@ -130,6 +130,17 @@ func _run() -> void:
 			var lab_heading := python_lab_node.find_child("PythonLabHeading", true, false) as Label
 			var expected_lab_heading := "مختبر أساسيات Python" if String(_progress.get("language")) == "ar" else "Python Foundations Lab"
 			_check(lab_heading != null and lab_heading.text == expected_lab_heading, "Python Lab heading follows the selected language")
+
+			var previous_scale := float(_progress.get("text_scale"))
+			var previous_contrast := bool(_progress.get("high_contrast"))
+			_progress.set("text_scale", 1.25)
+			_progress.set("high_contrast", true)
+			python_lab_node.call("show_lab")
+			_check(lab_heading != null and lab_heading.get_theme_font_size("font_size") == 35, "Python Lab honors the saved text-scale preference")
+			_check(lab_heading != null and lab_heading.get_theme_color("font_color") == Color.WHITE, "Python Lab honors high-contrast text preference")
+			_progress.set("text_scale", previous_scale)
+			_progress.set("high_contrast", previous_contrast)
+			python_lab_node.call("show_lab")
 			var lab_editor := python_lab_node.find_child("PythonLabCodeEditor", true, false) as CodeEdit
 			var lab_run_button := python_lab_node.find_child("PythonLabRun", true, false) as Button
 			_check(lab_run_button != null and lab_editor != null and lab_editor.text_direction == Control.TEXT_DIRECTION_LTR, "Python Lab keeps code entry left-to-right while localizing its controls")
