@@ -33,5 +33,9 @@
   "mentor_dialogue_body": "Welcome to Logic Meadows. I am the Logic Guide. The rover is stopped before the crystal because its instructions are out of order. A computer follows instructions in sequence: start, move, turn, and finally collect the crystal. Arrange the steps in the challenge to restore the beacon and open the next route.",
   "mentor_dialogue_objective": "Mission objective: arrange the four instructions in the correct order.",
   "mentor_dialogue_start": "Start challenge",
-  "mentor_dialogue_later": "I will return later"
+  "mentor_dialogue_later": "I will return later",
+  "pause_title": "Game Paused",
+  "pause_resume": "Resume Game",
+  "pause_settings": "Settings",
+  "pause_menu": "Return to Main Menu"
 }
