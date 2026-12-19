@@ -147,6 +147,27 @@ func _run() -> void:
 		if start_challenge != null:
 			start_challenge.pressed.emit()
 			_check(bool(game_ui.call("is_lesson_visible")), "starting the mentor challenge opens the first-world lesson")
+
+		game_ui.call("show_hud")
+		var replay_snapshot: Dictionary = _progress.call("to_save_data").duplicate(true)
+		var replay_profile: Dictionary = replay_snapshot.duplicate(true)
+		replay_profile["current_world"] = 0
+		replay_profile["unlocked_world"] = 1
+		replay_profile["completed_worlds"] = [0]
+		replay_profile["stars"] = 3
+		replay_profile["gems"] = 3
+		replay_profile["experience"] = 300
+		replay_profile["level"] = 3
+		replay_profile["inventory"] = ["crystal_00"]
+		_check(bool(_progress.call("load_from_data", replay_profile)), "test can prepare a first-clear profile for replay")
+		game_ui.call("show_lesson", 0)
+		var replay_solution: Array[String] = []
+		for token in GameCatalog.world(0).solution:
+			replay_solution.append(String(token))
+		app.call("_on_lesson_submitted", 0, replay_solution)
+		_check(bool(game_ui.call("is_lesson_visible")) and not bool(game_ui.call("is_reward_visible")), "replaying a completed challenge shows feedback without a new reward screen")
+		_check(int(_progress.get("experience")) == 300 and int(_progress.get("stars")) == 3 and int(_progress.get("gems")) == 3, "replaying a completed challenge grants no extra XP, stars, or gems")
+		_check(bool(_progress.call("load_from_data", replay_snapshot)), "test restores the original shared progression profile")
 		game_ui.call("show_hud")
 		app.call("_pause_game")
 		_check(app.get_tree().paused, "pause action freezes the game scene tree")
