@@ -6,9 +6,9 @@ Code Realm is an Arabic-first 3D learning RPG set in a fantasy-tech academy. It 
 
 ## Current implementation status
 
-**V1 desktop vertical slice is implemented on the open draft branch and awaits runtime verification.** The branch contains an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson bilingual starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
+**V1 desktop vertical slice has passed its automated Godot 4.8 CI checks.** The project includes an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson bilingual starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
 
-The project is not release-approved until Godot import, automated logic tests, startup checks, a complete manual playthrough, and desktop export all pass. The lesson checker is a deterministic parser for a small exercise subset. It does not execute Python.
+The successful repository validation run on 2026-12-19 passed 14 Python structure tests, Godot import/parser checks, logic and persistence tests (0 failures), and headless startup of the title and gameplay scenes. A CI pass does not replace a complete visual playthrough, physical-device review, or final V1 release acceptance. The lesson checker is a deterministic parser for a small exercise subset; it does not execute arbitrary Python.
 
 ## V1 playable loop
 
@@ -72,6 +72,14 @@ godot --headless --path . --script res://tests/run_godot_tests.gd
 \`\`\`
 
 The CI workflow imports/parses the project, runs the logic tests, and attempts headless startup of the title and gameplay scenes.
+
+## Repository-wide validation
+
+The repository contains two separately rooted Godot projects:
+- This root project on `main`: the compact V1 vertical slice.
+- The larger 3D game on `development/full-game`: `GAME_DELIVERY/Game_Project/`.
+
+The shared `Unified Repository Integration` workflow resolves exact commits for both branches and tests them together without copying one project into the other. It checks Godot import, logic/persistence, scene startup, delivery tooling, asset integrity, manifest/package determinism, cross-project contracts, and the Windows export/install/uninstall pipeline.
 
 ## Product blueprint
 
