@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 import uuid
@@ -176,6 +177,24 @@ class ProjectManifestTests(unittest.TestCase):
                 )
             )
 
+
+
+    def test_project_manifest_schema_path_pattern_blocks_traversal(self) -> None:
+        schema = json.loads(
+            (SCHEMA_DIR / "project-manifest.schema.json").read_text(encoding="utf-8")
+        )
+        patterns = [
+            schema["properties"]["entry_point"]["pattern"],
+            schema["properties"]["files"]["items"]["pattern"],
+            schema["properties"]["dependencies"]["properties"]["manifest"]["pattern"],
+            schema["properties"]["dependencies"]["properties"]["lockfile"]["pattern"],
+        ]
+        for pattern in patterns:
+            with self.subTest(pattern=pattern):
+                self.assertIsNotNone(re.fullmatch(pattern, "src/main.py"))
+                for unsafe in ("../outside.py", r"..\\outside.py", "folder//file.py", "folder/file:stream"):
+                    with self.subTest(unsafe=unsafe):
+                        self.assertIsNone(re.fullmatch(pattern, unsafe))
 
 class LanguageAdapterTests(unittest.TestCase):
     def make_adapter(self, **overrides):
