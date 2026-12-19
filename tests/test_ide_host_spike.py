@@ -63,6 +63,9 @@ class IdeHostSpikeTests(unittest.TestCase):
         self.assertTrue(dependencies)
         self.assertTrue(all(version == "1.78.0" for version in dependencies.values()))
         self.assertEqual(manifest["devDependencies"]["@theia/cli"], "1.78.0")
+        npmrc = (SPIKE_ROOT / "theia" / ".npmrc").read_text(encoding="utf-8")
+        self.assertIn("engine-strict=true", npmrc)
+        self.assertIn("save-exact=true", npmrc)
         self.assertTrue(
             manifest["theia"]["frontend"]["config"]["preferences"][
                 "security.workspace.trust.enabled"
