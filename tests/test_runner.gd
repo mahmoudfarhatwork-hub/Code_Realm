@@ -116,6 +116,23 @@ func _run() -> void:
 			start_challenge.pressed.emit()
 			_check(game_ui.is_lesson_visible(), "starting the mentor challenge opens the first-world lesson")
 		game_ui.show_hud()
+		game_ui.show_pause()
+		_check(game_ui.is_pause_visible(), "Escape pause flow has a dedicated pause screen")
+		var pause_settings := game_ui.find_child("PauseSettings", true, false) as Button
+		_check(pause_settings != null, "pause screen provides a settings action")
+		if pause_settings != null:
+			pause_settings.pressed.emit()
+			_check(game_ui.is_settings_visible(), "pause settings opens the settings screen")
+			var settings_back := game_ui.find_child("SettingsBack", true, false) as Button
+			_check(settings_back != null, "settings screen provides a back action")
+			if settings_back != null:
+				settings_back.pressed.emit()
+				_check(game_ui.is_pause_visible(), "settings back returns to pause instead of the main menu")
+		var pause_resume := game_ui.find_child("PauseResume", true, false) as Button
+		_check(pause_resume != null, "pause screen provides a resume action")
+		if pause_resume != null:
+			pause_resume.pressed.emit()
+			_check(game_ui.is_hud_visible(), "resume action restores the gameplay HUD")
 	var python_lab := app.find_child("PythonLab", true, false)
 	_check(python_lab != null and python_lab is CanvasLayer, "Python foundations lab is connected to the unified game UI")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
