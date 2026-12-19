@@ -320,12 +320,12 @@ func _add_mentor(world_id: int) -> void:
 	sensor.body_entered.connect(func(body: Node3D):
 		if body == player:
 			_mentor_close = true
-			ui.set_status("اضغط E للتحدث إلى المرشد وبدء التحدي.")
+			ui.set_status(_localized("mentor_interaction_hint", "اضغط E للتحدث إلى المرشد وبدء المهمة."))
 	)
 	sensor.body_exited.connect(func(body: Node3D):
 		if body == player:
 			_mentor_close = false
-			ui.set_status("WASD للحركة • Space للقفز • E للتفاعل • M للخريطة")
+			ui.set_status(_localized("controls_hint", "WASD للحركة • Space للقفز • E للتفاعل • M للخريطة"))
 	)
 	_mentor_body.add_child(sensor)
 
@@ -431,7 +431,7 @@ func _add_pickups(world_id: int) -> void:
 		mesh.material_override = mat
 		pickup.add_child(mesh)
 		pickup.collected.connect(func(item: String):
-			ui.set_status("جمعت البلورة: " + item)
+			ui.set_status(_localized("crystal_collected_prefix", "جمعت البلورة: ") + item)
 			ui.refresh(current_world_id)
 			audio.call("play_sfx", "collect")
 		)
