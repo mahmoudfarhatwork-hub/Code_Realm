@@ -16,9 +16,16 @@ var lessons: Dictionary = {}
 var current_lesson_id := ""
 var current_lesson: Dictionary = {}
 var _root: Control
+var _heading: Label
+var _close_button: Button
 var _title: Label
 var _intro: Label
+var _editor_label: Label
 var _editor: CodeEdit
+var _run_button: Button
+var _hint_button: Button
+var _next_button: Button
+var _note: Label
 var _output: Label
 var _hint: Label
 var _lesson_buttons: Array[Button] = []
@@ -67,15 +74,15 @@ func _build_ui() -> void:
 
 	var header := HBoxContainer.new()
 	column.add_child(header)
-	var heading := Label.new()
-	heading.text = "Python Foundations Lab"
-	heading.add_theme_font_size_override("font_size", 28)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(heading)
-	var close_button := Button.new()
-	close_button.text = "Close / إغلاق"
-	close_button.pressed.connect(close_lab)
-	header.add_child(close_button)
+	_heading = Label.new()
+	_heading.name = "PythonLabHeading"
+	_heading.add_theme_font_size_override("font_size", 28)
+	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_heading)
+	_close_button = Button.new()
+	_close_button.name = "PythonLabClose"
+	_close_button.pressed.connect(close_lab)
+	header.add_child(_close_button)
 
 	var lesson_row := HBoxContainer.new()
 	lesson_row.add_theme_constant_override("separation", 8)
@@ -83,7 +90,7 @@ func _build_ui() -> void:
 	for index in LESSON_ORDER.size():
 		var lesson_id := LESSON_ORDER[index]
 		var button := Button.new()
-		button.text = "Lesson %d" % (index + 1)
+		button.name = "PythonLessonButton_%02d" % (index + 1)
 		button.custom_minimum_size = Vector2(140, 42)
 		button.pressed.connect(_select_lesson.bind(lesson_id))
 		lesson_row.add_child(button)
@@ -98,9 +105,9 @@ func _build_ui() -> void:
 	_intro.custom_minimum_size.y = 58
 	column.add_child(_intro)
 
-	var editor_label := Label.new()
-	editor_label.text = "Code editor / محرر الكود"
-	column.add_child(editor_label)
+	_editor_label = Label.new()
+	_editor_label.name = "PythonLabEditorLabel"
+	column.add_child(_editor_label)
 
 	_editor = CodeEdit.new()
 	_editor.custom_minimum_size = Vector2(0, 300)
@@ -121,21 +128,21 @@ func _build_ui() -> void:
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 10)
 	column.add_child(controls)
-	var run_button := Button.new()
-	run_button.text = "Check exercise / تحقق"
-	run_button.custom_minimum_size = Vector2(180, 44)
-	run_button.pressed.connect(_run_exercise)
-	controls.add_child(run_button)
-	var hint_button := Button.new()
-	hint_button.text = "Hint / تلميح"
-	hint_button.custom_minimum_size = Vector2(130, 44)
-	hint_button.pressed.connect(_show_hint)
-	controls.add_child(hint_button)
-	var next_button := Button.new()
-	next_button.text = "Next lesson / الدرس التالي"
-	next_button.custom_minimum_size = Vector2(200, 44)
-	next_button.pressed.connect(_open_next_lesson)
-	controls.add_child(next_button)
+	_run_button = Button.new()
+	_run_button.name = "PythonLabRun"
+	_run_button.custom_minimum_size = Vector2(180, 44)
+	_run_button.pressed.connect(_run_exercise)
+	controls.add_child(_run_button)
+	_hint_button = Button.new()
+	_hint_button.name = "PythonLabHint"
+	_hint_button.custom_minimum_size = Vector2(130, 44)
+	_hint_button.pressed.connect(_show_hint)
+	controls.add_child(_hint_button)
+	_next_button = Button.new()
+	_next_button.name = "PythonLabNextLesson"
+	_next_button.custom_minimum_size = Vector2(200, 44)
+	_next_button.pressed.connect(_open_next_lesson)
+	controls.add_child(_next_button)
 
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -146,11 +153,11 @@ func _build_ui() -> void:
 	_output.add_theme_color_override("font_color", Color("#f4d27c"))
 	column.add_child(_output)
 
-	var note := Label.new()
-	note.text = "Starter exercises use a restricted checker, not a full Python interpreter. The full runtime and terminal are a separate integration milestone.\nالتدريبات الحالية تستخدم مدققًا محدودًا وليست مفسر Python كاملًا. المفسر والطرفية الحقيقيان مرحلة تطوير مستقلة."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_color_override("font_color", Color("#9fb5d1"))
-	column.add_child(note)
+	_note = Label.new()
+	_note.name = "PythonLabRuntimeNotice"
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_color_override("font_color", Color("#9fb5d1"))
+	column.add_child(_note)
 
 	_apply_language()
 
@@ -175,6 +182,14 @@ func _apply_language() -> void:
 	_root.layout_direction = Control.LAYOUT_DIRECTION_RTL if is_arabic else Control.LAYOUT_DIRECTION_LTR
 	_editor.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_editor.text_direction = Control.TEXT_DIRECTION_LTR
+	_heading.text = "مختبر أساسيات Python" if is_arabic else "Python Foundations Lab"
+	_close_button.text = "إغلاق" if is_arabic else "Close"
+	_editor_label.text = "محرر الكود (اتجاه الكتابة من اليسار إلى اليمين)" if is_arabic else "Code editor (left-to-right)"
+	_run_button.text = "تحقق من التمرين" if is_arabic else "Check exercise"
+	_hint_button.text = "تلميح" if is_arabic else "Hint"
+	_next_button.text = "الدرس التالي" if is_arabic else "Next lesson"
+	_note.text = "هذه التدريبات تستخدم مدققًا محدودًا؛ لا تشغّل مفسر Python حقيقيًا ولا تنفذ أي كود عام. المفسر والطرفية وبيئة المشاريع الحقيقية مرحلة منفصلة." if is_arabic else "These exercises use a restricted checker; they do not run a real Python interpreter or execute arbitrary code. The full interpreter, terminal, and project environment are a separate milestone."
+	_refresh_lesson_buttons()
 
 func _can_open_lesson(lesson_id: String) -> bool:
 	if ProgressStore.completed_python_lessons.has(lesson_id):
@@ -206,32 +221,39 @@ func _select_lesson(lesson_id: String) -> void:
 	_refresh_lesson_buttons()
 
 func _refresh_lesson_buttons() -> void:
+	var is_arabic := ProgressStore.language == "ar"
 	for index in _lesson_buttons.size():
 		var lesson_id := LESSON_ORDER[index]
 		var completed := ProgressStore.completed_python_lessons.has(lesson_id)
 		_lesson_buttons[index].disabled = not _can_open_lesson(lesson_id)
 		var state := " ✓" if completed else ""
-		_lesson_buttons[index].text = "Lesson %d%s" % [index + 1, state]
+		var lesson_label := "الدرس %d%s" % [index + 1, state] if is_arabic else "Lesson %d%s" % [index + 1, state]
+		_lesson_buttons[index].text = lesson_label
 
 func _run_exercise() -> void:
 	if current_lesson.is_empty():
 		return
 	var exercise_type := String(current_lesson.get("exercise_type", ""))
-	var evaluation: Dictionary = LessonValidator.evaluate(_editor.text, exercise_type)
+	var evaluation: Dictionary = LessonValidator.evaluate(_editor.text, exercise_type, ProgressStore.language)
+	var is_arabic := ProgressStore.language == "ar"
 	if not bool(evaluation.get("success", false)):
-		_output.text = String(evaluation.get("message", "The exercise did not pass."))
+		_output.text = String(evaluation.get("message", "لم يجتز التمرين." if is_arabic else "The exercise did not pass."))
 		return
 	var translations: Dictionary = current_lesson.get("translations", {})
 	var localized: Dictionary = translations.get(ProgressStore.language, translations.get("en", {}))
 	var expected_output := String(localized.get("expected_output", current_lesson.get("expected_output", "")))
 	var actual_output := String(evaluation.get("output", ""))
 	if actual_output != expected_output:
-		_output.text = "Expected: %s\nActual: %s" % [expected_output, actual_output]
+		_output.text = ("المتوقع: %s\nالناتج: %s" if is_arabic else "Expected: %s\nActual: %s") % [expected_output, actual_output]
 		return
+	var already_completed := ProgressStore.completed_python_lessons.has(current_lesson_id)
 	if not ProgressStore.complete_python_lesson(current_lesson_id):
-		_output.text = "The answer passed, but progress could not be saved. / تعذر حفظ التقدم."
+		_output.text = "اجتازت الإجابة التحقق، لكن تعذر حفظ التقدم." if is_arabic else "The answer passed, but progress could not be saved."
 		return
-	_output.text = "✓ Correct. Progress saved. +1 star, +5 gems.\nإجابة صحيحة، تم حفظ التقدم."
+	if already_completed:
+		_output.text = "✓ إجابة صحيحة. هذا الدرس مكتمل بالفعل؛ لا توجد مكافآت إضافية." if is_arabic else "✓ Correct. This lesson is already complete; no additional rewards were granted."
+	else:
+		_output.text = "✓ إجابة صحيحة. تم حفظ التقدم: +50 XP، +1 نجمة، +5 جواهر." if is_arabic else "✓ Correct. Progress saved: +50 XP, +1 star, +5 gems."
 	_refresh_lesson_buttons()
 
 func _show_hint() -> void:
@@ -244,6 +266,6 @@ func _show_hint() -> void:
 func _open_next_lesson() -> void:
 	var next_id := _next_available_lesson_id()
 	if next_id.is_empty():
-		_output.text = "All Python foundation exercises are complete.\nاكتملت تدريبات أساسيات Python."
+		_output.text = "اكتملت كل تدريبات أساسيات Python." if ProgressStore.language == "ar" else "All Python foundation exercises are complete."
 		return
 	_select_lesson(next_id)
