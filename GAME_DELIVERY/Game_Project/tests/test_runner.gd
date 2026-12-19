@@ -107,9 +107,12 @@ func _run() -> void:
 	var enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
 	if enemy != null and player != null:
 		var health_before := player.health
-		enemy.global_position = player.global_position
-		await physics_frame
-		_check(player.health == health_before - 1, "enemy damages player on its tested contact cooldown")
+		enemy.target = player
+		enemy.global_position = player.global_position + Vector3(0.45, 0.0, 0.0)
+		var attack_applied: bool = enemy.try_attack_target()
+		_check(attack_applied and player.health == health_before - 1, "enemy damages its assigned player target inside attack range")
+		var cooldown_blocked: bool = not enemy.try_attack_target() and player.health == health_before - 1
+		_check(cooldown_blocked, "enemy attack cooldown prevents an immediate duplicate hit")
 		player.health = health_before
 		enemy.position = Vector3(6.0, 0.1, 5.8)
 	_check(app.find_child("MentorNPC", true, false) is NPCNavigation, "runtime creates a navigation-driven mentor")
