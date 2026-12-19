@@ -579,9 +579,13 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 	if not bool(result.ok):
 		audio.call("play_sfx", "error")
 		return
+	var already_completed := ProgressStore.completed_worlds.has(world_id)
 	if not ProgressStore.complete_world(world_id, int(result.stars)):
 		ui.set_lesson_feedback(_localized("lesson_progress_save_failed", "تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى."), false)
 		audio.call("play_sfx", "error")
+		return
+	if already_completed:
+		ui.set_lesson_feedback(_localized("challenge_already_completed", "Challenge completed again. No additional rewards were granted."), true)
 		return
 	_lesson_submission_pending = true
 	var submission_sequence := _lesson_submission_sequence
