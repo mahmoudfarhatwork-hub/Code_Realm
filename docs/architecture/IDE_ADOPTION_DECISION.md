@@ -4,6 +4,7 @@
 - **Date:** 2026-12-19
 - **Decision gate:** P1 IDE host spike.
 - **Scope:** Windows desktop first. Mobile uses a separate host adapter later.
+- **Stable version pins reviewed:** Theia v1.78.0 and Godot WRY v1.0.2.
 
 ## 1. Decision
 
@@ -34,6 +35,8 @@ This is a technical candidate, not a claim that the components have already been
 The Theia Platform is designed for both browser and desktop applications. Its architecture separates a browser-rendered frontend from a Node.js backend, communicating through JSON-RPC over WebSockets or HTTP. This allows Code Realm to host a custom browser-based Theia frontend while supervising the backend as a separate local process.
 
 The Theia IDE product repository is a useful reference and packaging template, but the P1 spike should begin with a **custom minimal Theia browser application**, not blindly bundle the entire stock IDE and every extension.
+
+Version baseline (reviewed 2026-12-19): use **Theia v1.78.0** as the stable browser-IDE baseline (released 2026-12-11); do not build against the moving `next` channel. Use **Godot WRY v1.0.2** for the Windows host spike. Its release archive SHA-256 is `706b407aca47df0626df26997a3e825a49c91985a199cead3d0b75d35fca783c`. The spike launcher pins and verifies this archive before extraction.
 
 Theia is not a language runtime:
 - It does not automatically bundle Python, Java, C/C++, .NET, Node.js, PHP, Go, Rust, or their build tools.
@@ -85,20 +88,33 @@ Godot game process (trusted)
 
 ## 7. Disposable P1 spike
 
-The prototype must live outside the production game's scenes and runtime. It should:
+The prototype must live outside the production game's scenes and runtime. It is split into two gates so a WebView problem is not confused with a Theia problem.
 
-1. Start a minimal Theia browser app with a local Node.js backend.
-2. Create a Godot 4.8 test shell that hosts the frontend through Godot WRY.
-3. Prove same-window entry/exit and full-window WebView behavior.
-4. Test keyboard focus, mouse wheel, modifiers, resize, high-DPI behavior, fullscreen, and close/reopen.
-5. Prove bidirectional JSON messaging between Godot and the web UI.
-6. Open, edit, save, close, and reopen a multi-file workspace.
-7. Test editor LSP diagnostics using a language server, while keeping terminal/run/debug actions disabled.
-8. Validate that the local backend is loopback-only and that invalid session tokens, origins, messages, and paths are rejected.
-9. Confirm backend and child-process teardown on normal close, crash, and forced termination.
-10. Package the spike on Windows and test on a clean profile with no manually preconfigured WebView2 data directory.
-11. Record installed size, startup time, idle/active memory, CPU, and input latency.
-12. Review the licenses and notices of Theia, WRY, WebView2, language tooling, and every bundled extension.
+### Stage A — native WebView and bridge proof
+
+The source scaffold is in `spikes/ide_host/`. Its launcher creates a fresh temporary Godot 4.8 project outside the repository, downloads the pinned WRY v1.0.2 release archive, verifies the SHA-256, and opens a local HTML page. The `spikes/.gdignore` marker keeps the spike source outside the production Godot resource tree.
+
+Stage A must:
+1. Open the WebView inside the temporary Godot window.
+2. Load the local page without network access.
+3. Prove JavaScript-to-GDScript and GDScript-to-JavaScript JSON messaging.
+4. Test focus, keyboard, mouse, wheel, clipboard, resize, high-DPI, and close/reopen.
+5. Confirm the main game project, save data, and export remain untouched.
+
+The scaffold is prepared but has **not yet been run in a Windows desktop session**. Automated source checks do not prove the native overlay works visually.
+
+### Stage B — Theia frontend proof
+
+Only after Stage A passes:
+1. Start a minimal Theia v1.78.0 browser app with a local Node.js backend.
+2. Load the Theia frontend through the same WRY host.
+3. Open, edit, save, close, and reopen a multi-file workspace.
+4. Test editor LSP diagnostics using a language server, while keeping terminal/run/debug actions disabled.
+5. Validate that the local backend is loopback-only and that invalid session tokens, origins, messages, and paths are rejected.
+6. Confirm backend and child-process teardown on normal close, crash, and forced termination.
+7. Package the spike on Windows and test on a clean profile with WebView2.
+8. Record installed size, startup time, idle/active memory, CPU, and input latency.
+9. Review the licenses and notices of Theia, WRY, WebView2, language tooling, and every bundled extension.
 
 The first UI proof must not execute learner-supplied code. A separate harmless worker lifecycle proof may be used for process supervision, but execution isolation is a later security gate.
 
@@ -125,7 +141,7 @@ Theia + WRY may be adopted for the Windows IDE only if:
 - **NO-GO for Theia:** use Monaco with the same WRY/companion host, while continuing to reuse LSP, DAP, and actual runtime tools.
 - **NO-GO for WRY:** evaluate gdCEF or a companion window; do not use godot-webview under its current embedded-use terms.
 
-## 10. References
+## 11. References
 
 - Theia architecture: https://theia-ide.org/docs/architecture/
 - Theia browser application composition: https://theia-ide.org/docs/composing_applications/
