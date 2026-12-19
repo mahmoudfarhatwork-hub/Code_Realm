@@ -19,10 +19,14 @@ A single-project, desktop-first, single-player 3D programming-learning RPG. The 
 - [ ] First-clear result screen shows the exact XP, star, and gem rewards.
 - [ ] Replaying a completed challenge shows completion feedback without displaying or granting new rewards.
 - [ ] HUD shows current level and progress to the next level in Arabic and English, including a visual XP bar.
-- [ ] Version-one local saves migrate to version two without losing progress or preferences; the original file is retained as a backup.
+- [ ] Version-one and version-two local saves migrate to version three without losing progress, XP, rewards, or preferences; the original file is retained as a backup.
 
 ## Python foundations acceptance
 
+- [ ] The first mentor interaction starts a persisted Logic Beacon quest.
+- [ ] Completing the first-world challenge completes the quest once and grants +100 bonus XP plus the unique Logic Beacon Badge.
+- [ ] HUD and mentor dialogue show not-started, active, and completed quest states in Arabic and English.
+- [ ] Replaying the first-world challenge cannot repeat the quest reward.
 - [ ] The main menu and in-game HUD both open the Python Foundations Lab.
 - [ ] Three bilingual lessons load with ordered prerequisites.
 - [ ] Lesson 1 checks a string print statement.
