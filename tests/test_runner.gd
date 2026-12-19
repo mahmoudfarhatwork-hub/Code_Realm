@@ -121,6 +121,31 @@ func _run() -> void:
 	var game_ui: Node = app.find_child("GameUI", true, false)
 	_check(game_ui != null, "runtime creates the named game UI")
 	if game_ui != null:
+		var tutorial_snapshot: Dictionary = _progress.call("to_save_data").duplicate(true)
+		var original_tutorial_save_override := String(_progress.get("save_path_override"))
+		var tutorial_test_path := "user://code_realm_tutorial_ui_%d.json" % Time.get_ticks_usec()
+		_progress.set("save_path_override", tutorial_test_path)
+		var tutorial_profile: Dictionary = tutorial_snapshot.duplicate(true)
+		tutorial_profile["tutorial_seen"] = false
+		_check(bool(_progress.call("load_from_data", tutorial_profile)), "tutorial flow starts with an isolated first-run profile")
+		app.call("_on_start")
+		_check(bool(game_ui.call("is_tutorial_visible")), "new profile opens the tutorial before gameplay")
+		var player_node: Node = app.get("player")
+		_check(player_node != null and not bool(player_node.get("can_control")), "player controls remain disabled during the tutorial")
+		var tutorial_continue := game_ui.find_child("TutorialContinue", true, false) as Button
+		_check(tutorial_continue != null, "tutorial provides an explicit continue action")
+		if tutorial_continue != null:
+			tutorial_continue.pressed.emit()
+		_check(bool(_progress.get("tutorial_seen")) and bool(game_ui.call("is_hud_visible")), "tutorial completion saves the first-run flag and opens the HUD")
+		_check(player_node != null and bool(player_node.get("can_control")), "tutorial completion re-enables player movement")
+		_check(bool(_progress.call("load_from_data", tutorial_snapshot)), "tutorial UI test restores the original shared profile")
+		_progress.set("save_path_override", original_tutorial_save_override)
+		for tutorial_path in [tutorial_test_path, tutorial_test_path + ".tmp", tutorial_test_path + ".bak"]:
+			if FileAccess.file_exists(tutorial_path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(tutorial_path))
+		game_ui.call("show_menu")
+		if player_node != null:
+			player_node.call("set_enabled", false)
 		var python_lab_node: Node = app.find_child("PythonLab", true, false)
 		var menu_lab_button := game_ui.find_child("MenuPythonLabButton", true, false) as Button
 		_check(python_lab_node != null and menu_lab_button != null, "Python Lab can be opened from the main menu")
