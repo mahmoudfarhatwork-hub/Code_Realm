@@ -13,6 +13,8 @@ if str(ROOT) not in sys.path:
 
 from scripts.platform_contracts import (  # noqa: E402
     MAX_MESSAGE_BYTES,
+    validate_language_adapter,
+    validate_project_manifest,
     validate_relative_workspace_path,
     validate_worker_message,
 )
@@ -111,6 +113,165 @@ class WorkerMessageTests(unittest.TestCase):
         message = self.make_message(payload={"data": "x" * MAX_MESSAGE_BYTES})
         with self.assertRaises(ValueError):
             validate_worker_message(message)
+
+
+
+class ProjectManifestTests(unittest.TestCase):
+    def make_manifest(self, **overrides):
+        manifest = {
+            "schema_version": 1,
+            "project_id": str(uuid.uuid4()),
+            "name": "Python Starter",
+            "language_id": "python",
+            "runtime_profile_id": "python.cpython-3-14",
+            "entry_point": "src/main.py",
+            "files": ["src/main.py", "src/helpers.py"],
+            "dependencies": {
+                "manifest": "requirements.txt",
+                "lockfile": "requirements.lock",
+            },
+            "curriculum_ref": {
+                "path_id": "programming.python",
+                "content_version": "1.0",
+                "lesson_id": "lesson_01",
+            },
+            "created_by_app_version": "0.1.0",
+        }
+        manifest.update(overrides)
+        return manifest
+
+    def test_accepts_a_valid_project_manifest(self) -> None:
+        manifest = self.make_manifest()
+        self.assertEqual(validate_project_manifest(manifest), manifest)
+
+    def test_rejects_unknown_fields_and_invalid_language_ids(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(extra="not allowed"))
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(language_id="Python 3"))
+
+    def test_entry_point_must_belong_to_the_project_file_set(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(
+                self.make_manifest(entry_point="src/missing.py")
+            )
+
+    def test_rejects_duplicate_files_and_path_traversal(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(
+                self.make_manifest(files=["src/main.py", "src/main.py"])
+            )
+        with self.assertRaises(ValueError):
+            validate_project_manifest(
+                self.make_manifest(files=["src/main.py", "../outside.py"])
+            )
+
+    def test_rejects_invalid_project_identity_and_dependency_paths(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_project_manifest(self.make_manifest(project_id="bad-id"))
+        with self.assertRaises(ValueError):
+            validate_project_manifest(
+                self.make_manifest(
+                    dependencies={"manifest": r"C:\\Users\\student\\requirements.txt"}
+                )
+            )
+
+
+class LanguageAdapterTests(unittest.TestCase):
+    def make_adapter(self, **overrides):
+        adapter = {
+            "schema_version": 1,
+            "adapter_id": "python.cpython",
+            "language_id": "python",
+            "display_name": "Python",
+            "adapter_api_version": 1,
+            "implementation_status": "mock",
+            "toolchain": {
+                "kind": "interpreter",
+                "distribution_id": "CPython",
+                "version": "3.14.0",
+                "executable_id": "python",
+                "pinned": False,
+            },
+            "capabilities": [
+                "editor.syntax",
+                "editor.language_server",
+            ],
+            "platforms": ["windows-x64"],
+            "notes": "Protocol fixture only.",
+        }
+        adapter.update(overrides)
+        return adapter
+
+    def test_accepts_a_protocol_only_mock_adapter(self) -> None:
+        adapter = self.make_adapter()
+        self.assertEqual(validate_language_adapter(adapter), adapter)
+
+    def test_rejects_mock_adapter_claiming_real_execution(self) -> None:
+        adapter = self.make_adapter(
+            capabilities=["editor.syntax", "execution.run"]
+        )
+        with self.assertRaises(ValueError):
+            validate_language_adapter(adapter)
+
+    def test_supported_adapter_requires_pinned_toolchain_digest(self) -> None:
+        adapter = self.make_adapter(
+            implementation_status="supported",
+            capabilities=["editor.syntax", "execution.run"],
+            toolchain={
+                "kind": "interpreter",
+                "distribution_id": "CPython",
+                "version": "3.14.0",
+                "executable_id": "python",
+                "pinned": True,
+            },
+        )
+        with self.assertRaises(ValueError):
+            validate_language_adapter(adapter)
+
+    def test_supported_adapter_requires_execution_capability(self) -> None:
+        adapter = self.make_adapter(
+            implementation_status="supported",
+            capabilities=["editor.syntax"],
+            toolchain={
+                "kind": "interpreter",
+                "distribution_id": "CPython",
+                "version": "3.14.0",
+                "executable_id": "python",
+                "pinned": True,
+                "sha256": "a" * 64,
+            },
+        )
+        with self.assertRaises(ValueError):
+            validate_language_adapter(adapter)
+
+    def test_accepts_supported_adapter_shape_only_with_real_toolchain_metadata(self) -> None:
+        adapter = self.make_adapter(
+            implementation_status="supported",
+            capabilities=["editor.syntax", "execution.run"],
+            toolchain={
+                "kind": "interpreter",
+                "distribution_id": "CPython",
+                "version": "3.14.0",
+                "executable_id": "python",
+                "pinned": True,
+                "sha256": "a" * 64,
+                "redistribution_license": "PSF-2.0",
+            },
+        )
+        self.assertEqual(validate_language_adapter(adapter), adapter)
+
+    def test_rejects_unknown_or_malformed_capabilities(self) -> None:
+        for capabilities in (
+            ["editor.syntax", "arbitrary.shell"],
+            ["editor.syntax", 7],
+            ["editor.syntax", "editor.syntax"],
+        ):
+            with self.subTest(capabilities=capabilities):
+                with self.assertRaises(ValueError):
+                    validate_language_adapter(
+                        self.make_adapter(capabilities=capabilities)
+                    )
 
 
 class SchemaFileTests(unittest.TestCase):
