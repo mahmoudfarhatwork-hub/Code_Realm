@@ -2,129 +2,90 @@
 
 **Learn to Code. Build Your World.**
 
-Code Realm is an Arabic-first, online 3D learning RPG designed to take players from zero programming knowledge to the ability to design, build, test, and present real software projects.
+Code Realm is an Arabic-first 3D learning RPG set in a fantasy-tech academy. It is developed as one connected experience: branded title screen, player journey, mentor interaction, a prerequisite-based lesson path, achievements, saved progression, and shared interface rules.
 
-> **Project status:** Foundation / pre-production. This repository currently contains product, curriculum, world, and technical blueprints. It does not yet contain a playable game or a production backend.
+## Current implementation status
 
-## Product at a glance
+**V1 desktop vertical slice is implemented on the open draft branch and awaits runtime verification.** The branch contains an original SVG identity and academy backdrop, procedural academy courtyard, player and mentor scenes, a three-lesson bilingual starter path, results, achievements, settings, pause menu, XP progression, and recoverable local persistence.
 
-| Area | Direction |
-|---|---|
-| Genre | Educational RPG, adventure, exploration, puzzles |
-| World | Large, explorable 3D world built progressively |
-| Visual direction | High-quality stylized / cartoon 3D |
-| Learning language | Arabic-first explanations and UI; programming syntax and technical identifiers remain in their original form |
-| First programming language | Python |
-| Engine | Godot |
-| Connectivity | Online-first product vision |
-| Business model | Free core experience with optional subscription |
-| Audience | Broad audience; learning paths and safety controls must account for different ages |
-| Initial development constraint | Zero-budget start; prefer free/open-source tooling and defer paid infrastructure until justified |
+The project is not release-approved until Godot import, automated logic tests, startup checks, a complete manual playthrough, and desktop export all pass. The lesson checker is a deterministic parser for a small exercise subset. It does not execute Python.
 
-## What players should be able to build
+## V1 playable loop
 
-Learning is organized around outcomes, not memorizing syntax. Across the full curriculum, players work toward building:
+1. Launch the branded title screen and choose a player name.
+2. Enter the academy courtyard and move with WASD.
+3. Talk to the mentor to receive the next unlocked challenge.
+4. Complete the three-step introduction: literal print output, a variable assignment and print, then integer addition.
+5. Receive 50 XP for each correct lesson. Each lesson reward is one-time and saved before the success screen is shown.
+6. Unlock the three achievement marks, pause, change language/theme/camera sensitivity, and continue from saved progress.
 
-- Websites, frontends, backends, APIs, and full-stack applications.
-- Mobile applications for Android and iOS.
-- Desktop applications, command-line tools, and developer utilities.
-- Databases, integrations, bots, scripts, and automation.
-- 2D and 3D games and game-development tools.
-- Data-processing, analytics, and introductory AI/ML projects.
-- Linux, networking, deployment, cloud, and DevOps workflows.
-- Tested, documented, maintainable software projects suitable for a public portfolio.
+## Presentation and accessibility
 
-Finishing the game is not a job guarantee and cannot make someone an expert in every technology. The intended outcome is a strong shared foundation, demonstrable project experience, and deep competence in one or more chosen specializations.
+- **Languages:** Arabic (default, RTL) and English (LTR).
+- **Themes:** dark and light palettes, applied through one shared UI theme.
+- **Fonts:** system font fallback prioritizes Noto Sans Arabic, Noto Sans, Segoe UI, Tahoma, and DejaVu Sans; code uses a monospace stack.
+- **Brand palette:** midnight navy, luminous cyan, and warm gold.
+- **Desktop controls:** WASD movement, mouse camera, Space to jump, E to interact, Escape to pause.
+- **First release target:** desktop PC. Mobile touch controls and Android export remain later platform work.
 
-## The ten learning realms
+See [ART_DIRECTION.md](docs/art/ART_DIRECTION.md) and [the V1 starter curriculum](docs/curriculum/v1-starter-path.md).
 
-1. **Foundations & Logic** — computational thinking, algorithms, problem solving, and core programming concepts.
-2. **Programming Languages** — Python first, followed by carefully sequenced language paths.
-3. **Web Kingdom** — HTML, CSS, JavaScript/TypeScript, frontend, backend, APIs, and full-stack products.
-4. **Mobile City** — mobile development, app architecture, device capabilities, and deployment.
-5. **Desktop Empire** — desktop applications, CLI tools, operating-system integration, and developer utilities.
-6. **Automation Frontier** — scripts, bots, workflows, and service integrations.
-7. **Gamecraft Realms** — 2D/3D gameplay, game architecture, physics, tools, and production.
-8. **Data & AI Lands** — SQL, data engineering, analytics, machine learning, and responsible AI.
-9. **Systems & Infrastructure** — Linux, networking, cloud concepts, containers, CI/CD, and operations.
-10. **Software Engineering Citadel** — architecture, testing, security, performance, collaboration, and maintainability.
+## Engine baseline
 
-Each realm is intended to contain regions, missions, challenges, projects, mastery checks, and optional advanced branches. The curriculum must be authored and reviewed as a coherent dependency graph before large-scale content production.
+- **Godot:** 4.8 stable.
+- **Scripting:** GDScript.
+- **Renderer:** Compatibility.
+- **External add-ons:** none required.
 
-## Core design principles
-
-- **Build real things:** every major learning segment should lead to a working artifact or explainable skill.
-- **Teach understanding:** explain why a solution works, not only what to type.
-- **Progressive challenge:** use hints, feedback, debugging, and mastery checks instead of answer-copying.
-- **Accessible Arabic-first learning:** clear Arabic instruction, with original English technical terms introduced consistently.
-- **Honest mastery:** distinguish exposure, practice, independent implementation, and verified mastery.
-- **Safe by design:** untrusted learner code must run in isolated execution environments, never inside the trusted game or API process.
-- **Online with resilience:** account and progress services should be designed for secure synchronization and graceful handling of disconnections.
-- **Evidence over claims:** features are complete only after documented tests and acceptance checks pass.
+The engine baseline is recorded in project.godot and [ADR 0002](docs/development/decisions/ADR-0002-godot-4-8-v1-baseline.md).
 
 ## Repository map
 
-```text
+\`\`\`text
 .
-├── README.md
-├── PROJECT_RULES.md
-├── CONTRIBUTING.md
-├── ROADMAP.md
-├── CHANGELOG.md
-├── .gitignore
-├── .gitattributes
-└── docs/
-    ├── vision/
-    ├── game-design/
-    ├── curriculum/
-    ├── specializations/
-    ├── world-design/
-    ├── technical/
-    ├── security/
-    ├── ui-ux/
-    ├── monetization/
-    ├── testing/
-    └── development/
-```
+├── project.godot
+├── assets/       # Original SVG brand and title-screen artwork
+├── scenes/       # Menu, academy world, player, mentor, HUD, lesson UI
+├── scripts/      # Game state, progression, save, content, gameplay, and UI
+├── data/lessons/ # Versioned bilingual lesson content (JSON)
+├── tests/        # Python structure checks and Godot logic/persistence checks
+├── .github/      # Godot CI workflow
+└── docs/         # Product, curriculum, art, and testing documents
+\`\`\`
 
-See [the roadmap](ROADMAP.md) for the proposed delivery sequence and [the documentation index](docs/README.md) for the blueprint.
+## Run locally
 
-## Development approach
+1. Install the Godot 4.8 stable editor.
+2. Import this repository folder as a Godot project.
+3. Run the project; the main scene is scenes/main_menu.tscn.
 
-The product vision describes the intended complete game. Implementation is phased so the project can start without a development budget:
+Run repository structure tests:
 
-1. Validate the product, curriculum, and technical assumptions.
-2. Build a small, testable Godot vertical slice around one complete Python learning loop.
-3. Add content and systems behind stable interfaces.
-4. Introduce online services and isolated code execution only with security, cost, and operational controls.
-5. Expand the realms using reusable content pipelines and measurable learning outcomes.
+\`\`\`bash
+python -m unittest discover -s tests -v
+\`\`\`
 
-The initial milestone is **not** a full open world. It is a verified learning experience that proves the teaching loop, game feel, accessibility, and technical foundation.
+Run Godot logic and persistence tests after importing the project:
 
-## Current technology direction
+\`\`\`bash
+godot --headless --path . --script res://tests/run_godot_tests.gd
+\`\`\`
 
-- **Game engine:** Godot. The exact engine version and renderer are to be pinned when the project build is created.
-- **Game scripting:** GDScript for engine-side logic; other languages are taught inside the learning experience as curriculum content.
-- **Backend:** provider-agnostic service architecture; choose concrete hosting and database providers only after evaluating cost, security, and operational needs.
-- **Data:** relational storage for account and progression records; object storage for appropriate user-generated artifacts and content.
-- **Code evaluation:** isolated, ephemeral execution workers with strict resource, filesystem, network, and time limits.
-- **Quality:** automated tests plus manual gameplay, accessibility, security, and learning-outcome reviews.
+The CI workflow imports/parses the project, runs the logic tests, and attempts headless startup of the title and gameplay scenes.
 
-No credentials, API keys, private learner data, or production secrets belong in this repository.
+## Product blueprint
 
-## Getting involved
+See [ROADMAP.md](ROADMAP.md), [the documentation index](docs/README.md), [PROJECT_RULES.md](PROJECT_RULES.md), and [the V1 acceptance gate](docs/testing/v1-acceptance.md).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROJECT_RULES.md](PROJECT_RULES.md) before making changes. Product decisions that affect architecture, curriculum scope, safety, or monetization should be recorded in an Architecture Decision Record (ADR) or the relevant blueprint document.
+## Explicit V1 limits
 
-## Current limitations
-
-- No playable Godot project has been added yet.
-- No backend, database, authentication, payment, or code-runner service has been implemented.
-- No curriculum is yet approved lesson-by-lesson; the curriculum document is a framework and scope map.
-- No art assets, music, fonts, or other third-party assets are included.
-- No service is claimed to be production-ready until implemented, tested, and reviewed.
+- The playable curriculum currently has three introductory lessons in one starter zone.
+- The exercise checker supports only literal string printing, one string variable plus print, and addition of two positive integers. It never executes arbitrary Python source.
+- The world uses procedural lightweight geometry and original SVG art. Final character models, animations, voice acting, and sound design remain future art tasks.
+- Arabic and English are supported; other languages are not claimed.
+- The first target is desktop PC. No Android APK or mobile-device validation is claimed.
+- No backend, accounts, cloud save, multiplayer, or payment system is implemented.
 
 ---
 
-**Status:** Blueprint initialized.  
-**Repository:** [mahmoudfarhatwork-hub/Code_Realm](https://github.com/mahmoudfarhatwork-hub/Code_Realm)
+**Status:** V1 implementation awaits Godot runtime and manual acceptance; no release tag has been created.
