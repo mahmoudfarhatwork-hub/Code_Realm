@@ -120,7 +120,8 @@ func _build_menu() -> Control:
 	_label(column, _t("subtitle", "رحلة ثلاثية الأبعاد لتعلّم البرمجة"), 22, Color(0.81, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_add_spacer(column, 8)
 	_button(column, _t("start", "ابدأ الرحلة"), func(): start_requested.emit())
-	_button(column, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
+	var menu_python_lab_button := _button(column, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
+	menu_python_lab_button.name = "MenuPythonLabButton"
 	_button(column, _t("atlas", "خريطة العوالم"), func():
 		atlas_requested.emit()
 		show_atlas()
@@ -166,7 +167,8 @@ func _build_hud() -> Control:
 	right.offset_right = 0
 	right.add_theme_constant_override("separation", 10)
 	overlay.add_child(right)
-	_button(right, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
+	var hud_python_lab_button := _button(right, _t("python_lab", "مختبر Python"), func(): python_lab_requested.emit())
+	hud_python_lab_button.name = "HudPythonLabButton"
 	_button(right, _t("atlas_m", "خريطة العوالم [M]"), func():
 		atlas_requested.emit()
 		show_atlas()
