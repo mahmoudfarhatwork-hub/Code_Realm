@@ -157,6 +157,7 @@ func _run() -> void:
 			clean_lab_profile["experience"] = 0
 			clean_lab_profile["level"] = 1
 			clean_lab_profile["inventory"] = []
+			clean_lab_profile["starter_quest_stage"] = 0
 			clean_lab_profile["language"] = "ar"
 			_progress.set("save_path_override", lab_test_path)
 			_check(bool(_progress.call("load_from_data", clean_lab_profile)), "Python Lab UI test starts from an isolated clean profile")
@@ -217,7 +218,30 @@ func _run() -> void:
 		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.value, float(int(_progress.call("xp_progress_in_level")))), "HUD XP bar displays current level progress")
 		game_ui.call("show_reward")
 		var reward_details := game_ui.find_child("RewardDetails", true, false) as Label
-		_check(reward_details != null and reward_details.text.contains("300") and reward_details.text.contains("3"), "first-clear reward screen lists XP, stars, and gems")
+		_check(reward_details != null and reward_details.text.contains("300") and reward_details.text.contains("3"), "ordinary world completion reward lists XP, stars, and gems")
+		var quest_stage_snapshot: Dictionary = _progress.call("to_save_data").duplicate(true)
+		var active_quest_profile: Dictionary = quest_stage_snapshot.duplicate(true)
+		active_quest_profile["starter_quest_stage"] = 1
+		active_quest_profile["completed_worlds"] = []
+		_check(bool(_progress.call("load_from_data", active_quest_profile)), "UI fixture can enter active starter quest state")
+		game_ui.call("refresh", 0)
+		var hud_quest := game_ui.find_child("HudStarterQuest", true, false) as Label
+		_check(hud_quest != null and hud_quest.text.contains("أكمل"), "HUD displays the active Logic Beacon objective")
+		game_ui.call("show_mentor_dialogue", 0)
+		var active_quest_objective := game_ui.find_child("MentorDialogueObjective", true, false) as Label
+		_check(active_quest_objective != null and active_quest_objective.text.contains("المهمة النشطة"), "mentor dialogue displays the current quest objective")
+		var completed_quest_profile: Dictionary = active_quest_profile.duplicate(true)
+		completed_quest_profile["starter_quest_stage"] = 2
+		completed_quest_profile["completed_worlds"] = [0]
+		completed_quest_profile["experience"] = 400
+		completed_quest_profile["level"] = 3
+		completed_quest_profile["inventory"] = ["logic_beacon_badge"]
+		_check(bool(_progress.call("load_from_data", completed_quest_profile)), "UI fixture can enter completed starter quest state")
+		game_ui.call("show_reward")
+		_check(reward_details != null and reward_details.text.contains("400") and reward_details.text.contains("Badge"), "starter quest result displays its bonus XP and unique badge")
+		game_ui.call("show_mentor_dialogue", 0)
+		_check(active_quest_objective != null and active_quest_objective.text.contains("اكتملت"), "mentor dialogue displays the completed quest state")
+		_check(bool(_progress.call("load_from_data", quest_stage_snapshot)), "quest UI test restores the original shared progression")
 		game_ui.call("show_hud")
 		game_ui.call("show_mentor_dialogue", 0)
 		var dialogue_title := game_ui.find_child("MentorDialogueTitle", true, false) as Label
@@ -465,6 +489,21 @@ func _test_xp_progression() -> void:
 	_check(bool(xp_store.complete_world(0)), "first world awards XP and persists completion")
 	_check(int(xp_store.get("experience")) == 300 and int(xp_store.get("level")) == 3, "one world award can cross multiple level thresholds")
 	_check(level_events.size() == 1 and level_events[0] == Vector2i(1, 3), "multi-level award emits one accurate level-up event")
+	var quest_path := "user://code_realm_starter_quest_test_%d.json" % Time.get_ticks_usec()
+	var quest_store := ProgressStoreScript.new()
+	quest_store.save_path_override = quest_path
+	_check(bool(quest_store.start_starter_quest()) and int(quest_store.get("starter_quest_stage")) == 1, "talking to the starter mentor starts and saves the Logic Beacon quest")
+	_check(bool(quest_store.start_starter_quest()) and int(quest_store.get("starter_quest_stage")) == 1, "reopening the mentor dialogue does not reset the active quest")
+	_check(bool(quest_store.complete_world(0)), "completing the first-world challenge completes the active quest")
+	_check(int(quest_store.get("experience")) == 400 and int(quest_store.get("starter_quest_stage")) == 2, "first-world quest awards 300 challenge XP plus 100 quest XP exactly once")
+	_check(quest_store.get("inventory").has("logic_beacon_badge"), "completing the Logic Beacon quest grants its unique badge")
+	var quest_xp := int(quest_store.get("experience"))
+	_check(bool(quest_store.complete_world(0)) and int(quest_store.get("experience")) == quest_xp, "replaying the completed world cannot duplicate the quest reward")
+	var quest_reloaded := ProgressStoreScript.new()
+	quest_reloaded.save_path_override = quest_path
+	quest_reloaded.load_game()
+	_check(int(quest_reloaded.get("starter_quest_stage")) == 2 and quest_reloaded.get("inventory").has("logic_beacon_badge"), "quest completion and unique badge survive a fresh profile reload")
+	quest_reloaded.free()
 	var world_xp := int(xp_store.get("experience"))
 	_check(bool(xp_store.complete_world(0)) and int(xp_store.get("experience")) == world_xp, "replaying a completed world cannot duplicate XP")
 	_check(bool(xp_store.complete_python_lesson("lesson_01")), "Python completion awards its XP reward")
@@ -513,7 +552,8 @@ func _test_xp_progression() -> void:
 	var migrated_data: Variant = JSON.parse_string(migrated_file.get_as_text()) if migrated_file != null else null
 	if migrated_file != null:
 		migrated_file.close()
-	_check(migrated_data is Dictionary and int(migrated_data.get("version", 0)) == 2, "legacy primary file is upgraded to save schema version two")
+	_check(migrated_data is Dictionary and int(migrated_data.get("version", 0)) == 3, "legacy primary file is upgraded to save schema version three")
+	_check(int(migrated_data.get("starter_quest_stage", -1)) == 2, "legacy completed first world migrates as a completed starter quest without re-awarding XP")
 	_check(FileAccess.file_exists(legacy_path + ".bak"), "version-one source is retained as a backup after migration")
 	var legacy_backup := FileAccess.open(legacy_path + ".bak", FileAccess.READ)
 	var legacy_backup_data: Variant = JSON.parse_string(legacy_backup.get_as_text()) if legacy_backup != null else null
@@ -538,13 +578,34 @@ func _test_xp_progression() -> void:
 	var fallback_primary_data: Variant = JSON.parse_string(fallback_primary_file.get_as_text()) if fallback_primary_file != null else null
 	if fallback_primary_file != null:
 		fallback_primary_file.close()
-	_check(fallback_primary_data is Dictionary and int(fallback_primary_data.get("version", 0)) == 2, "recovered backup is migrated to version two")
+	_check(fallback_primary_data is Dictionary and int(fallback_primary_data.get("version", 0)) == 3, "recovered backup is migrated to version three")
 	var fallback_backup_file := FileAccess.open(fallback_path + ".bak", FileAccess.READ)
 	var fallback_backup_data: Variant = JSON.parse_string(fallback_backup_file.get_as_text()) if fallback_backup_file != null else null
 	if fallback_backup_file != null:
 		fallback_backup_file.close()
 	_check(fallback_backup_data is Dictionary and int(fallback_backup_data.get("version", 0)) == 1, "recovered legacy backup remains preserved after migration")
+	var version_two_path := "user://code_realm_v2_migration_test_%d.json" % Time.get_ticks_usec()
+	var version_two_data: Dictionary = xp_store.call("to_save_data").duplicate(true)
+	version_two_data["version"] = 2
+	version_two_data.erase("starter_quest_stage")
+	var version_two_file := FileAccess.open(version_two_path, FileAccess.WRITE)
+	if version_two_file != null:
+		version_two_file.store_string(JSON.stringify(version_two_data))
+		version_two_file.close()
+	var migrated_v2 := ProgressStoreScript.new()
+	migrated_v2.save_path_override = version_two_path
+	migrated_v2.load_game()
+	_check(int(migrated_v2.get("experience")) == int(version_two_data.experience) and int(migrated_v2.get("level")) == int(version_two_data.level), "version-two save migration preserves existing XP and level")
+	_check(int(migrated_v2.get("starter_quest_stage")) == 2, "version-two save migration infers completed starter quest from existing world completion")
+	var migrated_v2_file := FileAccess.open(version_two_path, FileAccess.READ)
+	var migrated_v2_data: Variant = JSON.parse_string(migrated_v2_file.get_as_text()) if migrated_v2_file != null else null
+	if migrated_v2_file != null:
+		migrated_v2_file.close()
+	_check(migrated_v2_data is Dictionary and int(migrated_v2_data.get("version", 0)) == 3, "version-two primary file is upgraded to version three")
 
+	for path in [version_two_path, version_two_path + ".tmp", version_two_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	for path in [fallback_path, fallback_path + ".tmp", fallback_path + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -555,6 +616,8 @@ func _test_xp_progression() -> void:
 	restored_xp.free()
 	migrated.free()
 	fallback_store.free()
+	quest_store.free()
+	migrated_v2.free()
 
 func _test_starter_dialogue_content() -> void:
 	var ui_source := FileAccess.get_file_as_string("res://scripts/game_ui.gd")
