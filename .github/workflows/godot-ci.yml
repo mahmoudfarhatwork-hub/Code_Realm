@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          timeout --signal=TERM 120s godot --headless --path . --script res://tests/run_godot_tests.gd
+          timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/run_godot_tests.gd --quit-after 1800
 
       - name: Launch title screen headlessly
         run: godot --headless --path . --quit-after 3
