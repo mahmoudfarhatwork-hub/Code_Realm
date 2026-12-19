@@ -86,7 +86,7 @@ jobs:
                           f"Expected exactly one {filename} in the verified LimboAI archive; found {len(matches)}"
                       )
                   data = archive.read(matches[0])
-                  if not data.startswith(b"\\x7fELF"):
+                  if not data.startswith(b"\x7fELF"):
                       raise SystemExit(f"{filename} is not an ELF Linux shared library")
                   target = destination / filename
                   target.write_bytes(data)
