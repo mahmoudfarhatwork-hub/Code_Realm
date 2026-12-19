@@ -26,6 +26,26 @@ The JSON Schema rejects common absolute and traversal forms, but a schema regex 
 
 A valid manifest path is a logical name only. Never use it as a host path without worker-side resolution and containment checks.
 
+## Project manifest rules
+
+The preflight validator enforces more than basic JSON shape:
+- the entry point must be one of the declared project files;
+- file paths must be workspace-relative, unique, and free of traversal/drive/UNC/alternate-stream forms;
+- optional dependency and curriculum references must have the correct object shape;
+- explicit `null` values are rejected where the schema expects an object.
+
+The JSON Schema regex is defense in depth, not the final path boundary. The worker must canonicalize each resolved path and check containment under the project workspace, including Windows junctions, symlinks, reparse points, and alternate path forms.
+
+## Language adapter lifecycle
+
+- `mock`: protocol/testing fixture only. It may advertise editor syntax or language-server capabilities but **must not claim run/build/test/REPL execution**.
+- `experimental`: an in-development adapter; not counted as a supported language.
+- `supported`: must identify a pinned real compiler/runtime distribution and version, include its SHA-256 digest, and advertise at least one real execution/build/test/REPL capability.
+
+The metadata validator does not prove that a binary is present or trustworthy. The installer/build pipeline must verify the actual downloaded/bundled binary hash, and language acceptance tests must compile/run/test real projects before the adapter is promoted to `supported`.
+
+A language with only syntax highlighting, LSP diagnostics, or a lesson answer checker is not a real supported language.
+
 ## Worker protocol
 
 - Initial Windows transport: supervised stdio or a local named pipe.
