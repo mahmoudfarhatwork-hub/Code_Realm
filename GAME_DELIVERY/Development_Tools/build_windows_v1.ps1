@@ -205,8 +205,12 @@ if (-not (Test-Path -LiteralPath $Uninstaller -PathType Leaf)) {
 if ($LASTEXITCODE -ne 0) {
     throw "Silent NSIS uninstallation failed."
 }
-if (Test-Path -LiteralPath $InstalledExe) {
-    throw "Uninstaller left CodeRealm.exe in the installation directory."
+$UninstallDeadline = (Get-Date).AddSeconds(60)
+while ((Test-Path -LiteralPath $InstalledExe -PathType Leaf -or Test-Path -LiteralPath $InstalledRuntimeDll -PathType Leaf) -and (Get-Date) -lt $UninstallDeadline) {
+    Start-Sleep -Milliseconds 500
+}
+if (Test-Path -LiteralPath $InstalledExe -PathType Leaf -or Test-Path -LiteralPath $InstalledRuntimeDll -PathType Leaf) {
+    throw "Uninstaller did not remove CodeRealm.exe and its LimboAI runtime library within 60 seconds."
 }
 if (Test-Path -LiteralPath $InstallSmokeRoot) {
     Remove-Item -LiteralPath $InstallSmokeRoot -Recurse -Force
