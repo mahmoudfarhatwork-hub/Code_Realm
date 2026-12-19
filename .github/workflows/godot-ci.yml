@@ -56,16 +56,61 @@ jobs:
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
 
       - name: Import and parse project
-        run: godot --headless --editor --path . --quit
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --editor --path . --quit 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Godot import reported script or parser errors." >&2
+            exit 1
+          fi
 
       - name: Run pure logic and persistence tests
         shell: bash
         run: |
           set -euo pipefail
-          timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/run_godot_tests.gd --quit-after 1800
+          output="$(timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/run_godot_tests.gd --quit-after 1800 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -q 'SCRIPT ERROR:' <<< "$output"; then
+            echo "Godot logic tests reported script errors." >&2
+            exit 1
+          fi
+          if ! grep -Fqx 'Code Realm logic tests: 0 failures' <<< "$output"; then
+            echo "Godot logic test summary is missing or reports failures." >&2
+            exit 1
+          fi
 
       - name: Launch title screen headlessly
-        run: godot --headless --path . --quit-after 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --path . --quit-after 3 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Title screen reported runtime errors." >&2
+            exit 1
+          fi
 
       - name: Launch gameplay scene headlessly
-        run: godot --headless --path . res://scenes/main.tscn --quit-after 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --path . res://scenes/main.tscn --quit-after 3 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Gameplay scene reported runtime errors." >&2
+            exit 1
+          fi
