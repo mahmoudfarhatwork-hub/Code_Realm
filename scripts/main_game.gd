@@ -17,6 +17,8 @@ var _world_root: Node3D
 var _portal_root: Node3D
 var _mentor_body: NPCNavigation
 var _mentor_close := false
+var _lesson_submission_pending := false
+var _lesson_submission_sequence := 0
 var _navigation_region: NavigationRegion3D
 var _world_instances: Dictionary = {}
 
@@ -511,6 +513,8 @@ func _on_world_requested(world_id: int) -> void:
 		return
 
 func _on_lesson_closed() -> void:
+	_lesson_submission_pending = false
+	_lesson_submission_sequence += 1
 	player.set_enabled(true)
 	player.set_talking(false)
 	if is_instance_valid(_mentor_body):
@@ -568,6 +572,8 @@ func _open_lesson() -> void:
 	ui.show_lesson(current_world_id)
 
 func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
+	if _lesson_submission_pending:
+		return
 	var result := LessonEngine.evaluate(world_id, steps, ProgressStore.language)
 	ui.set_lesson_feedback(String(result.message), bool(result.ok))
 	if not bool(result.ok):
@@ -577,11 +583,14 @@ func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
 		ui.set_lesson_feedback(_localized("lesson_progress_save_failed", "تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى."), false)
 		audio.call("play_sfx", "error")
 		return
+	_lesson_submission_pending = true
+	var submission_sequence := _lesson_submission_sequence
 	_update_portals()
 	player.celebrate()
 	audio.call("play_sfx", "success")
 	await get_tree().create_timer(1.2).timeout
-	if not ui.is_lesson_visible():
+	if submission_sequence != _lesson_submission_sequence or not ui.is_lesson_visible():
+		_lesson_submission_pending = false
 		return
 	ui.show_reward()
 	player.set_enabled(false)
