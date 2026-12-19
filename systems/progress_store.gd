@@ -7,9 +7,10 @@ signal level_up(previous_level: int, new_level: int)
 const SAVE_PATH := "user://code_realm_save.json"
 const TEMP_PATH := "user://code_realm_save.json.tmp"
 const BACKUP_PATH := "user://code_realm_save.json.bak"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 const MAX_EXPERIENCE := 1000000000
 const WORLD_COMPLETION_XP := 300
+const STARTER_QUEST_XP := 100
 const PYTHON_LESSON_XP := 50
 
 var unlocked_world: int = 0
@@ -20,6 +21,7 @@ var stars: int = 0
 var gems: int = 0
 var experience: int = 0
 var level: int = 1
+var starter_quest_stage: int = 0
 var inventory: Array[String] = []
 var language: String = "ar"
 var text_scale: float = 1.0
@@ -65,6 +67,19 @@ func _add_experience(amount: int) -> bool:
 	level = _level_for_xp(experience)
 	return true
 
+func start_starter_quest() -> bool:
+	if starter_quest_stage >= 1:
+		return true
+	if completed_worlds.has(0):
+		return false
+	var before := to_save_data()
+	starter_quest_stage = 1
+	if not save_game():
+		load_from_data(before)
+		return false
+	progress_changed.emit()
+	return true
+
 func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size() or world_id > unlocked_world:
 		return false
@@ -78,6 +93,13 @@ func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	if not _add_experience(WORLD_COMPLETION_XP):
 		load_from_data(before)
 		return false
+	if world_id == 0 and starter_quest_stage == 1:
+		if not _add_experience(STARTER_QUEST_XP):
+			load_from_data(before)
+			return false
+		starter_quest_stage = 2
+		if not inventory.has("logic_beacon_badge"):
+			inventory.append("logic_beacon_badge")
 	var collectible := "crystal_%02d" % world_id
 	if not inventory.has(collectible):
 		inventory.append(collectible)
@@ -184,6 +206,7 @@ func to_save_data() -> Dictionary:
 		"gems": gems,
 		"experience": experience,
 		"level": level,
+		"starter_quest_stage": starter_quest_stage,
 		"inventory": inventory.duplicate(),
 		"language": language,
 		"text_scale": text_scale,
@@ -256,6 +279,7 @@ func _reset_profile() -> void:
 	gems = 0
 	experience = 0
 	level = 1
+	starter_quest_stage = 0
 	inventory.clear()
 	language = "ar"
 	text_scale = 1.0
@@ -304,9 +328,13 @@ func load_from_data(parsed: Variant) -> bool:
 	if not _is_valid_save_data(parsed):
 		return false
 	var data: Dictionary = parsed.duplicate(true)
-	if int(data.get("version", 0)) == 1:
+	var source_version := int(data.get("version", 0))
+	if source_version == 1:
 		data["experience"] = 0
 		data["level"] = 1
+	if source_version < SAVE_VERSION:
+		var prior_completed_worlds: Array = data.get("completed_worlds", [])
+		data["starter_quest_stage"] = 2 if prior_completed_worlds.has(0) else 0
 		data["version"] = SAVE_VERSION
 	unlocked_world = clampi(int(data.get("unlocked_world", 0)), 0, GameCatalog.WORLDS.size() - 1)
 	current_world = clampi(int(data.get("current_world", 0)), 0, unlocked_world)
@@ -324,6 +352,7 @@ func load_from_data(parsed: Variant) -> bool:
 	gems = maxi(0, int(data.get("gems", 0)))
 	experience = clampi(int(data.get("experience", 0)), 0, MAX_EXPERIENCE)
 	level = _level_for_xp(experience)
+	starter_quest_stage = clampi(int(data.get("starter_quest_stage", 0)), 0, 2)
 	inventory.clear()
 	for item in data.get("inventory", []):
 		var item_id := String(item).strip_edges()
@@ -347,9 +376,10 @@ func _is_valid_save_data(value: Variant) -> bool:
 	for key in required_keys:
 		if not data.has(key):
 			return false
-	if not _is_integer_number(data.version) or not [1, SAVE_VERSION].has(int(data.version)):
+	if not _is_integer_number(data.version) or not [1, 2, SAVE_VERSION].has(int(data.version)):
 		return false
-	if int(data.version) == SAVE_VERSION:
+	var source_version := int(data.version)
+	if source_version >= 2:
 		if not data.has("experience") or not data.has("level"):
 			return false
 		if not _is_integer_number(data.experience) or not _is_integer_number(data.level):
@@ -357,6 +387,13 @@ func _is_valid_save_data(value: Variant) -> bool:
 		if int(data.experience) < 0 or int(data.experience) > MAX_EXPERIENCE:
 			return false
 		if int(data.level) != _level_for_xp(int(data.experience)):
+			return false
+	if source_version == SAVE_VERSION:
+		if not data.has("starter_quest_stage") or not _is_integer_number(data.starter_quest_stage):
+			return false
+		if int(data.starter_quest_stage) < 0 or int(data.starter_quest_stage) > 2:
+			return false
+		if int(data.starter_quest_stage) == 1 and data.completed_worlds is Array and data.completed_worlds.has(0):
 			return false
 	for key in ["current_world", "unlocked_world", "stars", "gems"]:
 		if not _is_integer_number(data[key]):
