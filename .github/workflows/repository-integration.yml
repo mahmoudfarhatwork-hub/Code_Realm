@@ -205,6 +205,7 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REF: ${{ needs.resolve-sources.outputs.dev_ref }}
+      MAIN_SOURCE_REF: ${{ needs.resolve-sources.outputs.main_ref }}
     steps:
       - name: Download exact development source snapshot
         shell: bash
@@ -231,6 +232,25 @@ jobs:
           set -euo pipefail
           python3 -m compileall -q "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools"
 
+      - name: Download exact main project snapshot for cross-branch contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$MAIN_SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
+            echo "Invalid main source SHA." >&2
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/code-realm-main-contracts.zip"
+          extract="$RUNNER_TEMP/code-realm-main-contracts"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$MAIN_SOURCE_REF" --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          mkdir -p "$RUNNER_TEMP/main-contract-project"
+          cp -a "$source_root/." "$RUNNER_TEMP/main-contract-project/"
+          echo "MAIN_CONTRACT_ROOT=$RUNNER_TEMP/main-contract-project" >> "$GITHUB_ENV"
+
       - name: Run delivery-tooling integration tests
         shell: bash
         run: |
@@ -238,6 +258,14 @@ jobs:
           python3 -m unittest discover \
             -s "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools/tests" \
             -v
+
+      - name: Verify integration contracts across both project trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools/tests/repository_contracts.py" \
+            --main-root "$MAIN_CONTRACT_ROOT" \
+            --delivery-root "$DEVELOPMENT_PROJECT_ROOT"
 
   full-game-windows:
     name: GAME_DELIVERY — Godot 4.8, LimboAI, gameplay, export, install, and uninstall
