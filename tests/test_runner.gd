@@ -319,6 +319,9 @@ func _test_python_learning_foundation() -> void:
 	restored_python_progress.free()
 
 func _test_starter_dialogue_content() -> void:
+	var ui_source := FileAccess.get_file_as_string("res://scripts/game_ui.gd")
+	var localization_regex := RegEx.new()
+	_check(localization_regex.compile('_t\\("([^"]+)"') == OK, "UI localization reference pattern compiles")
 	for language in ["ar", "en"]:
 		var path := "res://localization/ui_%s.json" % language
 		var file := FileAccess.open(path, FileAccess.READ)
@@ -330,8 +333,11 @@ func _test_starter_dialogue_content() -> void:
 		_check(parsed is Dictionary, "starter dialogue %s localization parses" % language)
 		if not (parsed is Dictionary):
 			continue
-		for key in ["mentor_dialogue_title", "mentor_dialogue_body", "mentor_dialogue_objective", "mentor_dialogue_start", "mentor_dialogue_later"]:
-			_check(parsed.has(key) and parsed[key] is String and not String(parsed[key]).strip_edges().is_empty(), "starter dialogue %s includes %s" % [language, key])
+		for key in ["mentor_dialogue_start", "mentor_dialogue_later", "python_lab", "controls_hint", "lesson_output_placeholder", "mentor_interaction_hint", "crystal_collected_prefix", "locked_world_message", "world_load_failed", "world_save_failed", "lesson_progress_save_failed", "settings_save_failed"]:
+			_check(parsed.has(key) and parsed[key] is String and not String(parsed[key]).strip_edges().is_empty(), "V1 %s localization includes %s" % [language, key])
+		for match in localization_regex.search_all(ui_source):
+			var key := match.get_string(1)
+			_check(parsed.has(key), "UI localization %s includes referenced key %s" % [language, key])
 
 func _test_disk_save_recovery() -> void:
 	var test_path := "user://code_realm_test_%d.json" % Time.get_ticks_usec()
