@@ -75,11 +75,11 @@ def load_blobs(object_ids: set[str]) -> dict[str, bytes]:
 
 
 def is_delivery_file(relative: str) -> bool:
-    if not relative.startswith("GAME_DELIVERY/"):
+    parts = relative.split("/")
+    excluded_roots = {"artifacts", "outputs", "build", "dist", ".godot", ".github"}
+    if parts[0] in excluded_roots or ".godot" in parts or "__pycache__" in parts:
         return False
-    if ".godot" in relative.split("/") or "__pycache__" in relative.split("/"):
-        return False
-    return not relative.lower().endswith(".log")
+    return not relative.lower().endswith((".log", ".tmp", ".temp"))
 
 
 entries = git_index_entries()
