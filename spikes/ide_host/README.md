@@ -40,6 +40,12 @@ When the page appears, press **Send ping** and **Request host info**. The page s
 - [ ] Closing the spike leaves the main game and its save data untouched.
 - [ ] Re-running the launcher creates a fresh temporary project and succeeds again.
 
+## Second stage — minimal Theia application
+
+A minimal Theia browser-app dependency manifest is prepared at `theia/package.json`. It pins direct Theia packages and the CLI to v1.78.0 and requires Node.js 24+. It intentionally omits terminal, task execution, debugger, VS Code extension host, and VSX registry packages.
+
+This second stage is **not started** until the WRY Stage A host is manually verified on Windows. The manifest has not been installed or built; there is no package lock yet. See [the Theia spike notes](theia/README.md).
+
 ## Known limitations
 
 - This first spike uses static local HTML, not Theia.
