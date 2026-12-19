@@ -47,20 +47,19 @@ jobs:
           main_ref=""
           dev_ref=""
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            if [[ "$PR_BASE_REF" == "main" ]]; then
-              main_ref="$PR_HEAD_SHA"
-              dev_ref="$(branch_sha "development/full-game")"
-            elif [[ "$PR_BASE_REF" == "development/full-game" ]]; then
-              dev_ref="$PR_HEAD_SHA"
-              main_ref="$(branch_sha "main")"
-            else
-              echo "Unsupported PR base branch: $PR_BASE_REF" >&2
-              exit 1
-            fi
-          elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "qa/unified-repository-validation-main" ]]; then
+            # For pull requests, test the actual GitHub merge candidate. The
+            # source branch alone contains only one of the two Godot projects.
+            main_ref="$GITHUB_SHA"
+            dev_ref="$GITHUB_SHA"
+          elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "development/full-game" ]]; then
+            # Once the integration PR is merged, both project roots live in
+            # the same repository snapshot. Test that exact snapshot twice.
+            main_ref="$GITHUB_SHA"
+            dev_ref="$GITHUB_SHA"
+          elif [[ "$REF_NAME" == "qa/unified-repository-validation-main" ]]; then
             main_ref="$GITHUB_SHA"
             dev_ref="$(branch_sha "development/full-game")"
-          elif [[ "$REF_NAME" == "development/full-game" || "$REF_NAME" == "qa/unified-repository-validation-dev" ]]; then
+          elif [[ "$REF_NAME" == "qa/unified-repository-validation-dev" ]]; then
             dev_ref="$GITHUB_SHA"
             main_ref="$(branch_sha "main")"
           else
