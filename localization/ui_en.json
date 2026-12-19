@@ -43,5 +43,9 @@
   "world_load_failed": "The world could not be loaded. Your progress was not changed.",
   "world_save_failed": "The world transition could not be saved. Returned to the previous world.",
   "lesson_progress_save_failed": "The challenge was solved, but progress could not be saved. Please try again.",
-  "settings_save_failed": "The setting could not be saved. Check available storage."
+  "settings_save_failed": "The setting could not be saved. Check available storage.",
+  "python_lab": "Python Lab",
+  "controls_hint": "WASD to move • Space to jump • E to interact • M for the map",
+  "mentor_interaction_hint": "Press E to talk to the mentor and start the mission.",
+  "crystal_collected_prefix": "Crystal collected: "
 }
