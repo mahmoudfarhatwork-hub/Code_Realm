@@ -110,6 +110,7 @@ func _build_ui() -> void:
 	column.add_child(_editor_label)
 
 	_editor = CodeEdit.new()
+	_editor.name = "PythonLabCodeEditor"
 	_editor.custom_minimum_size = Vector2(0, 300)
 	_editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
