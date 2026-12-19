@@ -24,7 +24,7 @@ class IdeHostSpikeTests(unittest.TestCase):
             launcher,
         )
         self.assertIn("Get-FileHash", launcher)
-        self.assertIn("$GodotVersionPattern = '^4\.8\.stable(?:\.|$)'", launcher)
+        self.assertIn(r"$GodotVersionPattern = '^4\.8\.stable(?:\.|$)'", launcher)
         self.assertIn("godot_wry.dll", launcher)
         self.assertIn("Invoke-WebRequest", launcher)
 
