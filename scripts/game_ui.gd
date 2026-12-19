@@ -12,6 +12,7 @@ signal atlas_requested
 signal menu_requested
 signal settings_changed(key: String, value: Variant)
 signal python_lab_requested
+signal tutorial_completed_requested
 
 var _root: Control
 var _menu: Control
@@ -410,12 +411,13 @@ func _build_tutorial() -> Control:
 	_label(column, _t("welcome", "أهلاً بك في مملكة الشيفرة!"), 30, Color(0.4, 0.87, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(column, _t("onboarding", "تحرك بـ WASD، اقفز بمفتاح Space، اقترب من بوابة واضغط E. افتح خريطة العوالم بـ M، ثم أكمل المختبر لفتح العالم التالي. اجمع البلورات لاكتساب عناصر ومكافآت."), 20, Color(0.86, 0.91, 1.0))
 	_tutorial_status = _label(column, "", 16, Color(1.0, 0.72, 0.54))
-	_button(column, _t("lets_go", "هيا نبدأ"), func():
+	var continue_button := _button(column, _t("lets_go", "هيا نبدأ"), func():
 		if ProgressStore.set_tutorial_seen(true):
-			show_hud()
+			tutorial_completed_requested.emit()
 		else:
 			set_status(_t("save_error", "تعذر حفظ التقدم"))
 	)
+	continue_button.name = "TutorialContinue"
 	return center
 
 func _build_reward() -> Control:
