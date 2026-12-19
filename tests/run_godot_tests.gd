@@ -9,6 +9,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	print("CHECKPOINT | progression")
 	_check(PROGRESSION.level_for_xp(0) == 1, "zero XP starts at level one")
 	_check(PROGRESSION.level_for_xp(99) == 1, "99 XP remains level one")
 	_check(PROGRESSION.level_for_xp(100) == 2, "100 XP advances to level two")
@@ -16,6 +17,7 @@ func _run() -> void:
 	_check(PROGRESSION.xp_into_level(125) == 25, "level progress is the remainder")
 	_check(PROGRESSION.xp_to_next_level(125) == 75, "next-level XP is correct")
 
+	print("CHECKPOINT | lesson validator")
 	var valid_answer := VALIDATOR.evaluate_single_print("print(\"Hello\")")
 	_check(valid_answer["success"] and valid_answer["output"] == "Hello", "double-quoted print is accepted")
 	var single_quote_answer := VALIDATOR.evaluate_single_print("print('Hello')")
@@ -32,6 +34,7 @@ func _run() -> void:
 	_check(not VALIDATOR.evaluate("print(7 + 4 + 1)", "integer_addition")["success"], "multiple arithmetic operators are rejected")
 	_check(not VALIDATOR.evaluate("print(7 / 0)", "integer_addition")["success"], "unsupported operators are rejected")
 
+	print("CHECKPOINT | lesson catalog")
 	var paths: Array[String] = [
 		"res://data/lessons/lesson_01.json",
 		"res://data/lessons/lesson_02.json",
@@ -51,6 +54,7 @@ func _run() -> void:
 	lesson_copy["exercise_type"] = "arbitrary_code"
 	_check(not CATALOG.validate_lesson(lesson_copy)["valid"], "unknown exercise types are rejected")
 
+	print("CHECKPOINT | save manager start")
 	_check(SAVES.is_valid_id("lesson_01"), "stable lesson IDs accept lowercase and underscore")
 	_check(not SAVES.is_valid_id("../save"), "save IDs reject path separators")
 	var test_path := "user://code_realm_ci_save.json"
@@ -75,6 +79,7 @@ func _run() -> void:
 	invalid_save["completed_lessons"] = ["../invalid"]
 	_check(not SAVES.write_save(invalid_save, test_path), "invalid completion identifiers cannot be saved")
 	_remove_test_save(test_path)
+	print("CHECKPOINT | save manager complete")
 
 	print("Code Realm logic tests: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
