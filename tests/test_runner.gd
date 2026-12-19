@@ -130,7 +130,7 @@ func _run() -> void:
 			var lab_heading := python_lab_node.find_child("PythonLabHeading", true, false) as Label
 			var expected_lab_heading := "مختبر أساسيات Python" if String(_progress.get("language")) == "ar" else "Python Foundations Lab"
 			_check(lab_heading != null and lab_heading.text == expected_lab_heading, "Python Lab heading follows the selected language")
-			var lab_editor := python_lab_node.find_child("", true, false) as CodeEdit
+			var lab_editor := python_lab_node.find_child("PythonLabCodeEditor", true, false) as CodeEdit
 			var lab_run_button := python_lab_node.find_child("PythonLabRun", true, false) as Button
 			_check(lab_run_button != null and lab_editor != null and lab_editor.text_direction == Control.TEXT_DIRECTION_LTR, "Python Lab keeps code entry left-to-right while localizing its controls")
 			python_lab_node.call("close_lab")
