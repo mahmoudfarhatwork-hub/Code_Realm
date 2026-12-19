@@ -42,11 +42,15 @@ static func text(key: String, language: String = "ar") -> String:
 static func apply_direction(control: Control, language: String) -> void:
 	var is_english := language == "en"
 	control.layout_direction = Control.LAYOUT_DIRECTION_LTR if is_english else Control.LAYOUT_DIRECTION_RTL
-	control.text_direction = Control.TEXT_DIRECTION_LTR if is_english else Control.TEXT_DIRECTION_RTL
+	var desired_text_direction := Control.TEXT_DIRECTION_LTR if is_english else Control.TEXT_DIRECTION_RTL
 	if control is CodeEdit:
 		control.layout_direction = Control.LAYOUT_DIRECTION_LTR
-		control.text_direction = Control.TEXT_DIRECTION_LTR
-	elif control is Label:
+		desired_text_direction = Control.TEXT_DIRECTION_LTR
+	for property_info in control.get_property_list():
+		if String(property_info.get("name", "")) == "text_direction":
+			control.set("text_direction", desired_text_direction)
+			break
+	if control is Label:
 		var label := control as Label
 		if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT or label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if is_english else HORIZONTAL_ALIGNMENT_RIGHT
