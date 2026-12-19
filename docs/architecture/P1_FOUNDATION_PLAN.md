@@ -1,9 +1,9 @@
 # P1 — Shared Platform Foundation Plan
 
-- **Status:** Active preparation phase; implementation work is gated by the architecture spike.
+- **Status:** Active preparation phase; implementation is gated by the architecture and host spike.
 - **Date:** 2026-12-19
 - **Base revision:** `f54bac7e31de2561ebc3b5a8d50cdb2aaaf179943aafe2e5cbbba9e8e6769ab7`
-- **Related:** [Platform architecture](PLATFORM_ARCHITECTURE.md), [IDE decision](IDE_ADOPTION_DECISION.md), [Python Workbench roadmap](../technical/PYTHON_WORKBENCH_ROADMAP.md), [release map](../roadmap/RELEASE_MAP_V1_V50.md).
+- **Related:** [Platform architecture](PLATFORM_ARCHITECTURE.md), [IDE adoption decision](IDE_ADOPTION_DECISION.md), [IDE host spike report](IDE_HOST_SPIKE_REPORT.md), [contract definitions](contracts/README.md), [Python Workbench roadmap](../technical/PYTHON_WORKBENCH_ROADMAP.md), [release map](../roadmap/RELEASE_MAP_V1_V50.md).
 
 ## 1. Why P1 comes next
 
@@ -14,154 +14,154 @@ P1 must prevent each language, learning path, and future lab from creating a sep
 ## 2. P1 objective
 
 Create one shared technical foundation that can later host:
-- real programming-language adapters;
 - one editor/workspace experience;
+- real language adapters and toolchains;
 - language servers and debug adapters;
-- project-scoped terminal and test interfaces;
+- project-scoped terminal, test, and package interfaces;
 - a replaceable local/cloud execution backend;
 - future account, content, challenge, external-connector, and lab services.
 
-P1 defines and proves interfaces. P2/V3 builds the first complete real Python workflow. P3/V4 adds additional languages with their actual compilers or runtimes.
+P1 defines the contracts and proves the host integration. V3 builds the first complete real Python workflow; V4 adds additional languages with their actual compilers or runtimes.
 
 ## 3. Scope
 
 ### Included in P1
 
-1. **IDE feasibility:** test Theia inside the Godot Windows application; compare a supervised companion window and Monaco fallback.
-2. **Workspace contract:** project identity, workspace root, file operations, language/runtime profile, manifests, dependency metadata, and persistence expectations.
-3. **Language adapter contract:** how the IDE discovers a language, requests diagnostics, runs/builds/tests, and reports structured output.
-4. **Worker protocol:** versioned request/response/event model between the trusted UI and a separate worker supervisor.
-5. **Tooling interfaces:** LSP for editor intelligence, DAP for debugger integration, and explicit terminal/test/package capabilities.
-6. **Security model:** untrusted learner-code boundary, workspace-only file access, process/resource limits, network policy, cleanup, and audit events.
-7. **Platform API contracts:** conceptual boundaries for identity, profile, progress, content, projects, challenges, lab sessions, and external connectors.
-8. **Verification harness:** tests for bridge startup/shutdown, malformed requests, workspace path restrictions, adapter discovery, and worker lifecycle.
+1. IDE framework and Godot host feasibility: custom Theia browser app + Godot WRY on Windows, with Theia Electron and Monaco alternatives.
+2. Versioned workspace/project manifest and safe relative-path rules.
+3. Language-adapter descriptor and capability contract.
+4. Worker request/event envelope and local IPC protocol.
+5. LSP/DAP, terminal, test, and package capability interfaces.
+6. Worker supervision, workspace-only file policy, process/resource controls, network policy, cleanup, and audit events.
+7. Conceptual platform API contracts for identity, profile, progress, content, projects, challenges, lab sessions, and external connectors.
+8. Verification harness for schema validity, workspace path traversal rejection, malformed worker messages, adapter discovery, and worker lifecycle.
 
 ### Explicitly not included in P1
 
-- No changes to player movement, scenes, characters, quests, art, or existing V1 gameplay.
-- No production Python interpreter integration; that belongs to P2/V3.
-- No claim that other languages are operational.
-- No live Supabase project, Google OAuth credentials, accounts, or cloud schema.
+- No changes to player movement, scenes, characters, quests, art, or current V1 gameplay.
+- No production Python interpreter integration; that belongs to V3.
+- No claim that any additional language is operational.
+- No live Supabase project, Google OAuth credentials, user accounts, or production cloud schema.
 - No external TryHackMe, Hack The Box, or CyberTalents content copying or account linking.
-- No working CTF catalogue or security lab deployment.
+- No active CTF catalogue or deployed cybersecurity labs.
 - No multiplayer, public chat, payments, or public profiles.
-- No broad dependency install or unreviewed extension marketplace.
+- No unrestricted shell, real learner-code execution, or broad unreviewed extension marketplace.
 
 ## 4. Work breakdown
 
 ### P1.0 — Repository and contract inventory
-- Confirm the unified root Godot project and current test baseline.
+- Confirm the unified root Godot project and current automated-test baseline.
 - Inventory existing local save/progression APIs and Python lesson interface.
-- Record existing data models and identify migration-sensitive fields.
-- Keep the current V1 code untouched unless a separate, independently verified blocker is found.
+- Record migration-sensitive data and interfaces that must remain compatible.
+- Keep V1 gameplay code untouched unless a separate independently verified blocker is found.
 
-**Exit:** a short inventory and list of interfaces to preserve.
+**Exit:** inventory and interface-preservation checklist.
 
-### P1.1 — IDE integration proof
-- Create a disposable spike branch or separate prototype folder.
-- Package a minimal Theia browser application.
-- Test the supported WebView2/Godot host route.
-- Measure companion-window fallback and Monaco alternative only as necessary.
-- Record exact versions, licenses, startup time, memory, package size, offline behavior, and known gaps.
+### P1.1 — IDE host feasibility
+- Build a disposable Godot 4.8 shell separate from production game scenes.
+- Build a minimal Theia browser application with pinned packages.
+- Test Godot WRY on Windows using WebView2 as the native host.
+- Verify open/close, focus, keyboard, mouse, high DPI, resize, fullscreen, and overlay behavior.
+- Measure resource use, startup time, package size, offline behavior, and licensing.
+- Keep the default Theia terminal and arbitrary task execution disabled.
 
-**Exit:** an accepted GO / CONDITIONAL GO / NO-GO decision using the checklist in `IDE_ADOPTION_DECISION.md`.
+**Exit:** GO / CONDITIONAL GO / NO-GO decision documented in [IDE adoption decision](IDE_ADOPTION_DECISION.md).
 
-### P1.2 — Workspace and project model
+### P1.2 — Workspace/project model
 Define a versioned workspace manifest with:
 - project ID and schema version;
 - project name and supported language ID;
 - runtime/toolchain profile ID;
 - workspace-relative file list;
-- entry point and build/test configuration;
-- dependency manifest/lockfile references;
-- content/lesson association where applicable.
+- entry point and build/test profile references;
+- dependency manifest and lockfile references;
+- curriculum/lesson association where applicable.
 
-All file operations must resolve under the workspace root. No arbitrary host paths are permitted by default.
+All file operations must resolve under the workspace root. No absolute host paths, parent traversal, alternate data streams, or symlink escapes are allowed by default.
 
 **Exit:** create/open/rename/save/close/reopen contract tests pass against a temporary workspace.
 
 ### P1.3 — Language adapter interface
-Define the adapter capabilities and their required/optional support:
-- discover and validate runtime;
+Define the adapter's required and optional capabilities:
+- identify and validate a real runtime/compiler;
 - provide language configuration and language-server settings;
-- run or build a project;
+- run or build projects;
 - execute tests;
 - format/lint where available;
 - attach a debugger where supported;
 - manage dependencies through a controlled package workflow;
-- report stdout, stderr, exit status, diagnostics, and structured failures.
+- report stdout, stderr, exit status, diagnostics, and structured errors.
 
-The adapter declares actual runtime/compiler identity and version. A lesson validator or code highlighter is not a language runtime.
+Every adapter declares the actual compiler/runtime identity and version. A lesson validator or code highlighter is not a language runtime.
 
-**Exit:** at least one fake/mock adapter passes the protocol conformance suite without being presented as a real language implementation.
+**Exit:** mock adapter passes protocol conformance but is explicitly labelled mock and cannot be reported as a supported language.
 
-### P1.4 — Worker protocol and supervisor design
-Use a versioned local IPC contract (named pipes or supervised stdio for the Windows desktop implementation). Do not expose an unauthenticated listening network service.
+### P1.4 — Worker protocol and supervisor
+Use a versioned local IPC contract (named pipes or supervised stdio for the Windows desktop implementation). Do not expose an unauthenticated listening TCP service.
 
-Required message classes:
-- start/stop session;
-- open/save/list workspace file;
+Message families:
+- session start/stop;
+- workspace list/read/write;
 - run/build/test request;
-- stdin input;
-- stdout/stderr/diagnostic event;
-- cancel/timeout/exit event;
-- health/version/capability handshake.
+- stdin and cancellation;
+- stdout/stderr/diagnostic/progress/exit event;
+- worker health and capability handshake.
 
-Every request has an ID, protocol version, project/session scope, bounded payload size, and explicit timeout.
+Each message has a protocol version, unique ID, bounded payload, project/session scope, and explicit timeout.
 
-**Exit:** protocol schema validation and worker lifecycle tests pass using a harmless test process.
+**Exit:** schema validation, malformed-message rejection, and worker-lifecycle tests pass with a harmless fixture process.
 
-### P1.5 — Security and resource policy
-- Keep Godot and the IDE backend trusted and separate from learner processes.
-- Start with no network access for learner code.
-- Restrict filesystem access to an assigned project workspace and required runtime files.
-- Apply OS-enforced restrictions and resource limits to every worker process tree.
-- Treat package installation/build steps and imported native components as untrusted.
-- Keep credentials, service keys, and unrelated projects outside worker access.
+### P1.5 — Security/resource policy
+- Keep Godot and the IDE backend separate from learner processes.
+- Default learner network access to denied.
+- Restrict filesystem access to a dedicated project workspace and required runtime files.
+- Apply OS-enforced identity restrictions and process/resource limits to the whole worker tree.
+- Treat package installation, build steps, native extensions, and shell commands as untrusted.
+- Keep credentials and unrelated projects outside worker access.
 - Ensure cancellation, crash recovery, and teardown remove child processes and temporary state.
 
-**Exit:** threat model and negative tests are agreed before P2 begins.
+**Exit:** threat model and negative tests are approved before V3 implementation begins.
 
 ### P1.6 — Platform contracts
-Define API shapes and ownership for identity, profile, progress, content, projects, portfolio, challenges, lab sessions, and external integrations. This is contract design only; implementation occurs at its roadmap stage.
+Define API ownership and data boundaries for identity, profile, progress, content, projects, portfolio, challenges, lab sessions, and external integrations. This is contract design only; live services are added at their roadmap stage.
 
-**Exit:** each contract specifies owner, authorization, versioning, idempotency, retention, errors, and migration approach.
+**Exit:** each contract defines owner, authorization, versioning, idempotency, privacy/retention, errors, and migration behavior.
 
-### P1.7 — P1 verification and handoff
-- Run protocol and workspace test suites.
-- Run Godot import/start smoke tests to catch accidental integration regressions.
-- Verify no learner code is executed by CI or the trusted client.
-- Review dependency licenses and version pins.
-- Produce a P1 acceptance report and implementation ADRs.
+### P1.7 — Verification and handoff
+- Run contract/schema tests.
+- Run Godot import/start smoke tests to detect accidental project regressions.
+- Confirm no learner code is executed by CI or the trusted client.
+- Review dependency licenses and pinned versions.
+- Produce P1 acceptance report and implementation ADRs.
 
-**Exit:** P1 is approved for the Python worker implementation in P2/V3.
+**Exit:** P1 approved for V3 Python Workbench implementation.
 
 ## 5. P1 acceptance criteria
 
-- [ ] The chosen IDE host route has passed its proof or a documented fallback is accepted.
-- [ ] A single workspace/project contract supports multiple language IDs.
-- [ ] The language adapter contract separates editor intelligence from actual execution.
-- [ ] The worker protocol is versioned and rejects malformed or oversized messages.
-- [ ] The worker lifecycle is fully supervised and cleanly terminates descendants.
-- [ ] File access is workspace-scoped.
-- [ ] Terminal, debugger, tests, and package management are capability interfaces rather than language-specific game code.
-- [ ] Identity/cloud/lab integration boundaries are documented without introducing production credentials or services.
-- [ ] Threat-model review and negative tests are complete.
+- [ ] IDE/host route has passed its proof or a documented fallback is accepted.
+- [ ] One workspace contract supports multiple language IDs.
+- [ ] Language adapter contract separates editor intelligence from actual execution.
+- [ ] Worker protocol is versioned and rejects malformed/oversized messages.
+- [ ] Worker lifecycle is supervised and terminates descendants.
+- [ ] File access is workspace-scoped and traversal-safe.
+- [ ] Terminal, debugger, tests, and package management are capability interfaces rather than privileged game-client code.
+- [ ] Account/cloud/lab integration boundaries are documented without production credentials or services.
+- [ ] Threat model and negative tests are complete.
 - [ ] Existing V1 automated checks remain green after any code-level P1 change.
-- [ ] A human review confirms the P1 contracts are clear enough to implement Python once and reuse for other languages.
+- [ ] Human review confirms the contracts can implement Python once and reuse the foundation for other languages.
 
 ## 6. Branch and review policy
 
-- Keep architecture preparation on `architecture/p1-platform-foundation`.
-- Keep the V1 Windows gameplay feedback queue paused until the user reports test observations.
-- Use separate feature branches for the actual IDE spike and later worker implementation.
-- Open a pull request for review; do not merge automatically.
-- If the spike needs Godot project files, put those changes in a separate, testable prototype or branch rather than mixing them into the documentation PR.
+- Architecture and contract changes stay on `architecture/p1-platform-foundation`.
+- The V1 manual trial remains pending; gameplay feedback fixes stay paused until observations are provided.
+- Keep the IDE host spike disposable and separate from production game scenes.
+- Significant implementation work gets focused PRs; do not auto-merge.
+- Do not replace or delete existing files or Git history without review.
 
-## 7. First implementation tasks after this plan
+## 7. First implementation tasks after contract review
 
-1. Build the Theia/Godot host proof.
-2. Decide GO / CONDITIONAL GO / NO-GO.
+1. Build the minimal Theia browser app and Godot WRY host proof.
+2. Decide GO / CONDITIONAL GO / NO-GO based on tests, not preference.
 3. Freeze workspace and language-adapter contracts.
-4. Implement a minimal protocol mock and lifecycle tests.
+4. Implement protocol validation and worker lifecycle tests.
 5. Begin the real Python worker only after the shared interfaces pass review.
