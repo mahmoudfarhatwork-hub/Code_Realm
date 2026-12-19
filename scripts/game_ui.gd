@@ -420,7 +420,9 @@ func _build_reward() -> Control:
 	center.add_child(panel)
 	var column := _column(panel, 18)
 	_label(column, _t("great", "أحسنت!"), 32, Color(0.54, 1.0, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
-	_label(column, _t("reward", "أنهيت تحدي هذا العالم. تمت إضافة النجوم والبلورة إلى تقدمك."), 19, Color(0.87, 0.93, 1.0))
+	_label(column, _t("reward", "أنهيت تحدي هذا العالم. تمت إضافة المكافآت إلى تقدمك."), 19, Color(0.87, 0.93, 1.0))
+	var reward_details := _label(column, _t("reward_details", "+300 خبرة • +3 نجوم • +3 جواهر"), 20, Color(0.98, 0.84, 0.43), HORIZONTAL_ALIGNMENT_CENTER)
+	reward_details.name = "RewardDetails"
 	_button(column, _t("continue", "تابع الاستكشاف"), func(): show_hud())
 	return center
 
