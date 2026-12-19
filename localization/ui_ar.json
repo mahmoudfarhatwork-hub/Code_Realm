@@ -47,5 +47,8 @@
   "python_lab": "مختبر بايثون",
   "controls_hint": "WASD للحركة • Space للقفز • E للتفاعل • M للخريطة",
   "mentor_interaction_hint": "اضغط E للتحدث إلى المرشد وبدء المهمة.",
-  "crystal_collected_prefix": "جمعت البلورة: "
+  "crystal_collected_prefix": "جمعت البلورة: ",
+  "level_short": "المستوى",
+  "xp_short": "الخبرة",
+  "level_up_message": "ارتقيت إلى المستوى %d!"
 }
