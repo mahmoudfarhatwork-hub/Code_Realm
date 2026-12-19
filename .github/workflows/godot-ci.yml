@@ -1,0 +1,116 @@
+name: Godot V1 validation
+
+on:
+  push:
+    branches:
+      - main
+      - implementation/v1-foundation-pass-1
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download exact source snapshot (SHA-256 repository compatible)
+        env:
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
+            echo "Invalid source commit identifier: $SOURCE_REF" >&2
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/code-realm-source.zip"
+          extract="$RUNNER_TEMP/code-realm-source"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/mahmoudfarhatwork-hub/Code_Realm/zip/$SOURCE_REF" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
+
+      - name: Python structure checks
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install Godot 4.8 stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" \
+            --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          ln -sf "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import and parse project
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --editor --path . --quit 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Godot import reported script or parser errors." >&2
+            exit 1
+          fi
+
+      - name: Run pure logic and persistence tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(timeout --signal=TERM --kill-after=5s 120s godot --headless --path . --script res://tests/run_godot_tests.gd --quit-after 1800 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -q 'SCRIPT ERROR:' <<< "$output"; then
+            echo "Godot logic tests reported script errors." >&2
+            exit 1
+          fi
+          if ! grep -Fqx 'Code Realm logic tests: 0 failures' <<< "$output"; then
+            echo "Godot logic test summary is missing or reports failures." >&2
+            exit 1
+          fi
+
+      - name: Launch title screen headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --path . --quit-after 3 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Title screen reported runtime errors." >&2
+            exit 1
+          fi
+
+      - name: Launch gameplay scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(godot --headless --path . res://scenes/main.tscn --quit-after 3 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Gameplay scene reported runtime errors." >&2
+            exit 1
+          fi
