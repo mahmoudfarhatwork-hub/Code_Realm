@@ -43,5 +43,9 @@
   "world_load_failed": "تعذر تحميل العالم. لم يتم تغيير تقدمك.",
   "world_save_failed": "تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق.",
   "lesson_progress_save_failed": "تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى.",
-  "settings_save_failed": "تعذر حفظ الإعداد. تحقق من مساحة التخزين."
+  "settings_save_failed": "تعذر حفظ الإعداد. تحقق من مساحة التخزين.",
+  "python_lab": "مختبر بايثون",
+  "controls_hint": "WASD للحركة • Space للقفز • E للتفاعل • M للخريطة",
+  "mentor_interaction_hint": "اضغط E للتحدث إلى المرشد وبدء المهمة.",
+  "crystal_collected_prefix": "جمعت البلورة: "
 }
