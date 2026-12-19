@@ -459,6 +459,9 @@ func is_atlas_visible() -> bool:
 func is_lesson_visible() -> bool:
 	return _lesson != null and _lesson.visible
 
+func is_reward_visible() -> bool:
+	return _reward != null and _reward.visible
+
 func is_menu_visible() -> bool:
 	return _menu != null and _menu.visible
 
