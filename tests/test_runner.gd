@@ -168,7 +168,7 @@ func _run() -> void:
 			_check(lesson_1_button != null and not lesson_1_button.disabled, "first Python lesson is available on a fresh profile")
 			_check(lesson_2_button != null and lesson_2_button.disabled and lesson_3_button != null and lesson_3_button.disabled, "later Python lessons remain locked until prerequisites are completed")
 			if lab_editor != null and lab_run_button != null:
-				lab_editor.text = "print(\\\"مرحباً بالعالم!\\\")"
+				lab_editor.text = "print(\"مرحباً بالعالم!\")"
 				lab_run_button.pressed.emit()
 				_check(_progress.get("completed_python_lessons").has("lesson_01"), "Python Lab UI completes and saves lesson one")
 				_check(int(_progress.get("experience")) == 50 and int(_progress.get("stars")) == 1 and int(_progress.get("gems")) == 5, "lesson one grants exactly +50 XP, +1 star, and +5 gems")
@@ -181,7 +181,7 @@ func _run() -> void:
 				_check(not lesson_2_button.disabled, "lesson two unlocks after lesson one completion")
 				lesson_2_button.pressed.emit()
 			if lab_editor != null and lab_run_button != null:
-				lab_editor.text = "world = \\\"عالم الشفرات\\\"\\nprint(world)"
+				lab_editor.text = "world = \"عالم الشفرات\"\nprint(world)"
 				lab_run_button.pressed.emit()
 				_check(_progress.get("completed_python_lessons").has("lesson_02"), "Python Lab UI completes lesson two after its prerequisite")
 			if lesson_3_button != null:
@@ -207,7 +207,8 @@ func _run() -> void:
 			_progress.set("save_path_override", original_save_override)
 			_check(bool(_progress.call("load_from_data", original_progress)), "Python Lab UI test restores the previous shared profile")
 
-			python_lab_node.call("close_lab")			_check(bool(game_ui.get("visible")) and bool(game_ui.call("is_menu_visible")), "closing the menu Python Lab returns to the main menu")
+			python_lab_node.call("close_lab")
+			_check(bool(game_ui.get("visible")) and bool(game_ui.call("is_menu_visible")), "closing the menu Python Lab returns to the main menu")
 		game_ui.call("refresh", 0)
 		var hud_level_label := game_ui.find_child("HudLevelProgress", true, false) as Label
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
