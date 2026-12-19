@@ -41,18 +41,26 @@ func _run() -> void:
 		"res://data/lessons/lesson_03.json"
 	]
 	var catalog := CATALOG.load_paths(paths)
-	_check(catalog["success"], "all starter lessons load from the catalog")
-	_check(catalog["lessons"].size() == 3, "three lessons are registered")
-	_check(catalog["lessons"]["lesson_02"]["requires"] == ["lesson_01"], "lesson two requires lesson one")
-	_check(catalog["lessons"]["lesson_03"]["requires"] == ["lesson_02"], "lesson three requires lesson two")
+	var lessons: Dictionary = catalog.get("lessons", {})
+	_check(bool(catalog.get("success", false)), "all starter lessons load from the catalog")
+	_check(lessons.size() == 3, "three lessons are registered")
+	var lesson_02: Dictionary = lessons.get("lesson_02", {})
+	var lesson_03: Dictionary = lessons.get("lesson_03", {})
+	_check(lesson_02.get("requires", []) == ["lesson_01"], "lesson two requires lesson one")
+	_check(lesson_03.get("requires", []) == ["lesson_02"], "lesson three requires lesson two")
 	var duplicate_catalog := CATALOG.load_paths([paths[0], paths[0]])
 	_check(not duplicate_catalog["success"], "duplicate lesson IDs are rejected")
-	var lesson_copy: Dictionary = catalog["lessons"]["lesson_01"].duplicate(true)
-	lesson_copy["schema_version"] = 999
-	_check(not CATALOG.validate_lesson(lesson_copy)["valid"], "unsupported lesson schema is rejected")
-	lesson_copy = catalog["lessons"]["lesson_01"].duplicate(true)
-	lesson_copy["exercise_type"] = "arbitrary_code"
-	_check(not CATALOG.validate_lesson(lesson_copy)["valid"], "unknown exercise types are rejected")
+	var lesson_01: Dictionary = lessons.get("lesson_01", {})
+	if lesson_01.is_empty():
+		_check(false, "lesson one is available for schema validation")
+		_check(false, "lesson one is available for exercise validation")
+	else:
+		var lesson_copy: Dictionary = lesson_01.duplicate(true)
+		lesson_copy["schema_version"] = 999
+		_check(not CATALOG.validate_lesson(lesson_copy)["valid"], "unsupported lesson schema is rejected")
+		lesson_copy = lesson_01.duplicate(true)
+		lesson_copy["exercise_type"] = "arbitrary_code"
+		_check(not CATALOG.validate_lesson(lesson_copy)["valid"], "unknown exercise types are rejected")
 
 	print("CHECKPOINT | save manager start")
 	_check(SAVES.is_valid_id("lesson_01"), "stable lesson IDs accept lowercase and underscore")
