@@ -2,6 +2,13 @@ extends SceneTree
 
 const ProgressStoreScript = preload("res://systems/progress_store.gd")
 const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
+const PythonLessonCatalog = preload("res://scripts/lesson_catalog.gd")
+const PythonLessonValidator = preload("res://scripts/lesson_validator.gd")
+const PYTHON_LESSON_PATHS: Array[String] = [
+	"res://data/lessons/lesson_01.json",
+	"res://data/lessons/lesson_02.json",
+	"res://data/lessons/lesson_03.json"
+]
 
 var _passed := 0
 var _failed := 0
@@ -15,6 +22,7 @@ func _run() -> void:
 	print("Code Realm Godot runtime tests starting")
 	_progress = root.get_node_or_null("ProgressStore")
 	_check(_progress != null, "project progress autoload initializes")
+	_test_python_learning_foundation()
 	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
 	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
 	_check(ClassDB.class_exists("BTSelector"), "LimboAI selector native class registers")
@@ -96,6 +104,8 @@ func _run() -> void:
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
+	var python_lab := app.find_child("PythonLab", true, false)
+	_check(python_lab != null and python_lab is CanvasLayer, "Python foundations lab is connected to the unified game UI")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
 	_check(app.find_child("RealmEnemy_01", true, false) is RealmEnemy, "runtime creates a navigation-driven enemy per world")
 	var limbo_enemy := app.find_child("RealmEnemy_01", true, false) as RealmEnemy
@@ -213,6 +223,46 @@ func _run() -> void:
 	await process_frame
 	_finish()
 
+
+
+func _test_python_learning_foundation() -> void:
+	var catalog_result: Dictionary = PythonLessonCatalog.load_paths(PYTHON_LESSON_PATHS)
+	_check(bool(catalog_result.get("success", false)), "three bilingual Python foundation lessons load")
+	var lessons: Dictionary = catalog_result.get("lessons", {})
+	_check(lessons.size() == 3, "Python foundation catalog contains three starter lessons")
+	if lessons.size() == 3:
+		for lesson_id in ["lesson_01", "lesson_02", "lesson_03"]:
+			var translations: Dictionary = lessons[lesson_id].get("translations", {})
+			_check(translations.has("ar") and translations.has("en"), "Python lesson %s has Arabic and English content" % lesson_id)
+		_check(lessons["lesson_01"].get("requires", []) == [], "Python lesson one has no prerequisite")
+		_check(lessons["lesson_02"].get("requires", []) == ["lesson_01"], "Python lesson two follows lesson one")
+		_check(lessons["lesson_03"].get("requires", []) == ["lesson_02"], "Python lesson three follows lesson two")
+	var print_result: Dictionary = PythonLessonValidator.evaluate("print(\"Hello, World!\")", "print_string")
+	_check(bool(print_result.get("success", false)) and str(print_result.get("output", "")) == "Hello, World!", "Python print-string checker returns the expected output")
+	var variable_result: Dictionary = PythonLessonValidator.evaluate("world = \"Code Realm\"\nprint(world)", "variable_print")
+	_check(bool(variable_result.get("success", false)) and str(variable_result.get("output", "")) == "Code Realm", "Python variable checker evaluates the assigned text")
+	var addition_result: Dictionary = PythonLessonValidator.evaluate("print(7 + 5)", "integer_addition")
+	_check(bool(addition_result.get("success", false)) and str(addition_result.get("output", "")) == "12", "Python integer-addition checker returns twelve")
+	_check(not bool(PythonLessonValidator.evaluate("print(7 / 0)", "integer_addition").get("success", false)), "restricted Python checker rejects unsupported division")
+	var isolated_path := "user://code_realm_python_lesson_test_%d.json" % Time.get_ticks_usec()
+	var python_progress := ProgressStoreScript.new()
+	python_progress.save_path_override = isolated_path
+	_check(bool(python_progress.call("complete_python_lesson", "lesson_01")), "Python lesson completion saves to the shared profile")
+	var awarded_stars := int(python_progress.get("stars"))
+	var awarded_gems := int(python_progress.get("gems"))
+	_check(bool(python_progress.call("complete_python_lesson", "lesson_01")), "repeating completed Python lesson is idempotent")
+	_check(int(python_progress.get("stars")) == awarded_stars and int(python_progress.get("gems")) == awarded_gems, "Python lesson replay cannot duplicate rewards")
+	var restored_python_progress := ProgressStoreScript.new()
+	restored_python_progress.save_path_override = isolated_path
+	restored_python_progress.call("load_game")
+	var restored_lessons: Array = restored_python_progress.get("completed_python_lessons")
+	_check(restored_lessons.has("lesson_01"), "Python completion survives shared-profile save reload")
+	for suffix in ["", ".tmp", ".bak"]:
+		var test_file := isolated_path + suffix
+		if FileAccess.file_exists(test_file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_file))
+	python_progress.free()
+	restored_python_progress.free()
 
 func _test_disk_save_recovery() -> void:
 	var test_path := "user://code_realm_test_%d.json" % Time.get_ticks_usec()
