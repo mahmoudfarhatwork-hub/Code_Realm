@@ -33,16 +33,17 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 	for field in REQUIRED_STRING_FIELDS:
 		if not data.has(field) or not (data[field] is String) or str(data[field]).is_empty():
 			return {"valid": false, "message": "Missing or invalid field: %s" % field}
-	if not data.has("schema_version") or not (data["schema_version"] is int):
+	var schema_version: Variant = data.get("schema_version", null)
+	if not _is_integer_number(schema_version):
 		return {"valid": false, "message": "Missing or invalid schema_version."}
-	if int(data["schema_version"]) != SUPPORTED_SCHEMA_VERSION:
+	if int(schema_version) != SUPPORTED_SCHEMA_VERSION:
 		return {"valid": false, "message": "Unsupported lesson schema version."}
 	if not SAVE_MANAGER.is_valid_id(str(data["id"])):
 		return {"valid": false, "message": "Invalid lesson ID."}
 	if not data.has("exercise_type") or not SUPPORTED_EXERCISE_TYPES.has(str(data["exercise_type"])):
 		return {"valid": false, "message": "Unsupported exercise_type."}
 	var reward: Variant = data.get("xp_reward", null)
-	if not (reward is int) or int(reward) < 0 or int(reward) > 1000:
+	if not _is_integer_number(reward) or int(reward) < 0 or int(reward) > 1000:
 		return {"valid": false, "message": "xp_reward must be an integer from 0 to 1000."}
 	var requires: Variant = data.get("requires", [])
 	if not (requires is Array):
@@ -61,3 +62,12 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 			if not translated.has(field) or not (translated[field] is String):
 				return {"valid": false, "message": "Translation %s is missing %s." % [language, field]}
 	return {"valid": true, "message": ""}
+
+
+static func _is_integer_number(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return true
+	if typeof(value) != TYPE_FLOAT:
+		return false
+	var number := float(value)
+	return is_finite(number) and floor(number) == number and absf(number) <= 9007199254740991.0
