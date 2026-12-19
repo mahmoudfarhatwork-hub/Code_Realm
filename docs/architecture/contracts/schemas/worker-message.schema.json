@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coderealm.local/schemas/worker-message.schema.json",
+  "title": "Code Realm Worker IPC Message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "message_id",
+    "kind",
+    "operation",
+    "project_id",
+    "payload"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": 1
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "request",
+        "response",
+        "event"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "session.start",
+        "session.stop",
+        "workspace.list",
+        "workspace.read",
+        "workspace.write",
+        "language.run",
+        "language.build",
+        "language.test",
+        "language.stdin",
+        "execution.cancel",
+        "terminal.open",
+        "terminal.input",
+        "terminal.close",
+        "worker.health",
+        "worker.ready",
+        "worker.stdout",
+        "worker.stderr",
+        "worker.diagnostics",
+        "worker.progress",
+        "worker.exit",
+        "worker.failure"
+      ]
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "payload": {
+      "type": "object",
+      "maxProperties": 64
+    },
+    "sent_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
