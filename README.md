@@ -68,6 +68,7 @@ A green CI run is evidence for automated checks only. Manual keyboard/mouse play
 
 - [Release map V1–V50](docs/roadmap/RELEASE_MAP_V1_V50.md) — the active long-term product sequence; the project is not capped at V5 or V10.
 - [Platform architecture](docs/architecture/PLATFORM_ARCHITECTURE.md) — game, IDE, language runtimes, cloud services, labs, and integration boundaries.
+- [Shared platform contracts](docs/architecture/contracts/README.md) — versioned project, language, worker, identity, progress, CTF, lab, and external-provider data contracts.
 - [P1 foundation plan](docs/architecture/P1_FOUNDATION_PLAN.md) — the next active preparation phase.
 - [IDE adoption decision](docs/architecture/IDE_ADOPTION_DECISION.md) — Theia feasibility proof and fallback choices.
 - [Isolated labs architecture](docs/security/ISOLATED_LABS_ARCHITECTURE.md) — future CTF and cybersecurity training environment requirements.
