@@ -60,6 +60,8 @@ def validate_relative_workspace_path(value: str) -> str:
         raise ValueError("workspace path is too long")
     if "\x00" in value or "\\" in value:
         raise ValueError("NUL bytes and backslashes are not allowed")
+    if any(ord(character) < 32 or character in '<>"|?*' for character in value):
+        raise ValueError("control characters and Windows-invalid filename characters are not allowed")
     if value.startswith("/") or re.match(r"^[A-Za-z]:", value):
         raise ValueError("absolute paths are not allowed")
     if ":" in value:
@@ -448,3 +450,59 @@ def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
         _require_string(adapter["notes"], "notes", maximum=1000, allow_empty=True)
 
     return dict(adapter)
+
+
+
+def validate_execution_policy(policy: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate a bounded least-privilege execution policy.
+
+    This validates requested limits only. The operating-system worker must
+    actually enforce them; accepting this object is not proof of sandboxing.
+    """
+    if not isinstance(policy, Mapping):
+        raise ValueError("execution policy must be an object")
+
+    allowed = {
+        "policy_version",
+        "filesystem_scope",
+        "network_access",
+        "resource_limits",
+        "process_policy",
+    }
+    if set(policy) != allowed:
+        raise ValueError("execution policy must contain exactly the required fields")
+
+    if type(policy.get("policy_version")) is not int or policy["policy_version"] != 1:
+        raise ValueError("unsupported execution policy version")
+    if policy.get("filesystem_scope") != "workspace_only":
+        raise ValueError("filesystem_scope must be workspace_only")
+    network_access = policy.get("network_access")
+    if network_access not in {"deny", "approved_package_gateway"}:
+        raise ValueError("network_access must be deny or approved_package_gateway")
+
+    limit_ranges = {
+        "wall_time_ms": (100, 300000),
+        "memory_mib": (32, 8192),
+        "cpu_time_ms": (50, 300000),
+        "stdout_bytes": (1024, 10485760),
+        "disk_mib": (1, 2048),
+        "process_count": (1, 64),
+    }
+    limits = policy.get("resource_limits")
+    if not isinstance(limits, Mapping) or set(limits) != set(limit_ranges):
+        raise ValueError("resource_limits must contain exactly the defined limit fields")
+    for field, (minimum, maximum) in limit_ranges.items():
+        value = limits.get(field)
+        if type(value) is not int or not minimum <= value <= maximum:
+            raise ValueError(f"resource_limits.{field} must be an integer from {minimum} to {maximum}")
+
+    process_policy = policy.get("process_policy")
+    expected_process_policy = {
+        "restricted_identity": True,
+        "kill_process_tree": True,
+        "inherit_host_environment": False,
+    }
+    if not isinstance(process_policy, Mapping) or dict(process_policy) != expected_process_policy:
+        raise ValueError("process_policy must enforce a restricted identity, process-tree cleanup, and no host environment inheritance")
+
+    return dict(policy)
