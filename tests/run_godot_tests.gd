@@ -88,6 +88,6 @@ func _check(condition: bool, description: String) -> void:
 
 func _remove_test_save(path: String) -> void:
 	for suffix in ["", ".tmp", ".bak"]:
-		var target := path + suffix
+		var target: String = path + String(suffix)
 		if FileAccess.file_exists(target):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
