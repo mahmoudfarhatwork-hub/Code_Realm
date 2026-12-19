@@ -124,12 +124,12 @@ func _run() -> void:
 		game_ui.call("refresh", 0)
 		var hud_level_label := game_ui.find_child("HudLevelProgress", true, false) as Label
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
-		_check(hud_level_label != null and hud_level_label.text.contains(str(ProgressStore.level)), "HUD displays the current level and XP")
-		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.max_value, float(ProgressStore.xp_required_for_next_level())), "HUD XP bar uses the current level threshold")
-		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.value, float(ProgressStore.xp_progress_in_level())), "HUD XP bar displays current level progress")
+		_check(hud_level_label != null and hud_level_label.text.contains(str(_progress.get("level"))), "HUD displays the current level and XP")
+		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.max_value, float(int(_progress.call("xp_required_for_next_level")))), "HUD XP bar uses the current level threshold")
+		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.value, float(int(_progress.call("xp_progress_in_level")))), "HUD XP bar displays current level progress")
 		game_ui.call("show_mentor_dialogue", 0)
 		var dialogue_title := game_ui.find_child("MentorDialogueTitle", true, false) as Label
-		var expected_mentor := "مرشد المنطق" if ProgressStore.language == "ar" else "Logic Guide"
+		var expected_mentor := "مرشد المنطق" if String(_progress.get("language")) == "ar" else "Logic Guide"
 		_check(dialogue_title != null and dialogue_title.text.contains(expected_mentor), "mentor dialogue displays the localized mentor name")
 		_check(bool(game_ui.call("is_mentor_dialogue_visible")), "mentor interaction opens the starter mission dialogue")
 		var escape_dialogue := InputEventAction.new()
