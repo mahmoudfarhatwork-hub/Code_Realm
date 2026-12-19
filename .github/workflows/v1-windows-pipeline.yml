@@ -1,0 +1,147 @@
+name: Code Realm V1 Windows pipeline
+
+on:
+  push:
+    branches:
+      - build/v1-windows-release-pipeline
+      - fix/v1-desktop-foundation
+      - development/full-game
+  pull_request:
+    branches:
+      - fix/v1-desktop-foundation
+      - development/full-game
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-realm-v1-windows
+  cancel-in-progress: false
+
+jobs:
+  windows-v1-release-candidate:
+    name: Windows V1 import, integration, export, installer, and smoke acceptance
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python for delivery tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pinned Godot 4.8 toolchain and export template
+        uses: actions/cache@v4
+        with:
+          path: .godot-ci-cache
+          key: godot-4.8-stable-windows-x64-template-v1
+
+      - name: Acquire official Godot 4.8 and Windows export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $CacheRoot = Join-Path $env:GITHUB_WORKSPACE ".godot-ci-cache"
+          $GodotRoot = Join-Path $CacheRoot "godot-4.8"
+          $GodotExe = Join-Path $GodotRoot "Godot_v4.8-stable_win64.exe"
+          $GodotZip = Join-Path $CacheRoot "Godot_v4.8-stable_win64.exe.zip"
+          $GodotUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
+          $GodotSha256 = "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001"
+
+          New-Item -ItemType Directory -Force -Path $CacheRoot, $GodotRoot | Out-Null
+          if (-not (Test-Path -LiteralPath $GodotExe)) {
+            Invoke-WebRequest -Uri $GodotUrl -OutFile $GodotZip -TimeoutSec 900
+            $actual = (Get-FileHash -LiteralPath $GodotZip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $GodotSha256) {
+              throw "Godot 4.8 archive SHA-256 mismatch. Expected $GodotSha256, got $actual."
+            }
+            Expand-Archive -LiteralPath $GodotZip -DestinationPath $GodotRoot -Force
+          }
+
+          if (-not (Test-Path -LiteralPath $GodotExe)) {
+            throw "The official Godot Windows archive did not produce Godot_v4.8-stable_win64.exe."
+          }
+
+          $TemplatesRoot = Join-Path $CacheRoot "templates"
+          $TemplateExe = Join-Path $TemplatesRoot "windows_release_x86_64.exe"
+          if (-not (Test-Path -LiteralPath $TemplateExe)) {
+            New-Item -ItemType Directory -Force -Path $TemplatesRoot | Out-Null
+            $TemplateArchive = Join-Path $CacheRoot "Godot_v4.8-stable_export_templates.tpz"
+            $TemplateUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+            $TemplateSha256 = "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78"
+            Invoke-WebRequest -Uri $TemplateUrl -OutFile $TemplateArchive -TimeoutSec 2400
+            $actualTemplateHash = (Get-FileHash -LiteralPath $TemplateArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualTemplateHash -ne $TemplateSha256) {
+              throw "Godot export-template archive SHA-256 mismatch. Expected $TemplateSha256, got $actualTemplateHash."
+            }
+
+            Add-Type -AssemblyName System.IO.Compression
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $archive = [System.IO.Compression.ZipFile]::OpenRead($TemplateArchive)
+            try {
+              $entry = $archive.GetEntry("templates/windows_release_x86_64.exe")
+              if ($null -eq $entry) {
+                throw "Windows release template was not present in the verified official TPZ archive."
+              }
+              $sourceStream = $entry.Open()
+              try {
+                $destinationStream = [System.IO.File]::Create($TemplateExe)
+                try {
+                  $sourceStream.CopyTo($destinationStream)
+                }
+                finally {
+                  $destinationStream.Dispose()
+                }
+              }
+              finally {
+                $sourceStream.Dispose()
+              }
+            }
+            finally {
+              $archive.Dispose()
+            }
+            Remove-Item -LiteralPath $TemplateArchive -Force
+          }
+
+          if ((Get-Item -LiteralPath $TemplateExe).Length -le 0) {
+            throw "Windows x86_64 release export template is empty."
+          }
+
+          $GodotTemplateInstall = Join-Path $env:APPDATA "Godot/export_templates/4.8.stable"
+          New-Item -ItemType Directory -Force -Path $GodotTemplateInstall | Out-Null
+          Copy-Item -LiteralPath $TemplateExe -Destination (Join-Path $GodotTemplateInstall "windows_release_x86_64.exe") -Force
+
+          $version = (& $GodotExe --headless --version 2>&1 | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch "^4\.8(?:\.|$)") {
+            throw "Expected Godot 4.8.x but detected '$version'."
+          }
+
+          Add-Content -Path $env:GITHUB_ENV -Value "GODOT_EXE=$GodotExe" -Encoding utf8
+          Add-Content -Path $env:GITHUB_ENV -Value "GODOT_VERSION=$version" -Encoding utf8
+          Write-Output "GODOT_TOOLCHAIN_READY | version=$version | template=windows_release_x86_64"
+
+      - name: Run end-to-end Windows V1 pipeline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $script = Join-Path $env:GITHUB_WORKSPACE "GAME_DELIVERY/Development_Tools/build_windows_v1.ps1"
+          & $script -GodotPath $env:GODOT_EXE -WorkspaceRoot $env:GITHUB_WORKSPACE
+
+      - name: Upload Windows build, installer, checksums, and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeRealm-Windows-V1-Release-Candidate
+          path: |
+            artifacts/v1-windows/**
+            GAME_DELIVERY/Build_Reports/V1_WINDOWS_TEST_REPORT.md
+            GAME_DELIVERY/Build_Reports/godot_version.log
+            GAME_DELIVERY/Build_Reports/godot_editor_import.log
+            GAME_DELIVERY/Build_Reports/godot_tests_current.log
+          if-no-files-found: warn
+          retention-days: 14
