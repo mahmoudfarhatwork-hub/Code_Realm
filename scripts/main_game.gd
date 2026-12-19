@@ -557,6 +557,9 @@ func _on_python_lab_closed() -> void:
 func _open_mentor_dialogue() -> void:
 	if ui == null or player == null:
 		return
+	if current_world_id == 0 and not ProgressStore.start_starter_quest():
+		ui.set_status(_localized("starter_quest_save_failed", "تعذر حفظ بداية المهمة. حاول مرة أخرى."))
+		return
 	player.set_enabled(false)
 	player.set_talking(true)
 	if is_instance_valid(_mentor_body):
