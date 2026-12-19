@@ -33,6 +33,11 @@ A single-project, desktop-first, single-player 3D programming-learning RPG. The 
 - [ ] Replaying a completed lesson cannot grant duplicate rewards.
 - [ ] A fresh profile instance can reload Python completion from disk.
 - [ ] The Lab clearly identifies that its current checker is restricted and does not execute arbitrary Python.
+- [ ] Lab headings, controls, lesson buttons, hints, validation errors, and result feedback follow the selected Arabic/English language.
+- [ ] The code editor remains left-to-right in both interface languages.
+- [ ] Lab respects saved text-scale and high-contrast accessibility preferences.
+- [ ] Closing the Lab returns to the screen from which it was opened (menu or gameplay HUD).
+- [ ] First-time lesson completion shows +50 XP, +1 star, and +5 gems; replay feedback does not claim additional rewards.
 
 ## Important limitation
 
