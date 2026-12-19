@@ -1,18 +1,23 @@
 from __future__ import annotations
 
 import json
+import sys
 import unittest
 import uuid
 from pathlib import Path
 
-from scripts.platform_contracts import (
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.platform_contracts import (  # noqa: E402
     MAX_MESSAGE_BYTES,
     validate_relative_workspace_path,
     validate_worker_message,
 )
 
 
-ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = ROOT / "docs" / "architecture" / "contracts" / "schemas"
 
 
