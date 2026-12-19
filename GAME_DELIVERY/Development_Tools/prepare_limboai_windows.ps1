@@ -5,7 +5,7 @@ $ExpectedSha256 = "c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435d
 $ArchiveUrl = "https://github.com/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip"
 
 $DeliveryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$ProjectRoot = (Resolve-Path (Join-Path $DeliveryRoot "Game_Project")).Path
+$ProjectRoot = (Resolve-Path (Join-Path $DeliveryRoot "..")).Path
 $AddonRoot = Join-Path $ProjectRoot "addons\limboai"
 $BinRoot = Join-Path $AddonRoot "bin"
 $EditorDll = Join-Path $BinRoot "liblimboai.windows.editor.x86_64.dll"
