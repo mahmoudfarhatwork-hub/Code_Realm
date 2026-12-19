@@ -257,8 +257,8 @@ func _test_python_learning_foundation() -> void:
 	restored_python_progress.call("load_game")
 	var restored_lessons: Array = restored_python_progress.get("completed_python_lessons")
 	_check(restored_lessons.has("lesson_01"), "Python completion survives shared-profile save reload")
-	for suffix in ["", ".tmp", ".bak"]:
-		var test_file := isolated_path + suffix
+	for suffix: String in ["", ".tmp", ".bak"]:
+		var test_file: String = isolated_path + suffix
 		if FileAccess.file_exists(test_file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_file))
 	python_progress.free()
