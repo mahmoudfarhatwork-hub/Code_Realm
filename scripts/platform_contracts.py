@@ -161,3 +161,287 @@ def validate_worker_message(message: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("message exceeds the maximum encoded size")
 
     return dict(message)
+
+
+_LANGUAGE_ID = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
+_ADAPTER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+_RUNTIME_PROFILE_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+_SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
+_EXECUTION_CAPABILITIES = {
+    "execution.run",
+    "execution.build",
+    "execution.test",
+    "execution.repl",
+}
+_LANGUAGE_CAPABILITIES = {
+    "editor.language_server",
+    "editor.syntax",
+    "execution.run",
+    "execution.build",
+    "execution.test",
+    "execution.repl",
+    "debug.adapter",
+    "terminal.restricted",
+    "packages.managed",
+    "format",
+    "lint",
+}
+_TOOLCHAIN_KINDS = {
+    "interpreter",
+    "compiler",
+    "runtime",
+    "database_engine",
+}
+_IMPLEMENTATION_STATUSES = {"mock", "experimental", "supported"}
+_SUPPORTED_PLATFORMS = {
+    "windows-x64",
+    "windows-arm64",
+    "linux-x64",
+    "linux-arm64",
+    "macos-x64",
+    "macos-arm64",
+    "android-arm64",
+    "ios-arm64",
+}
+
+
+def _require_string(
+    value: Any,
+    field: str,
+    *,
+    maximum: int,
+    pattern: re.Pattern[str] | None = None,
+    allow_empty: bool = False,
+) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a string")
+    if not allow_empty and not value:
+        raise ValueError(f"{field} must not be empty")
+    if len(value) > maximum:
+        raise ValueError(f"{field} exceeds {maximum} characters")
+    if pattern is not None and not pattern.fullmatch(value):
+        raise ValueError(f"{field} has an invalid format")
+    return value
+
+
+def validate_project_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate version-1 project/workspace metadata.
+
+    Paths are logical workspace-relative names. The worker must still resolve
+    them beneath the assigned workspace root and defend against symlink,
+    junction, and reparse-point escapes at the filesystem boundary.
+    """
+    if not isinstance(manifest, Mapping):
+        raise ValueError("project manifest must be an object")
+
+    allowed = {
+        "schema_version",
+        "project_id",
+        "name",
+        "language_id",
+        "runtime_profile_id",
+        "entry_point",
+        "files",
+        "dependencies",
+        "curriculum_ref",
+        "created_by_app_version",
+    }
+    if set(manifest) - allowed:
+        raise ValueError("project manifest contains unknown fields")
+
+    if type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1:
+        raise ValueError("unsupported project manifest schema_version")
+    if not _is_uuid(manifest.get("project_id")):
+        raise ValueError("project_id must be a UUID")
+
+    _require_string(manifest.get("name"), "name", maximum=80)
+    _require_string(
+        manifest.get("language_id"),
+        "language_id",
+        maximum=32,
+        pattern=_LANGUAGE_ID,
+    )
+    _require_string(
+        manifest.get("runtime_profile_id"),
+        "runtime_profile_id",
+        maximum=64,
+        pattern=_RUNTIME_PROFILE_ID,
+    )
+
+    entry_point = validate_relative_workspace_path(manifest.get("entry_point"))
+    files = manifest.get("files")
+    if not isinstance(files, list) or not 1 <= len(files) <= 10000:
+        raise ValueError("files must be a list containing 1 to 10000 paths")
+
+    validated_files: list[str] = []
+    seen: set[str] = set()
+    for file_path in files:
+        path = validate_relative_workspace_path(file_path)
+        if path in seen:
+            raise ValueError(f"duplicate project file path: {path}")
+        seen.add(path)
+        validated_files.append(path)
+
+    if entry_point not in seen:
+        raise ValueError("entry_point must be present in files")
+
+    dependencies = manifest.get("dependencies")
+    if dependencies is not None:
+        if not isinstance(dependencies, Mapping):
+            raise ValueError("dependencies must be an object")
+        if set(dependencies) - {"manifest", "lockfile"}:
+            raise ValueError("dependencies contains unknown fields")
+        for key, path_value in dependencies.items():
+            validate_relative_workspace_path(path_value)
+
+    curriculum_ref = manifest.get("curriculum_ref")
+    if curriculum_ref is not None:
+        if not isinstance(curriculum_ref, Mapping):
+            raise ValueError("curriculum_ref must be an object")
+        if set(curriculum_ref) - {"path_id", "content_version", "lesson_id"}:
+            raise ValueError("curriculum_ref contains unknown fields")
+        if not {"path_id", "content_version"}.issubset(curriculum_ref):
+            raise ValueError("curriculum_ref requires path_id and content_version")
+        _require_string(curriculum_ref["path_id"], "curriculum_ref.path_id", maximum=100)
+        _require_string(
+            curriculum_ref["content_version"],
+            "curriculum_ref.content_version",
+            maximum=64,
+        )
+        if "lesson_id" in curriculum_ref:
+            _require_string(
+                curriculum_ref["lesson_id"],
+                "curriculum_ref.lesson_id",
+                maximum=100,
+            )
+
+    if "created_by_app_version" in manifest:
+        _require_string(
+            manifest["created_by_app_version"],
+            "created_by_app_version",
+            maximum=64,
+            allow_empty=True,
+        )
+
+    return dict(manifest)
+
+
+def validate_language_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate a language adapter and prevent mocks being reported as runnable.
+
+    A "supported" adapter must identify a pinned real toolchain, provide its
+    SHA-256 digest, and declare at least one real execution/build/test/REPL
+    capability. This metadata check does not install or execute that toolchain;
+    release verification must independently hash and test the actual binary.
+    """
+    if not isinstance(adapter, Mapping):
+        raise ValueError("language adapter descriptor must be an object")
+
+    allowed = {
+        "schema_version",
+        "adapter_id",
+        "language_id",
+        "display_name",
+        "adapter_api_version",
+        "implementation_status",
+        "toolchain",
+        "capabilities",
+        "platforms",
+        "notes",
+    }
+    if set(adapter) - allowed:
+        raise ValueError("language adapter contains unknown fields")
+
+    if type(adapter.get("schema_version")) is not int or adapter["schema_version"] != 1:
+        raise ValueError("unsupported language adapter schema_version")
+    if type(adapter.get("adapter_api_version")) is not int or adapter["adapter_api_version"] != 1:
+        raise ValueError("unsupported adapter_api_version")
+
+    _require_string(
+        adapter.get("adapter_id"),
+        "adapter_id",
+        maximum=64,
+        pattern=_ADAPTER_ID,
+    )
+    _require_string(
+        adapter.get("language_id"),
+        "language_id",
+        maximum=32,
+        pattern=_LANGUAGE_ID,
+    )
+    _require_string(adapter.get("display_name"), "display_name", maximum=80)
+
+    status = adapter.get("implementation_status")
+    if status not in _IMPLEMENTATION_STATUSES:
+        raise ValueError("invalid implementation_status")
+
+    toolchain = adapter.get("toolchain")
+    if not isinstance(toolchain, Mapping):
+        raise ValueError("toolchain must be an object")
+    toolchain_allowed = {
+        "kind",
+        "distribution_id",
+        "version",
+        "executable_id",
+        "pinned",
+        "sha256",
+        "redistribution_license",
+    }
+    if set(toolchain) - toolchain_allowed:
+        raise ValueError("toolchain contains unknown fields")
+    if toolchain.get("kind") not in _TOOLCHAIN_KINDS:
+        raise ValueError("invalid toolchain.kind")
+    _require_string(toolchain.get("distribution_id"), "toolchain.distribution_id", maximum=120)
+    _require_string(toolchain.get("version"), "toolchain.version", maximum=80)
+    _require_string(
+        toolchain.get("executable_id"),
+        "toolchain.executable_id",
+        maximum=64,
+        pattern=_ADAPTER_ID,
+    )
+    if type(toolchain.get("pinned")) is not bool:
+        raise ValueError("toolchain.pinned must be a boolean")
+
+    digest = toolchain.get("sha256")
+    if digest is not None and (not isinstance(digest, str) or not _SHA256.fullmatch(digest)):
+        raise ValueError("toolchain.sha256 must contain 64 hexadecimal characters")
+    if "redistribution_license" in toolchain:
+        _require_string(
+            toolchain["redistribution_license"],
+            "toolchain.redistribution_license",
+            maximum=120,
+            allow_empty=True,
+        )
+
+    capabilities = adapter.get("capabilities")
+    if not isinstance(capabilities, list):
+        raise ValueError("capabilities must be a list")
+    if len(capabilities) != len(set(capabilities)):
+        raise ValueError("capabilities must not contain duplicates")
+    unknown_capabilities = set(capabilities) - _LANGUAGE_CAPABILITIES
+    if unknown_capabilities:
+        raise ValueError(f"unsupported language capabilities: {sorted(unknown_capabilities)}")
+
+    execution_capabilities = set(capabilities) & _EXECUTION_CAPABILITIES
+    if status == "mock" and execution_capabilities:
+        raise ValueError("mock adapters cannot claim real execution capabilities")
+    if status == "supported":
+        if not toolchain["pinned"] or not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+            raise ValueError("supported adapters require a pinned toolchain and SHA-256 digest")
+        if not execution_capabilities:
+            raise ValueError("supported adapters require a real execution/build/test/REPL capability")
+
+    platforms = adapter.get("platforms")
+    if platforms is not None:
+        if not isinstance(platforms, list):
+            raise ValueError("platforms must be a list")
+        if len(platforms) != len(set(platforms)):
+            raise ValueError("platforms must not contain duplicates")
+        unknown_platforms = set(platforms) - _SUPPORTED_PLATFORMS
+        if unknown_platforms:
+            raise ValueError(f"unsupported platforms: {sorted(unknown_platforms)}")
+
+    if "notes" in adapter:
+        _require_string(adapter["notes"], "notes", maximum=1000, allow_empty=True)
+
+    return dict(adapter)
