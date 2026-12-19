@@ -62,3 +62,14 @@ A green CI run is evidence for automated checks only. Manual keyboard/mouse play
 - `GAME_DELIVERY/Documentation/ARCHITECTURE.md` — unified runtime architecture.
 - `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md` — Windows build and release-candidate process.
 - `docs/technical/PYTHON_WORKBENCH_ROADMAP.md` — architecture and acceptance gates for the complete Python learning environment.
+
+
+## Long-term roadmap and platform architecture
+
+- [Release map V1–V50](docs/roadmap/RELEASE_MAP_V1_V50.md) — the active long-term product sequence; the project is not capped at V5 or V10.
+- [Platform architecture](docs/architecture/PLATFORM_ARCHITECTURE.md) — game, IDE, language runtimes, cloud services, labs, and integration boundaries.
+- [P1 foundation plan](docs/architecture/P1_FOUNDATION_PLAN.md) — the next active preparation phase.
+- [IDE adoption decision](docs/architecture/IDE_ADOPTION_DECISION.md) — Theia feasibility proof and fallback choices.
+- [Isolated labs architecture](docs/security/ISOLATED_LABS_ARCHITECTURE.md) — future CTF and cybersecurity training environment requirements.
+
+The Windows V1 release candidate is awaiting the user's manual gameplay trial. Until feedback is provided, the next active engineering work is P1 platform architecture; gameplay feedback fixes are paused.
