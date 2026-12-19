@@ -129,6 +129,46 @@ jobs:
           echo "GODOT_VERSION=$version" >> "$GITHUB_ENV"
           echo "Verified $version"
 
+      - name: Install hash-verified LimboAI 1.9.0 Linux GDExtension
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/limboai-gdextension-4.8.zip"
+          curl --fail --location --retry 3 \
+            "https://github.com/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip" \
+            --output "$archive"
+          echo "c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53  $archive" | sha256sum --check -
+          python3 - "$archive" "$MAIN_PROJECT_ROOT" <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+
+          archive_path = pathlib.Path(sys.argv[1])
+          project_root = pathlib.Path(sys.argv[2])
+          required = (
+              "liblimboai.linux.editor.x86_64.so",
+              "liblimboai.linux.template_release.x86_64.so",
+          )
+          destination = project_root / "addons" / "limboai" / "bin"
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive_path) as archive:
+              names = archive.namelist()
+              for filename in required:
+                  matches = [name for name in names if pathlib.PurePosixPath(name).name == filename]
+                  if len(matches) != 1:
+                      raise SystemExit(
+                          f"Expected exactly one {filename} in the verified LimboAI archive; found {len(matches)}"
+                      )
+                  data = archive.read(matches[0])
+                  if not data.startswith(b"\\x7fELF"):
+                      raise SystemExit(f"{filename} is not an ELF Linux shared library")
+                  target = destination / filename
+                  target.write_bytes(data)
+                  if target.stat().st_size == 0:
+                      raise SystemExit(f"{filename} was extracted as an empty file")
+                  print(f"LIMBOAI_LINUX_LIBRARY_READY | {filename} | {len(data)} bytes")
+          PY
+
       - name: Import and parse the main Godot project
         shell: bash
         run: |
