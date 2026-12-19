@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -51,6 +52,36 @@ class IdeHostSpikeTests(unittest.TestCase):
         self.assertIn("not yet the IDE", readme)
         self.assertIn("static local HTML", readme)
         self.assertIn("does not run learner code", readme)
+
+    def test_theia_manifest_is_pinned_minimal_and_disables_untrusted_tools(self) -> None:
+        manifest = json.loads(
+            (SPIKE_ROOT / "theia" / "package.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["theia"]["target"], "browser")
+        self.assertEqual(manifest["engines"]["node"], ">=24")
+        dependencies = manifest["dependencies"]
+        self.assertTrue(dependencies)
+        self.assertTrue(all(version == "1.78.0" for version in dependencies.values()))
+        self.assertEqual(manifest["devDependencies"]["@theia/cli"], "1.78.0")
+        self.assertTrue(
+            manifest["theia"]["frontend"]["config"]["preferences"][
+                "security.workspace.trust.enabled"
+            ]
+        )
+        excluded = {
+            "@theia/terminal",
+            "@theia/task",
+            "@theia/debug",
+            "@theia/plugin-ext-vscode",
+            "@theia/vsx-registry",
+        }
+        self.assertFalse(excluded & (set(dependencies) | set(manifest["devDependencies"])))
+
+    def test_theia_spike_is_loopback_only_and_not_claimed_as_built(self) -> None:
+        readme = (SPIKE_ROOT / "theia" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("--hostname 127.0.0.1", readme)
+        self.assertIn("No lockfile has been generated yet", readme)
+        self.assertIn("not installed, built, or integrated yet", readme)
 
 
 if __name__ == "__main__":
