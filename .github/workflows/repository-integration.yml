@@ -1,0 +1,373 @@
+name: Unified Repository Integration
+
+on:
+  push:
+    branches:
+      - main
+      - development/full-game
+      - qa/unified-repository-validation-main
+      - qa/unified-repository-validation-dev
+  pull_request:
+    branches:
+      - main
+      - development/full-game
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-realm-unified-integration
+  cancel-in-progress: false
+
+jobs:
+  resolve-sources:
+    name: Resolve exact source revisions for both project trees
+    runs-on: ubuntu-latest
+    outputs:
+      main_ref: ${{ steps.refs.outputs.main_ref }}
+      dev_ref: ${{ steps.refs.outputs.dev_ref }}
+    steps:
+      - name: Resolve main and development source SHAs
+        id: refs
+        env:
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repository_url="https://github.com/$REPOSITORY.git"
+          branch_sha() {
+            git ls-remote "$repository_url" "refs/heads/$1" | awk 'NR == 1 { print $1 }'
+          }
+
+          main_ref=""
+          dev_ref=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if [[ "$PR_BASE_REF" == "main" ]]; then
+              main_ref="$PR_HEAD_SHA"
+              dev_ref="$(branch_sha "development/full-game")"
+            elif [[ "$PR_BASE_REF" == "development/full-game" ]]; then
+              dev_ref="$PR_HEAD_SHA"
+              main_ref="$(branch_sha "main")"
+            else
+              echo "Unsupported PR base branch: $PR_BASE_REF" >&2
+              exit 1
+            fi
+          elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "qa/unified-repository-validation-main" ]]; then
+            main_ref="$GITHUB_SHA"
+            dev_ref="$(branch_sha "development/full-game")"
+          elif [[ "$REF_NAME" == "development/full-game" || "$REF_NAME" == "qa/unified-repository-validation-dev" ]]; then
+            dev_ref="$GITHUB_SHA"
+            main_ref="$(branch_sha "main")"
+          else
+            main_ref="$(branch_sha "main")"
+            dev_ref="$(branch_sha "development/full-game")"
+          fi
+
+          for value in "$main_ref" "$dev_ref"; do
+            if [[ ! "$value" =~ ^[0-9a-f]{40,64}$ ]]; then
+              echo "Could not resolve a valid source commit: '$value'" >&2
+              exit 1
+            fi
+          done
+          echo "main_ref=$main_ref" >> "$GITHUB_OUTPUT"
+          echo "dev_ref=$dev_ref" >> "$GITHUB_OUTPUT"
+          echo "MAIN_SOURCE_SHA=$main_ref"
+          echo "DEVELOPMENT_SOURCE_SHA=$dev_ref"
+
+  main-project:
+    name: Main V1 vertical slice — Python, Godot import, logic, and scene startup
+    needs: resolve-sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_REF: ${{ needs.resolve-sources.outputs.main_ref }}
+    steps:
+      - name: Download exact main source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
+            echo "Invalid main source SHA." >&2
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/code-realm-main.zip"
+          extract="$RUNNER_TEMP/code-realm-main"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$SOURCE_REF" --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          mkdir -p "$RUNNER_TEMP/main-project"
+          cp -a "$source_root/." "$RUNNER_TEMP/main-project/"
+          echo "MAIN_PROJECT_ROOT=$RUNNER_TEMP/main-project" >> "$GITHUB_ENV"
+
+      - name: Python structure tests
+        shell: bash
+        run: python3 -m unittest discover -s "$RUNNER_TEMP/main-project/tests" -v
+
+      - name: Acquire verified Godot 4.8 Linux toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot_dir="$RUNNER_TEMP/godot-4.8"
+          archive="$godot_dir/Godot_v4.8-stable_linux.x86_64.zip"
+          mkdir -p "$godot_dir"
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" \
+            --output "$archive"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $archive" | sha256sum --check -
+          unzip -q "$archive" -d "$godot_dir"
+          godot_binary="$godot_dir/Godot_v4.8-stable_linux.x86_64"
+          test -x "$godot_binary" || chmod +x "$godot_binary"
+          version="$("$godot_binary" --headless --version)"
+          [[ "$version" == 4.8.stable.official.6b1d9928d ]]
+          echo "GODOT_BIN=$godot_binary" >> "$GITHUB_ENV"
+          echo "GODOT_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Verified $version"
+
+      - name: Import and parse the main Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/main-godot-import.log"
+          output="$("$GODOT_BIN" --headless --editor --path "$MAIN_PROJECT_ROOT" --quit 2>&1)" || {
+            printf '%s\n' "$output" | tee "$log"
+            exit 1
+          }
+          printf '%s\n' "$output" | tee "$log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Main Godot project import reported script/parser errors." >&2
+            exit 1
+          fi
+
+      - name: Run main project logic and persistence tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/main-godot-tests.log"
+          output="$(timeout --signal=TERM --kill-after=5s 120s "$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" --script res://tests/run_godot_tests.gd --quit-after 1800 2>&1)" || {
+            printf '%s\n' "$output" | tee "$log"
+            exit 1
+          }
+          printf '%s\n' "$output" | tee "$log"
+          if grep -q 'SCRIPT ERROR:' <<< "$output"; then
+            echo "Main project logic tests emitted script errors." >&2
+            exit 1
+          fi
+          grep -Fqx 'Code Realm logic tests: 0 failures' <<< "$output"
+
+      - name: Launch main menu and gameplay scenes headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          for scene in "" "res://scenes/main.tscn"; do
+            if [[ -z "$scene" ]]; then
+              label="menu"
+              output="$("$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" --quit-after 3 2>&1)" || {
+                printf '%s\n' "$output"
+                exit 1
+              }
+            else
+              label="gameplay"
+              output="$("$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" "$scene" --quit-after 3 2>&1)" || {
+                printf '%s\n' "$output"
+                exit 1
+              }
+            fi
+            printf '%s\n' "$output" | tee "$RUNNER_TEMP/main-scene-$label.log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+              echo "A main project scene emitted runtime errors." >&2
+              exit 1
+            fi
+          done
+
+      - name: Upload main project test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeRealm-Main-Project-Logs
+          path: |
+            ${{ runner.temp }}/main-godot-import.log
+            ${{ runner.temp }}/main-godot-tests.log
+            ${{ runner.temp }}/main-scene-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  delivery-tooling:
+    name: GAME_DELIVERY — Python tools, archive CRC, asset audit, manifest, and packaging tests
+    needs: resolve-sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REF: ${{ needs.resolve-sources.outputs.dev_ref }}
+    steps:
+      - name: Download exact development source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REF" =~ ^[0-9a-f]{40,64}$ ]]; then
+            echo "Invalid development source SHA." >&2
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/code-realm-development.zip"
+          extract="$RUNNER_TEMP/code-realm-development"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$SOURCE_REF" --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          mkdir -p "$RUNNER_TEMP/development-project"
+          cp -a "$source_root/." "$RUNNER_TEMP/development-project/"
+          echo "DEVELOPMENT_PROJECT_ROOT=$RUNNER_TEMP/development-project" >> "$GITHUB_ENV"
+
+      - name: Compile every Python delivery tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m compileall -q "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools"
+
+      - name: Run delivery-tooling integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover \
+            -s "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools/tests" \
+            -v
+
+  full-game-windows:
+    name: GAME_DELIVERY — Godot 4.8, LimboAI, gameplay, export, install, and uninstall
+    needs: resolve-sources
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      SOURCE_REF: ${{ needs.resolve-sources.outputs.dev_ref }}
+    steps:
+      - name: Download exact development snapshot and create a local SHA-1 Git index
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ($env:SOURCE_REF.Length -lt 40 -or $env:SOURCE_REF.Length -gt 64 -or $env:SOURCE_REF -match '[^0-9a-f]') {
+            throw "Invalid development source commit identifier."
+          }
+          $Archive = Join-Path $env:RUNNER_TEMP "code-realm-development.zip"
+          $ExtractRoot = Join-Path $env:RUNNER_TEMP "code-realm-development"
+          New-Item -ItemType Directory -Force -Path $ExtractRoot | Out-Null
+          Invoke-WebRequest -Uri "https://codeload.github.com/$env:GITHUB_REPOSITORY/zip/$($env:SOURCE_REF)" -OutFile $Archive
+          Expand-Archive -LiteralPath $Archive -DestinationPath $ExtractRoot -Force
+          $SourceRoot = Get-ChildItem -LiteralPath $ExtractRoot -Directory | Select-Object -First 1
+          if ($null -eq $SourceRoot) { throw "Development source archive is empty." }
+          Get-ChildItem -LiteralPath $SourceRoot.FullName -Force | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $env:GITHUB_WORKSPACE -Recurse -Force
+          }
+          & git -C $env:GITHUB_WORKSPACE init --object-format=sha1
+          if ($LASTEXITCODE -ne 0) { throw "Could not initialize the local SHA-1 delivery index." }
+          & git -C $env:GITHUB_WORKSPACE config user.name "GitHub Actions"
+          & git -C $env:GITHUB_WORKSPACE config user.email "github-actions[bot]@users.noreply.github.com"
+          & git -C $env:GITHUB_WORKSPACE add --all
+          if ($LASTEXITCODE -ne 0) { throw "Could not stage the exact development snapshot." }
+          & git -C $env:GITHUB_WORKSPACE commit --quiet -m "CI development source snapshot $($env:SOURCE_REF)"
+          if ($LASTEXITCODE -ne 0) { throw "Could not commit the local source snapshot." }
+
+      - name: Set up Python for delivery tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pinned Godot 4.8 toolchain and export template
+        uses: actions/cache@v4
+        with:
+          path: .godot-ci-cache
+          key: godot-4.8-stable-windows-x64-template-v1
+
+      - name: Acquire verified Godot 4.8 Windows toolchain and export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $CacheRoot = Join-Path $env:GITHUB_WORKSPACE ".godot-ci-cache"
+          $GodotRoot = Join-Path $CacheRoot "godot-4.8"
+          $GodotExe = Join-Path $GodotRoot "Godot_v4.8-stable_win64.exe"
+          $GodotZip = Join-Path $CacheRoot "Godot_v4.8-stable_win64.exe.zip"
+          New-Item -ItemType Directory -Force -Path $CacheRoot, $GodotRoot | Out-Null
+          if (-not (Test-Path -LiteralPath $GodotExe)) {
+            Invoke-WebRequest -Uri "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip" -OutFile $GodotZip -TimeoutSec 900
+            $actual = (Get-FileHash -LiteralPath $GodotZip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $expected = "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001"
+            if ($actual -ne $expected) { throw "Godot Windows archive SHA-256 mismatch: $actual" }
+            Expand-Archive -LiteralPath $GodotZip -DestinationPath $GodotRoot -Force
+          }
+          if (-not (Test-Path -LiteralPath $GodotExe)) { throw "Godot 4.8 Windows editor was not found." }
+
+          $TemplatesRoot = Join-Path $CacheRoot "templates"
+          $TemplateExe = Join-Path $TemplatesRoot "windows_release_x86_64.exe"
+          if (-not (Test-Path -LiteralPath $TemplateExe)) {
+            New-Item -ItemType Directory -Force -Path $TemplatesRoot | Out-Null
+            $TemplateArchive = Join-Path $CacheRoot "Godot_v4.8-stable_export_templates.tpz"
+            Invoke-WebRequest -Uri "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -OutFile $TemplateArchive -TimeoutSec 2400
+            $actualTemplate = (Get-FileHash -LiteralPath $TemplateArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+            $expectedTemplate = "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78"
+            if ($actualTemplate -ne $expectedTemplate) { throw "Godot export template SHA-256 mismatch: $actualTemplate" }
+            Add-Type -AssemblyName System.IO.Compression
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $archive = [System.IO.Compression.ZipFile]::OpenRead($TemplateArchive)
+            try {
+              $entry = $archive.GetEntry("templates/windows_release_x86_64.exe")
+              if ($null -eq $entry) { throw "Windows x86_64 release template is missing." }
+              $source = $entry.Open()
+              try {
+                $destination = [System.IO.File]::Create($TemplateExe)
+                try { $source.CopyTo($destination) } finally { $destination.Dispose() }
+              } finally { $source.Dispose() }
+            } finally { $archive.Dispose() }
+            Remove-Item -LiteralPath $TemplateArchive -Force
+          }
+          if ((Get-Item -LiteralPath $TemplateExe).Length -le 0) { throw "Windows release template is empty." }
+          $TemplateInstall = Join-Path $env:APPDATA "Godot/export_templates/4.8.stable"
+          New-Item -ItemType Directory -Force -Path $TemplateInstall | Out-Null
+          Copy-Item -LiteralPath $TemplateExe -Destination (Join-Path $TemplateInstall "windows_release_x86_64.exe") -Force
+          $version = (& $GodotExe --headless --version 2>&1 | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch "^4\.8(?:\.|$)") { throw "Expected Godot 4.8.x, got '$version'." }
+          Add-Content -Path $env:GITHUB_ENV -Value "GODOT_EXE=$GodotExe" -Encoding utf8
+          Add-Content -Path $env:GITHUB_ENV -Value "GODOT_VERSION=$version" -Encoding utf8
+          Write-Output "GODOT_TOOLCHAIN_READY | $version"
+
+      - name: Parse-check all PowerShell delivery scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = Get-ChildItem -LiteralPath "GAME_DELIVERY/Development_Tools" -Filter "*.ps1" -File -Recurse
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $details = ($errors | ForEach-Object { $_.Message }) -join "; "
+              throw "PowerShell parse failure in $($file.FullName): $details"
+            }
+            Write-Output "POWERSHELL_PARSE_PASS | $($file.Name)"
+          }
+
+      - name: Run complete Windows V1 build and installer acceptance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $script = Join-Path $env:GITHUB_WORKSPACE "GAME_DELIVERY/Development_Tools/build_windows_v1.ps1"
+          & $script -GodotPath $env:GODOT_EXE -WorkspaceRoot $env:GITHUB_WORKSPACE
+
+      - name: Upload unified Windows release-candidate artifact and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeRealm-Unified-Windows-V1
+          path: |
+            artifacts/v1-windows/**
+            GAME_DELIVERY/Build_Reports/V1_WINDOWS_TEST_REPORT.md
+            GAME_DELIVERY/Build_Reports/godot_version.log
+            GAME_DELIVERY/Build_Reports/godot_editor_import.log
+            GAME_DELIVERY/Build_Reports/godot_tests_current.log
+          if-no-files-found: warn
+          retention-days: 14
