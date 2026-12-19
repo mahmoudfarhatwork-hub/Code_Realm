@@ -11,6 +11,7 @@ import uuid
 from typing import Any, Mapping
 
 PROTOCOL_VERSION = 1
+_UUID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 MAX_MESSAGE_BYTES = 1_048_576
 MAX_WORKSPACE_PATH_LENGTH = 240
 
@@ -82,7 +83,7 @@ def validate_relative_workspace_path(value: str) -> str:
 
 
 def _is_uuid(value: Any) -> bool:
-    if not isinstance(value, str):
+    if not isinstance(value, str) or not _UUID_PATTERN.fullmatch(value):
         return False
     try:
         uuid.UUID(value)
