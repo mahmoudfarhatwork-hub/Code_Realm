@@ -334,7 +334,12 @@ func load_from_data(parsed: Variant) -> bool:
 		data["level"] = 1
 	if source_version < SAVE_VERSION:
 		var prior_completed_worlds: Array = data.get("completed_worlds", [])
-		data["starter_quest_stage"] = 2 if prior_completed_worlds.has(0) else 0
+		var prior_starter_world_completed := false
+		for completed_id in prior_completed_worlds:
+			if _is_integer_number(completed_id) and int(completed_id) == 0:
+				prior_starter_world_completed = true
+				break
+		data["starter_quest_stage"] = 2 if prior_starter_world_completed else 0
 		data["version"] = SAVE_VERSION
 	unlocked_world = clampi(int(data.get("unlocked_world", 0)), 0, GameCatalog.WORLDS.size() - 1)
 	current_world = clampi(int(data.get("current_world", 0)), 0, unlocked_world)
