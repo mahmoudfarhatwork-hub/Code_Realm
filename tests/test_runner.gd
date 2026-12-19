@@ -105,36 +105,36 @@ func _run() -> void:
 	var portals := app.get_node_or_null("WorldPortals")
 	_check(portals != null and portals.get_child_count() == 10, "runtime creates all ten connected world portals")
 	_check(app.get_node_or_null("HubNavigation") is NavigationRegion3D, "runtime creates a navigation region")
-	var game_ui := app.find_child("GameUI", true, false) as GameUI
+	var game_ui: Node = app.find_child("GameUI", true, false)
 	_check(game_ui != null, "runtime creates the named game UI")
 	if game_ui != null:
-		game_ui.show_mentor_dialogue()
-		_check(game_ui.is_mentor_dialogue_visible(), "mentor interaction opens the starter mission dialogue")
+		game_ui.call("show_mentor_dialogue")
+		_check(bool(game_ui.call("is_mentor_dialogue_visible")), "mentor interaction opens the starter mission dialogue")
 		var start_challenge := game_ui.find_child("MentorStartChallenge", true, false) as Button
 		_check(start_challenge != null, "mentor dialogue exposes a start-challenge action")
 		if start_challenge != null:
 			start_challenge.pressed.emit()
-			_check(game_ui.is_lesson_visible(), "starting the mentor challenge opens the first-world lesson")
-		game_ui.show_hud()
+			_check(bool(game_ui.call("is_lesson_visible")), "starting the mentor challenge opens the first-world lesson")
+		game_ui.call("show_hud")
 		app.call("_pause_game")
 		_check(app.get_tree().paused, "pause action freezes the game scene tree")
-		_check(game_ui.is_pause_visible(), "Escape pause flow has a dedicated pause screen")
+		_check(bool(game_ui.call("is_pause_visible")), "Escape pause flow has a dedicated pause screen")
 		var pause_settings := game_ui.find_child("PauseSettings", true, false) as Button
 		_check(pause_settings != null, "pause screen provides a settings action")
 		if pause_settings != null:
 			pause_settings.pressed.emit()
-			_check(game_ui.is_settings_visible(), "pause settings opens the settings screen")
+			_check(bool(game_ui.call("is_settings_visible")), "pause settings opens the settings screen")
 			var settings_back := game_ui.find_child("SettingsBack", true, false) as Button
 			_check(settings_back != null, "settings screen provides a back action")
 			if settings_back != null:
 				settings_back.pressed.emit()
-				_check(game_ui.is_pause_visible(), "settings back returns to pause instead of the main menu")
+				_check(bool(game_ui.call("is_pause_visible")), "settings back returns to pause instead of the main menu")
 		var pause_resume := game_ui.find_child("PauseResume", true, false) as Button
 		_check(pause_resume != null, "pause screen provides a resume action")
 		if pause_resume != null:
 			pause_resume.pressed.emit()
 			_check(not app.get_tree().paused, "resume action unpauses the game scene tree")
-			_check(game_ui.is_hud_visible(), "resume action restores the gameplay HUD")
+			_check(bool(game_ui.call("is_hud_visible")), "resume action restores the gameplay HUD")
 	var python_lab := app.find_child("PythonLab", true, false)
 	_check(python_lab != null and python_lab is CanvasLayer, "Python foundations lab is connected to the unified game UI")
 	_check(app.find_child("PushableSupplyCrate", true, false) is RigidBody3D, "runtime creates a pushable physics prop")
