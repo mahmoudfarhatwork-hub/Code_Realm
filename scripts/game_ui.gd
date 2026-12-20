@@ -149,7 +149,7 @@ func _build_hud() -> Control:
 	var top := _panel()
 	top.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	top.position = Vector2(0, 0)
-	top.custom_minimum_size = Vector2(410, 174)
+	top.custom_minimum_size = Vector2(410, 205)
 	overlay.add_child(top)
 	var top_col := _column(top, 8)
 	_hud_world = _label(top_col, "", 23, Color(0.4, 0.87, 1.0))
