@@ -1,15 +1,6 @@
 name: Code Realm V1 Windows pipeline
 
 on:
-  push:
-    branches:
-      - build/v1-windows-release-pipeline
-      - fix/v1-desktop-foundation
-      - development/full-game
-  pull_request:
-    branches:
-      - fix/v1-desktop-foundation
-      - development/full-game
   workflow_dispatch:
 
 permissions:
