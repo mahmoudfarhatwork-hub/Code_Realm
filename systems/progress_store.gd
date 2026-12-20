@@ -444,7 +444,7 @@ func _is_valid_save_data(value: Variant) -> bool:
 			return false
 		var seen_python_lessons: Array[String] = []
 		for item in data.completed_python_lessons:
-			if typeof(item) != TYPE_STRING or not SaveManagerScript.is_valid_id(String(item)) or seen_python_lessons.has(String(item)):
+			if typeof(item) != TYPE_STRING or not IdValidatorScript.is_valid_id(String(item)) or seen_python_lessons.has(String(item)):
 				return false
 			seen_python_lessons.append(String(item))
 	if data.has("language") and (typeof(data.language) != TYPE_STRING or not ["ar", "en"].has(data.language)):
