@@ -94,6 +94,7 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 	if player != null:
 		player.global_position = Vector3(0, 0.2, 0)
 		player.velocity = Vector3.ZERO
+		player.restore_health()
 	if ui != null:
 		ui.refresh(world_id)
 		if not initial:
@@ -233,6 +234,8 @@ func _build_player() -> void:
 	player.position = Vector3(0, 0.2, 0)
 	player.set_script(PlayerScript)
 	add_child(player)
+	player.health_changed.connect(_on_player_health_changed)
+	player.died.connect(_on_player_died)
 	player.jumped.connect(func():
 		if audio != null:
 			audio.call("play_sfx", "jump")
@@ -270,6 +273,7 @@ func _build_ui() -> void:
 	add_child(python_lab)
 	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
 	ProgressStore.level_up.connect(_on_level_up)
+	ui.set_health(player.health, PlayerController.MAX_HEALTH)
 
 func _instantiate_world_asset(world_id: int) -> Node3D:
 	var path := GameCatalog.world_model_path(world_id)
@@ -334,23 +338,22 @@ func _add_mentor(world_id: int) -> void:
 	_mentor_body.add_child(sensor)
 
 func _add_npcs(world_id: int) -> void:
-	var files := DirAccess.get_files_at("res://assets/models/npcs")
-	files.sort()
-	var model_paths: Array[String] = []
-	for file_name in files:
-		if String(file_name).to_lower().ends_with(".glb"):
-			model_paths.append("res://assets/models/npcs/" + String(file_name))
+	var model_paths: Array[String] = GameCatalog.NPC_MODEL_PATHS
 	for slot in 4:
 		var model_index := world_id * 4 + slot
 		if model_index >= model_paths.size():
 			break
+		var model_path := model_paths[model_index]
+		if not ResourceLoader.exists(model_path):
+			push_error("Exported NPC model is missing: " + model_path)
+			continue
 		var npc := NPCNavigation.new()
 		npc.name = "NPC_%02d" % (model_index + 1)
 		npc.set_script(NpcScript)
 		npc.position = Vector3(-5.2 + float(slot) * 3.4, 0.15, 5.4)
 		npc.walk_speed = 0.9 + float(slot % 3) * 0.18
 		_world_root.add_child(npc)
-		var packed := _cached_model(model_paths[model_index])
+		var packed := _cached_model(model_path)
 		if packed == null:
 			continue
 		var source := packed.instantiate() as Node3D
@@ -623,6 +626,30 @@ func _on_settings_changed(key: String, value: Variant) -> void:
 
 func _localized(key: String, fallback: String) -> String:
 	return ui.translate_text(key, fallback) if ui != null else fallback
+
+func _on_player_health_changed(health: int) -> void:
+	if ui != null:
+		ui.set_health(health, PlayerController.MAX_HEALTH)
+
+
+func _on_player_died() -> void:
+	if player == null:
+		return
+	player.set_enabled(false)
+	if ui != null:
+		ui.set_status(_localized("player_defeated", "انتهت المحاولة. ستعود إلى نقطة البداية بعد لحظات."))
+	await get_tree().create_timer(2.0).timeout
+	if not is_instance_valid(player):
+		return
+	player.global_position = Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	player.restore_health()
+	player.set_enabled(ui != null and ui.is_hud_visible())
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+	if ui != null:
+		ui.set_status(_localized("player_respawned", "عدت إلى نقطة البداية واستُعيدت صحتك."))
+
 
 func _on_level_up(_previous_level: int, new_level: int) -> void:
 	var message := _localized("level_up_message", "ارتقيت إلى المستوى %d!")
