@@ -5,11 +5,7 @@ const PlayerControllerScript = preload("res://scripts/player_controller.gd")
 const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 const PythonLessonCatalog = preload("res://scripts/lesson_catalog.gd")
 const PythonLessonValidator = preload("res://scripts/lesson_validator.gd")
-const PYTHON_LESSON_PATHS: Array[String] = [
-	"res://data/lessons/lesson_01.json",
-	"res://data/lessons/lesson_02.json",
-	"res://data/lessons/lesson_03.json"
-]
+const PYTHON_LESSON_PATHS: Array[String] = PythonLessonCatalog.DEFAULT_LESSON_PATHS
 
 var _passed := 0
 var _failed := 0
