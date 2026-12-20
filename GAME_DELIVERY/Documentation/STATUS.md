@@ -41,20 +41,20 @@ The three starter exercises use a restricted deterministic checker. They do **no
 
 Verified latest-head evidence (2026-12-20)
 
-- Tested PR #12 head: `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`.
-- Godot runtime integration: **478 passed, 0 failed**.
+- Tested PR #12 head: `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`.
+- Godot runtime integration: **567 passed, 0 failed**.
 - Main-project Python structure tests: **7 passed**.
 - Delivery-tooling tests: **6 passed**.
 - Repository contract tests: **8 passed**.
 - Godot 4.8 import/parser, LimboAI v1.9.0 provisioning/hash verification, main-menu startup, and gameplay startup: passed.
-- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
+- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=567`, `failed=0`.
 - Windows EXE export and headless smoke launch: passed.
 - NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall pipeline: passed.
 - Git-index delivery manifest, source/portable packaging, and upload: passed.
-- Godot validation run: [50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
-- Unified integration and Windows artifact run: [50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
+- Godot validation run: [50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
+- Unified integration and Windows artifact run: [50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
 
-Release-candidate artifact: `CodeRealm-Unified-Windows-V1`, **130,476,040 bytes** (about 130.5 MB), SHA-256 `d3c32cbddeb81cb779b02e005eb5455674a300b846fe37339b3ab915103e84b8`. The uploaded artifact is retained by GitHub until **2027-01-03 21:10 UTC**.
+Release-candidate artifact: `CodeRealm-Unified-Windows-V1`, **130,474,858 bytes** (about 130.5 MB), SHA-256 `7cf88dac030f5a77606190e0745202c42218e7dd180e4b91aaabe5b1b647c49a`. The uploaded artifact is retained by GitHub until **2027-01-03 21:38 UTC**.
 
 The headless Godot process also printed a non-fatal `1 resources still in use at exit` diagnostic after the successful 478/0 result. It did not fail either workflow, but cleanup of that resource reference remains a minor technical follow-up.
 

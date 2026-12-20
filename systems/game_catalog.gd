@@ -14,6 +14,49 @@ const WORLDS: Array[Dictionary] = [
 	{"id": 9, "key": "software", "name": "Software Citadel", "name_ar": "قلعة هندسة البرمجيات", "mentor": "Build Captain", "mentor_model": "10_software_engineering.glb", "model": "10_software_citadel.glb", "topic": "Plan, test, improve", "topic_ar": "التخطيط والاختبار والتحسين", "lesson": "Finish the capstone: plan the route, test each step, then deploy the fix.", "lesson_ar": "أنهِ المشروع: خطط للمسار، اختبر كل خطوة ثم انشر الإصلاح.", "solution": ["plan solution", "write steps", "run tests", "fix failures", "deploy safely"], "tiles": ["plan solution", "write steps", "run tests", "fix failures", "deploy safely", "skip tests"], "explain": "Software work is iterative: plan, build, test, repair, and release carefully."}
 ]
 
+const NPC_MODEL_PATHS: Array[String] = [
+	"res://assets/models/npcs/npc_01_guide.glb",
+	"res://assets/models/npcs/npc_02_merchant.glb",
+	"res://assets/models/npcs/npc_03_engineer.glb",
+	"res://assets/models/npcs/npc_04_researcher.glb",
+	"res://assets/models/npcs/npc_05_guard.glb",
+	"res://assets/models/npcs/npc_06_explorer.glb",
+	"res://assets/models/npcs/npc_07_archivist.glb",
+	"res://assets/models/npcs/npc_08_mechanic.glb",
+	"res://assets/models/npcs/npc_09_guide.glb",
+	"res://assets/models/npcs/npc_10_merchant.glb",
+	"res://assets/models/npcs/npc_11_engineer.glb",
+	"res://assets/models/npcs/npc_12_researcher.glb",
+	"res://assets/models/npcs/npc_13_guard.glb",
+	"res://assets/models/npcs/npc_14_explorer.glb",
+	"res://assets/models/npcs/npc_15_archivist.glb",
+	"res://assets/models/npcs/npc_16_mechanic.glb",
+	"res://assets/models/npcs/npc_17_guide.glb",
+	"res://assets/models/npcs/npc_18_merchant.glb",
+	"res://assets/models/npcs/npc_19_engineer.glb",
+	"res://assets/models/npcs/npc_20_researcher.glb",
+	"res://assets/models/npcs/npc_21_guard.glb",
+	"res://assets/models/npcs/npc_22_explorer.glb",
+	"res://assets/models/npcs/npc_23_archivist.glb",
+	"res://assets/models/npcs/npc_24_mechanic.glb",
+	"res://assets/models/npcs/npc_25_guide.glb",
+	"res://assets/models/npcs/npc_26_merchant.glb",
+	"res://assets/models/npcs/npc_27_engineer.glb",
+	"res://assets/models/npcs/npc_28_researcher.glb",
+	"res://assets/models/npcs/npc_29_guard.glb",
+	"res://assets/models/npcs/npc_30_explorer.glb",
+	"res://assets/models/npcs/npc_31_archivist.glb",
+	"res://assets/models/npcs/npc_32_mechanic.glb",
+	"res://assets/models/npcs/npc_33_guide.glb",
+	"res://assets/models/npcs/npc_34_merchant.glb",
+	"res://assets/models/npcs/npc_35_engineer.glb",
+	"res://assets/models/npcs/npc_36_researcher.glb",
+	"res://assets/models/npcs/npc_37_guard.glb",
+	"res://assets/models/npcs/npc_38_explorer.glb",
+	"res://assets/models/npcs/npc_39_archivist.glb",
+	"res://assets/models/npcs/npc_40_mechanic.glb"
+]
+
 const WORLD_TRANSLATIONS: Array[Dictionary] = [
 	{
 		"tiles_ar": ["ابدأ", "تحرك", "انعطف", "اجمع البلورة", "كرر"],

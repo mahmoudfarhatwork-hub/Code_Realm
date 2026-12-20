@@ -6,14 +6,14 @@ A single-project, desktop-first, single-player 3D programming-learning RPG. The 
 
 ## Automated acceptance — verified current PR head
 
-The following checks passed on 2026-12-20 for source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`:
+The following checks passed on 2026-12-20 for source commit `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`:
 
 - [x] Exactly one Godot project exists at the repository root; the old nested project is absent.
 - [x] Godot 4.8 imports/parses the project without script/parser or extension-load errors.
 - [x] Root main scene and gameplay scene start headlessly.
 - [x] LimboAI 1.9.0 native classes, enemy/NPC behavior trees, and live BTPlayer instances initialise.
 - [x] Ten realm models/mentor definitions load through the shared hub runtime.
-- [x] Save schema validation, version 1/2 migration, corruption recovery, backup preservation, and save/reload are covered by automated tests.
+- [x] Save schema validation, version 1/2 migration, corruption recovery, backup preservation, save/reload, and forward-compatible lesson IDs are covered by automated tests.
 - [x] Failed-save rollback is covered for quest start, world completion, Python lesson completion, item collection, preferences, tutorial completion, and current-world selection.
 - [x] Invalid and locked world transitions are rejected without replacing the active world.
 - [x] World/lesson rewards, XP progression, replay protection, starter-quest progression, and Arabic/English quest UI rendering are covered.
@@ -22,18 +22,19 @@ The following checks passed on 2026-12-20 for source commit `a7ab7c1c6ca55c01256
 - [x] Delivery-tool tests validate source archives, GLB inventory, manifests, packaging, and integrity failure cases.
 - [x] Repository contracts validate the single root project, entry scene/autoloads, LimboAI path/version, bilingual resources, and result-summary labels.
 - [x] Windows Godot import and LimboAI provisioning/hash verification passed.
-- [x] Windows x86_64 EXE export and headless launch passed.
+- [x] Windows x86_64 EXE export and headless launch passed; explicit NPC model resources are validated.
+- [x] Player health/death/respawn and safe enemy targeting are covered by runtime tests.
 - [x] NSIS Setup build, silent install, installed EXE launch, and silent uninstall pipeline passed.
 
 Latest results:
 
-- Godot runtime integration: **478 passed, 0 failed**.
+- Godot runtime integration: **567 passed, 0 failed**.
 - Main-project structure tests: **7 passed**.
 - Delivery-tooling tests: **6 passed**.
 - Repository contract tests: **8 passed**.
-- Windows summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
-- [Godot V1 validation run 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
-- [Unified Windows run 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
+- Windows summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=567`, `failed=0`.
+- [Godot V1 validation run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
+- [Unified Windows run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
 
 ## Manual Windows acceptance — still pending
 

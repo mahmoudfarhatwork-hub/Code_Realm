@@ -12,6 +12,9 @@ const MAX_EXPERIENCE := 1000000000
 const WORLD_COMPLETION_XP := 300
 const STARTER_QUEST_XP := 100
 const PYTHON_LESSON_XP := 50
+const LessonCatalogScript = preload("res://scripts/lesson_catalog.gd")
+const IdValidatorScript = preload("res://scripts/id_validator.gd")
+const MAX_COMPLETED_PYTHON_LESSONS := 1000
 
 var unlocked_world: int = 0
 var current_world: int = 0
@@ -113,7 +116,7 @@ func complete_world(world_id: int, reward_stars: int = 1) -> bool:
 	return true
 
 func complete_python_lesson(lesson_id: String, reward_gems: int = 5) -> bool:
-	if not ["lesson_01", "lesson_02", "lesson_03"].has(lesson_id):
+	if not LessonCatalogScript.load_default_lessons().get("lessons", {}).has(lesson_id):
 		return false
 	if completed_python_lessons.has(lesson_id):
 		return true
@@ -132,6 +135,11 @@ func complete_python_lesson(lesson_id: String, reward_gems: int = 5) -> bool:
 	if level > previous_level:
 		level_up.emit(previous_level, level)
 	return true
+
+func python_lesson_total() -> int:
+	var catalog: Dictionary = LessonCatalogScript.load_default_lessons()
+	return LessonCatalogScript.lesson_ids(catalog.get("lessons", {})).size()
+
 
 func collect_item(item_id: String, reward_gems: int = 1) -> bool:
 	var normalized_id := item_id.strip_edges()
@@ -351,7 +359,7 @@ func load_from_data(parsed: Variant) -> bool:
 	completed_python_lessons.clear()
 	for item in data.get("completed_python_lessons", []):
 		var lesson_id := String(item)
-		if ["lesson_01", "lesson_02", "lesson_03"].has(lesson_id) and not completed_python_lessons.has(lesson_id):
+		if IdValidatorScript.is_valid_id(lesson_id) and not completed_python_lessons.has(lesson_id):
 			completed_python_lessons.append(lesson_id)
 	stars = maxi(0, int(data.get("stars", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
@@ -432,11 +440,11 @@ func _is_valid_save_data(value: Variant) -> bool:
 			return false
 		seen_items.append(item_id)
 	if data.has("completed_python_lessons"):
-		if not data.completed_python_lessons is Array or data.completed_python_lessons.size() > 3:
+		if not data.completed_python_lessons is Array or data.completed_python_lessons.size() > MAX_COMPLETED_PYTHON_LESSONS:
 			return false
 		var seen_python_lessons: Array[String] = []
 		for item in data.completed_python_lessons:
-			if typeof(item) != TYPE_STRING or not ["lesson_01", "lesson_02", "lesson_03"].has(item) or seen_python_lessons.has(String(item)):
+			if typeof(item) != TYPE_STRING or not IdValidatorScript.is_valid_id(String(item)) or seen_python_lessons.has(String(item)):
 				return false
 			seen_python_lessons.append(String(item))
 	if data.has("language") and (typeof(data.language) != TYPE_STRING or not ["ar", "en"].has(data.language)):

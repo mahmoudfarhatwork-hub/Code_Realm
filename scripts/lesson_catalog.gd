@@ -1,9 +1,14 @@
 extends RefCounted
 
-const SAVE_MANAGER = preload("res://scripts/save_manager.gd")
+const IdValidatorScript = preload("res://scripts/id_validator.gd")
 const SUPPORTED_SCHEMA_VERSION := 1
 const SUPPORTED_EXERCISE_TYPES := ["print_string", "variable_print", "integer_addition"]
 const REQUIRED_STRING_FIELDS := ["id", "title", "content", "initial_code", "expected_output", "hint"]
+const DEFAULT_LESSON_PATHS: Array[String] = [
+	"res://data/lessons/lesson_01.json",
+	"res://data/lessons/lesson_02.json",
+	"res://data/lessons/lesson_03.json"
+]
 
 static func load_paths(paths: Array[String]) -> Dictionary:
 	var lessons: Dictionary = {}
@@ -29,6 +34,18 @@ static func load_paths(paths: Array[String]) -> Dictionary:
 		lessons[lesson_id] = parsed
 	return {"success": errors.is_empty(), "lessons": lessons, "errors": errors}
 
+static func lesson_ids(lessons: Dictionary) -> Array[String]:
+	var ids: Array[String] = []
+	for lesson_id in lessons.keys():
+		ids.append(String(lesson_id))
+	ids.sort()
+	return ids
+
+
+static func load_default_lessons() -> Dictionary:
+	return load_paths(DEFAULT_LESSON_PATHS)
+
+
 static func validate_lesson(data: Dictionary) -> Dictionary:
 	for field in REQUIRED_STRING_FIELDS:
 		if not data.has(field) or not (data[field] is String) or str(data[field]).is_empty():
@@ -38,7 +55,7 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 		return {"valid": false, "message": "Missing or invalid schema_version."}
 	if int(schema_version) != SUPPORTED_SCHEMA_VERSION:
 		return {"valid": false, "message": "Unsupported lesson schema version."}
-	if not SAVE_MANAGER.is_valid_id(str(data["id"])):
+	if not IdValidatorScript.is_valid_id(str(data["id"])):
 		return {"valid": false, "message": "Invalid lesson ID."}
 	if not data.has("exercise_type") or not SUPPORTED_EXERCISE_TYPES.has(str(data["exercise_type"])):
 		return {"valid": false, "message": "Unsupported exercise_type."}
@@ -49,7 +66,7 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 	if not (requires is Array):
 		return {"valid": false, "message": "requires must be an array."}
 	for required_id: Variant in requires:
-		if not (required_id is String) or not SAVE_MANAGER.is_valid_id(required_id):
+		if not (required_id is String) or not IdValidatorScript.is_valid_id(String(required_id)):
 			return {"valid": false, "message": "Invalid required lesson ID."}
 	if not data.has("translations") or not (data["translations"] is Dictionary):
 		return {"valid": false, "message": "translations must be a dictionary."}

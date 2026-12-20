@@ -1,13 +1,6 @@
 name: Godot V1 validation
 
 on:
-  push:
-    branches:
-      - main
-      - implementation/v1-foundation-pass-1
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -21,6 +14,7 @@ jobs:
       - name: Download exact source snapshot (SHA-256 repository compatible)
         env:
           SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -32,7 +26,7 @@ jobs:
           extract="$RUNNER_TEMP/code-realm-source"
           mkdir -p "$extract"
           curl --fail --location --retry 3 \
-            "https://codeload.github.com/mahmoudfarhatwork-hub/Code_Realm/zip/$SOURCE_REF" \
+            "https://codeload.github.com/$SOURCE_REPOSITORY/zip/$SOURCE_REF" \
             --output "$archive"
           unzip -q "$archive" -d "$extract"
           source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
@@ -50,7 +44,10 @@ jobs:
           curl --fail --location --retry 3 \
             "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" \
             --output "$RUNNER_TEMP/godot/godot.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot/godot.zip" | sha256sum --check -
           unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          version="$("$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" --headless --version)"
+          [[ "$version" == 4.8.stable.official.6b1d9928d ]]
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
           ln -sf "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"

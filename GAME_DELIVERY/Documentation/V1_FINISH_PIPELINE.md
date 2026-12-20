@@ -30,27 +30,27 @@ The workflow validates a single source snapshot; it does not represent two separ
 
 ## Verified release-candidate evidence — 2026-12-20
 
-Source commit: `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`.
+Source commit: `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`.
 
 - Godot 4.8 import and LimboAI v1.9.0 provisioning/hash verification passed.
-- Godot runtime integration: **478 passed, 0 failed**.
+- Godot runtime integration: **567 passed, 0 failed**.
 - Main-project structure tests: **7 passed**.
 - Delivery-tooling tests: **6 passed**.
 - Repository contract tests: **8 passed**.
 - Main menu and gameplay headless startup passed.
-- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
+- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=567`, `failed=0`.
 - Windows x86_64 EXE export and headless smoke launch passed.
 - NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall pipeline passed.
 - Delivery manifest, Git-index verification, source/portable packaging, and artifact upload passed.
 
 Runs:
-- [Godot V1 validation — 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
-- [Unified Repository Integration — 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
+- [Godot V1 validation — 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
+- [Unified Repository Integration — 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
 
 Artifact:
-- `CodeRealm-Unified-Windows-V1` — 130,476,040 bytes (about 130.5 MB).
-- SHA-256: `d3c32cbddeb81cb779b02e005eb5455674a300b846fe37339b3ab915103e84b8`.
-- GitHub retention expiry: 2027-01-03 21:10 UTC.
+- `CodeRealm-Unified-Windows-V1` — 130,474,858 bytes (about 130.5 MB).
+- SHA-256: `7cf88dac030f5a77606190e0745202c42218e7dd180e4b91aaabe5b1b647c49a`.
+- GitHub retention expiry: 2027-01-03 21:38 UTC.
 
 The headless Godot process printed a non-fatal `1 resources still in use at exit` diagnostic after the successful 478/0 result. The workflow remained green; cleanup is a minor follow-up, not a failing test.
 

@@ -31,7 +31,8 @@ Lesson completion is saved in the same local profile used by the game, and rewar
 
 1. Install Godot 4.8 stable.
 2. Open this repository root as a Godot project.
-3. Press Run. Godot starts `res://scenes/main.tscn`.
+3. Press Run. Godot starts `res://scenes/main.tscn`. If LimboAI is unavailable, the game automatically uses its native Godot navigation/AI fallback.
+4. On Windows, to enable LimboAI behavior trees, run `powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1` once before opening the project. The startup autoload loads the verified extension before gameplay scripts are initialized.
 
 Windows V1 exports and installs through the verified pipeline in `GAME_DELIVERY/Development_Tools/build_windows_v1.ps1`.
 
@@ -54,10 +55,10 @@ The GitHub Actions workflows also import/parse the project, test gameplay and pe
 
 ## Release status
 
-The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The latest fully inspected successful run (2026-12-20, source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`) recorded 478 Godot checks passed with zero failures, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline.
+The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The latest fully verified run (2026-12-20, source commit `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`) recorded 567 Godot checks passed with zero failures, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline.
 
-- [Godot V1 validation run 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094)
-- [Unified Windows release-candidate run 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097)
+- [Unified Repository Integration run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966)
+- [Unified Windows release-candidate run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966)
 
 Manual keyboard/mouse play on a physical Windows PC, Arabic shaping/RTL, display scaling/accessibility, clean-profile save/reload, minimum-device performance, upgrade/save-retention review, and asset-license review remain separate acceptance gates.
 
