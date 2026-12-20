@@ -1,6 +1,6 @@
 # Verified development status
 
-**Project structure:** one Godot 4.8 project at the repository root. The former nested game project has been moved into the root project; `GAME_DELIVERY/` contains delivery assets, documentation, and build tools only.
+**Project structure:** one Godot 4.8 project at the repository root. The former nested game project has been moved into the root project; `GAME_DELIVERY/` contains source assets, documentation, tests, and build tools only.
 
 ## Release boundaries
 
@@ -21,14 +21,15 @@
 
 ## Current V1 content
 
-The current V1 working branch (PR #12) contains:
-- A bilingual first-world mentor dialogue and a persisted three-stage Logic Beacon quest (not started → active → complete), including HUD status, a unique badge, and a one-time +100 XP quest reward.
-- A pause screen with resume, settings return routing, and scene-tree pause.
+The current V1 working branch is PR #12:
+- Bilingual first-world mentor dialogue and a persisted three-stage Logic Beacon quest, including HUD status, a unique badge, and a one-time +100 XP quest reward.
+- Pause screen with resume, settings return routing, and scene-tree pause.
 - Arabic/English labels, tile instructions, mentor missions, completion explanations, and feedback for all ten catalogue entries. These are catalogue entries; the project still has one shared playable hub, not ten separate playable realms.
-- A level/XP HUD, first-clear reward details, replay-safe feedback, and version-3 save migration from versions 1 and 2.
-- A bilingual Python Foundations Lab with three restricted-checker lessons, left-to-right code editing, and saved text-scale/high-contrast preferences.
+- Level/XP HUD, first-clear reward details, replay-safe feedback, and version-3 save migration from versions 1 and 2.
+- Bilingual Python Foundations Lab with three restricted-checker lessons, left-to-right code editing, and saved text-scale/high-contrast preferences.
+- Automated coverage for English quest-state rendering, language rebuilds while paused, failed-save rollback across progression actions, invalid/locked world transitions, and accurate Windows validation summaries.
 
-PR #12 remains a **Draft** and is not merged into `main`. Its latest commits add automated coverage for English quest UI states, pause/settings language rebuilds, failed-save rollback, and clearer Windows test-result reporting. Those additions still require a fresh CI run on the latest PR head.
+PR #12 remains an open **Draft** and is not merged into `main`.
 
 ## Python learning status — do not overstate
 
@@ -36,27 +37,38 @@ The game UI includes a Python Foundations Lab with three bilingual exercises. Co
 
 The three starter exercises use a restricted deterministic checker. They do **not** execute arbitrary Python and do not yet provide CPython, a persistent REPL, general terminal, debugger, `pip`, or arbitrary multi-file project execution. The complete implementation plan and security requirements are documented in `docs/technical/PYTHON_WORKBENCH_ROADMAP.md`.
 
-## Automated CI evidence
+## Automated CI evidence — latest PR head
 
-The latest fully inspected successful baseline is PR #12's earlier head commit `3d84a49ba2fd46223cb4000900cf31c3c7cee86a0a5fbfec2152be16406838a9`, tested on 2026-12-19:
+Verified latest-head evidence (2026-12-20)
 
-- Godot runtime integration: **449 passed, 0 failed**.
-- Main-project Python structure suite: **7 passed**.
-- Delivery tooling tests: **6 passed**.
-- Repository contract tests: **7 passed**.
-- Windows build pipeline: Godot import, LimboAI provisioning and hash checks, delivery manifest verification, EXE export and smoke launch, NSIS installer build, silent install, installed EXE smoke launch, and uninstall all passed.
-- Unified Windows release-candidate artifact uploaded: [run 50521985337](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985337).
-- Separate Godot validation run: [run 50521985285](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985285).
+- Tested PR #12 head: `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`.
+- Godot runtime integration: **478 passed, 0 failed**.
+- Main-project Python structure tests: **7 passed**.
+- Delivery-tooling tests: **6 passed**.
+- Repository contract tests: **8 passed**.
+- Godot 4.8 import/parser, LimboAI v1.9.0 provisioning/hash verification, main-menu startup, and gameplay startup: passed.
+- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
+- Windows EXE export and headless smoke launch: passed.
+- NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall pipeline: passed.
+- Git-index delivery manifest, source/portable packaging, and upload: passed.
+- Godot validation run: [50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
+- Unified integration and Windows artifact run: [50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
 
-**Verification boundary:** the successful runs above predate the latest test and reporting changes now present in PR #12. They are a verified baseline, not proof that the latest PR head has passed. The latest PR commits currently need a fresh workflow execution before their new checks can be marked green.
+Release-candidate artifact: `CodeRealm-Unified-Windows-V1`, **130,476,040 bytes** (about 130.5 MB), SHA-256 `d3c32cbddeb81cb779b02e005eb5455674a300b846fe37339b3ab915103e84b8`. The uploaded artifact is retained by GitHub until **2027-01-03 21:10 UTC**.
+
+The headless Godot process also printed a non-fatal `1 resources still in use at exit` diagnostic after the successful 478/0 result. It did not fail either workflow, but cleanup of that resource reference remains a minor technical follow-up.
+
+PR #12 remains open as a **Draft** and is not merged. The verified Windows output is a release candidate, not final V1 approval.
 
 ## Remaining V1 acceptance work
 
-- Manual visual playthrough with keyboard/mouse on a physical Windows machine.
+These still require a physical Windows device and/or human review; CI cannot substitute for them:
+
+- Full visual keyboard/mouse playthrough on a physical Windows machine.
 - Clean Windows user-profile save/reload and corruption-recovery acceptance.
 - Arabic shaping/RTL, English LTR, display scaling, and accessibility review.
 - Minimum-target-hardware performance and stability review.
-- Upgrade/uninstall behavior and save-data retention review.
+- Upgrade/uninstall behavior and save-data retention review on a clean physical machine.
 - Asset and add-on redistribution license review.
 
 ## Product work still unfinished
