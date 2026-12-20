@@ -601,7 +601,7 @@ func _test_player_health_lifecycle() -> void:
 	probe.take_damage(1)
 	_check(int(probe.get("health")) == 0 and death_events.size() == 1, "player death is emitted exactly once when health reaches zero")
 	probe.take_damage(1)
-	_check(death_events == 1, "additional damage cannot retrigger death while the player is defeated")
+	_check(death_events.size() == 1, "additional damage cannot retrigger death while the player is defeated")
 	probe.restore_health()
 	_check(int(probe.get("health")) == PlayerControllerScript.MAX_HEALTH, "respawn restores the player's full health")
 	probe.free()
