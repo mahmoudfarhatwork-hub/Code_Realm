@@ -282,7 +282,7 @@ func _run() -> void:
 		game_ui.call("_rebuild_for_language")
 		await process_frame
 		game_ui.call("refresh", 0)
-		var not_started_quest_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		var not_started_quest_en := game_ui.get("_hud_quest") as Label
 		_check(not_started_quest_en != null and not_started_quest_en.text.contains("Quest: Talk"), "English HUD renders the not-started quest state")
 
 		var active_quest_english_profile: Dictionary = active_quest_profile.duplicate(true)
@@ -291,10 +291,10 @@ func _run() -> void:
 		game_ui.call("_rebuild_for_language")
 		await process_frame
 		game_ui.call("refresh", 0)
-		var active_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		var active_quest_hud_en := game_ui.get("_hud_quest") as Label
 		_check(active_quest_hud_en != null and active_quest_hud_en.text.contains("Quest: Complete"), "English HUD renders the active quest state")
 		game_ui.call("show_mentor_dialogue", 0)
-		var active_quest_objective_en := game_ui.find_child("MentorDialogueObjective", true, false) as Label
+		var active_quest_objective_en := game_ui.get("_dialogue_objective") as Label
 		_check(active_quest_objective_en != null and active_quest_objective_en.text.contains("Active quest:"), "English mentor dialogue renders the active quest objective")
 
 		var completed_quest_english_profile: Dictionary = completed_quest_profile.duplicate(true)
@@ -303,13 +303,13 @@ func _run() -> void:
 		game_ui.call("_rebuild_for_language")
 		await process_frame
 		game_ui.call("refresh", 0)
-		var completed_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		var completed_quest_hud_en := game_ui.get("_hud_quest") as Label
 		_check(completed_quest_hud_en != null and completed_quest_hud_en.text.contains("Quest complete"), "English HUD renders the completed quest state")
 		game_ui.call("show_mentor_dialogue", 0)
-		var completed_quest_objective_en := game_ui.find_child("MentorDialogueObjective", true, false) as Label
+		var completed_quest_objective_en := game_ui.get("_dialogue_objective") as Label
 		_check(completed_quest_objective_en != null and completed_quest_objective_en.text.contains("Quest complete."), "English mentor dialogue renders the completed quest objective")
 		game_ui.call("show_reward")
-		var english_reward_details := game_ui.find_child("RewardDetails", true, false) as Label
+		var english_reward_details := game_ui.get("_reward_details") as Label
 		_check(english_reward_details != null and english_reward_details.text.contains("+400 XP") and english_reward_details.text.contains("Beacon Badge"), "English quest reward displays bonus XP and the unique badge")
 
 		_check(bool(_progress.call("load_from_data", quest_stage_snapshot)), "quest UI test restores the original shared progression")
