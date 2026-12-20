@@ -376,7 +376,7 @@ func _run() -> void:
 			var original_pause_language := String(_progress.get("language"))
 			_progress.set("language", "en" if original_pause_language != "en" else "ar")
 			game_ui.call("_rebuild_for_language")
-		await process_frame
+			await process_frame
 			_check(bool(game_ui.call("is_settings_visible")) and app.get_tree().paused, "language rebuild preserves settings overlay and paused gameplay")
 			var escape_settings := InputEventAction.new()
 			escape_settings.action = "ui_cancel"
@@ -393,7 +393,7 @@ func _run() -> void:
 				_check(bool(game_ui.call("is_pause_visible")), "settings back returns to pause instead of the main menu")
 			_progress.set("language", original_pause_language)
 			game_ui.call("_rebuild_for_language")
-		await process_frame
+			await process_frame
 			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "restoring the original language keeps the game paused")
 		var pause_resume := game_ui.find_child("PauseResume", true, false) as Button
 		_check(pause_resume != null, "pause screen provides a resume action")
