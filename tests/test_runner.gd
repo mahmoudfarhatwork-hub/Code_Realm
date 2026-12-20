@@ -594,12 +594,12 @@ func _test_python_learning_foundation() -> void:
 
 func _test_player_health_lifecycle() -> void:
 	var probe := PlayerControllerScript.new()
-	var death_events := 0
-	probe.died.connect(func(): death_events += 1)
+	var death_events: Array[int] = []
+	probe.died.connect(func(): death_events.append(1))
 	probe.take_damage(1)
 	probe.take_damage(1)
 	probe.take_damage(1)
-	_check(int(probe.get("health")) == 0 and death_events == 1, "player death is emitted exactly once when health reaches zero")
+	_check(int(probe.get("health")) == 0 and death_events.size() == 1, "player death is emitted exactly once when health reaches zero")
 	probe.take_damage(1)
 	_check(death_events == 1, "additional damage cannot retrigger death while the player is defeated")
 	probe.restore_health()
