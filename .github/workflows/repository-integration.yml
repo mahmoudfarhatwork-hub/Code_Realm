@@ -56,7 +56,7 @@ jobs:
             main_ref="$PR_HEAD_SHA"
             dev_ref="$PR_HEAD_SHA"
             source_repo="$PR_HEAD_REPO"
-          elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "development/full-game" ]]; then
+          elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "development/full-game" || "$REF_NAME" == "fix/v1-critical-hardening" ]]; then
             # The root Godot project and delivery tooling now share one repository
             # snapshot. Pass the same exact commit to both validation jobs.
             main_ref="$GITHUB_SHA"
@@ -264,7 +264,7 @@ jobs:
           archive="$RUNNER_TEMP/code-realm-development.zip"
           extract="$RUNNER_TEMP/code-realm-development"
           mkdir -p "$extract"
-          curl --fail --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$SOURCE_REF" --output "$archive"
+          curl --fail --location --retry 3 "https://codeload.github.com/$SOURCE_REPOSITORY/zip/$SOURCE_REF" --output "$archive"
           unzip -q "$archive" -d "$extract"
           source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
           test -n "$source_root"
@@ -301,6 +301,7 @@ jobs:
     timeout-minutes: 90
     env:
       SOURCE_REF: ${{ needs.resolve-sources.outputs.dev_ref }}
+      SOURCE_REPOSITORY: ${{ needs.resolve-sources.outputs.source_repo }}
     steps:
       - name: Download exact development snapshot and create a local SHA-1 Git index
         shell: pwsh
