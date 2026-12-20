@@ -13,7 +13,8 @@ const WORLD_COMPLETION_XP := 300
 const STARTER_QUEST_XP := 100
 const PYTHON_LESSON_XP := 50
 const LessonCatalogScript = preload("res://scripts/lesson_catalog.gd")
-const SaveManagerScript = preload("res://scripts/save_manager.gd")
+const IdValidatorScript = preload("res://scripts/id_validator.gd")
+const MAX_COMPLETED_PYTHON_LESSONS := 1000
 
 var unlocked_world: int = 0
 var current_world: int = 0
@@ -358,7 +359,7 @@ func load_from_data(parsed: Variant) -> bool:
 	completed_python_lessons.clear()
 	for item in data.get("completed_python_lessons", []):
 		var lesson_id := String(item)
-		if SaveManagerScript.is_valid_id(lesson_id) and not completed_python_lessons.has(lesson_id):
+		if IdValidatorScript.is_valid_id(lesson_id) and not completed_python_lessons.has(lesson_id):
 			completed_python_lessons.append(lesson_id)
 	stars = maxi(0, int(data.get("stars", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
@@ -439,7 +440,7 @@ func _is_valid_save_data(value: Variant) -> bool:
 			return false
 		seen_items.append(item_id)
 	if data.has("completed_python_lessons"):
-		if not data.completed_python_lessons is Array or data.completed_python_lessons.size() > SaveManagerScript.MAX_COMPLETED_LESSONS:
+		if not data.completed_python_lessons is Array or data.completed_python_lessons.size() > MAX_COMPLETED_PYTHON_LESSONS:
 			return false
 		var seen_python_lessons: Array[String] = []
 		for item in data.completed_python_lessons:
