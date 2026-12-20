@@ -125,7 +125,7 @@ class SingleProjectContractTests(unittest.TestCase):
         self.assertIn("test_exit=$TestExit", checks)
         self.assertIn("passed=$Passed", checks)
         self.assertIn("failed=$Failed", checks)
-        self.assertNotRegex(checks, r"V1_WINDOWS_RESULT[^\\n]*\\| tests=\\$TestExit")
+        self.assertNotIn("tests=$TestExit", checks)
 
     def test_release_scope_documents_remain_clear(self) -> None:
         plan = (self.repo_root / "GAME_DELIVERY/Documentation/PLATFORM_RELEASE_PLAN.md").read_text(encoding="utf-8")
