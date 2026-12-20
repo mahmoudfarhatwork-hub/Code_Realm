@@ -1,5 +1,7 @@
 # V1 Code Review and Dependency Order
 
+> **Historical review snapshot (2026-12-15).** This audit describes the earlier `implementation/v1-foundation-pass-1` source and is not a current defect list. Its save, scene-wiring, and missing-test findings were subsequently superseded by the unified Godot 4.8 project and later implementation. Current implementation status and acceptance evidence are maintained in [STATUS](../../GAME_DELIVERY/Documentation/STATUS.md), [V1 acceptance](v1-acceptance.md), and [Windows pipeline](../../GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md). Latest CI on 2026-12-20 passed 478 Godot checks and the Windows V1 release-candidate pipeline; physical Windows and visual acceptance remain pending.
+
 - Review date: 2026-12-15
 - Reviewed branch: `implementation/v1-foundation-pass-1`
 - Review basis: current GitHub branch source and the supplied `Code_Realm_V1.zip`
@@ -118,9 +120,6 @@ The names that do need project-wide discipline are:
 
 Keep the current `GameManager` autoload name stable during this repair pass; do not create a `class_name GameManager` class that collides with it. For new reusable global classes, use a Code Realm-specific prefix such as `CRProgressionRules`, `CRLessonValidator`, `CRSaveManager`, and `CRLessonCatalog`. Avoid generic global names such as `Utils`, `Data`, or `Manager`.
 
-## 6. Verification status
+## 6. Verification status — historical snapshot
 
-- Source/scene review completed.
-- The structural test file contains six checks, but GitHub reports no Actions workflow runs or commit status checks for the implementation head.
-- Godot is not installed in the current review environment; no import, parser, runtime, gameplay, export, or device test is claimed.
-- PR #3 remains a draft and has not been merged. After PR #2 was merged to `main`, the implementation branch became one commit behind and diverged from `main`; synchronize it before any future merge.
+The bullets below describe only the source snapshot reviewed on 2026-12-15 and must not be used as the current repository status. The current unified project has since been imported, parsed, tested, exported, installed, launched, and uninstalled successfully in GitHub Actions. The latest verified head is recorded in `GAME_DELIVERY/Documentation/STATUS.md` and `docs/testing/v1-acceptance.md`. Physical-device playthrough, clean-profile/manual save recovery, accessibility/performance review, and asset-license sign-off remain outstanding.
