@@ -61,5 +61,8 @@
   "starter_quest_active_objective": "Active quest: Complete the Logic Beacon challenge to earn its badge and bonus reward.",
   "starter_quest_complete_body": "You restored the Logic Beacon and opened the route. The crystal is stable, and the Beacon Badge is yours.",
   "starter_quest_complete_objective": "Quest complete. You earned the Logic Beacon Badge and bonus experience.",
-  "starter_quest_reward_details": "+400 XP • +3 stars • +3 gems • Beacon Badge"
+  "starter_quest_reward_details": "+400 XP • +3 stars • +3 gems • Beacon Badge",
+  "health_short": "Health",
+  "player_defeated": "You were defeated. You will return to the starting point shortly.",
+  "player_respawned": "You are back at the starting point with full health."
 }
