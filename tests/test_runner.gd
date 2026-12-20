@@ -280,6 +280,7 @@ func _run() -> void:
 		not_started_english_profile["language"] = "en"
 		_check(bool(_progress.call("load_from_data", not_started_english_profile)), "English UI fixture loads a not-started quest profile")
 		game_ui.call("_rebuild_for_language")
+		await process_frame
 		game_ui.call("refresh", 0)
 		var not_started_quest_en := game_ui.find_child("HudStarterQuest", true, false) as Label
 		_check(not_started_quest_en != null and not_started_quest_en.text.contains("Quest: Talk"), "English HUD renders the not-started quest state")
@@ -288,6 +289,7 @@ func _run() -> void:
 		active_quest_english_profile["language"] = "en"
 		_check(bool(_progress.call("load_from_data", active_quest_english_profile)), "English UI fixture loads an active quest profile")
 		game_ui.call("_rebuild_for_language")
+		await process_frame
 		game_ui.call("refresh", 0)
 		var active_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
 		_check(active_quest_hud_en != null and active_quest_hud_en.text.contains("Quest: Complete"), "English HUD renders the active quest state")
@@ -299,6 +301,7 @@ func _run() -> void:
 		completed_quest_english_profile["language"] = "en"
 		_check(bool(_progress.call("load_from_data", completed_quest_english_profile)), "English UI fixture loads a completed quest profile")
 		game_ui.call("_rebuild_for_language")
+		await process_frame
 		game_ui.call("refresh", 0)
 		var completed_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
 		_check(completed_quest_hud_en != null and completed_quest_hud_en.text.contains("Quest complete"), "English HUD renders the completed quest state")
@@ -312,6 +315,7 @@ func _run() -> void:
 		_check(bool(_progress.call("load_from_data", quest_stage_snapshot)), "quest UI test restores the original shared progression")
 		_progress.set("save_path_override", original_quest_save_override)
 		game_ui.call("_rebuild_for_language")
+		await process_frame
 		for quest_path in [quest_ui_save_path, quest_ui_save_path + ".tmp", quest_ui_save_path + ".bak"]:
 			if FileAccess.file_exists(quest_path):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(quest_path))
@@ -372,6 +376,7 @@ func _run() -> void:
 			var original_pause_language := String(_progress.get("language"))
 			_progress.set("language", "en" if original_pause_language != "en" else "ar")
 			game_ui.call("_rebuild_for_language")
+		await process_frame
 			_check(bool(game_ui.call("is_settings_visible")) and app.get_tree().paused, "language rebuild preserves settings overlay and paused gameplay")
 			var escape_settings := InputEventAction.new()
 			escape_settings.action = "ui_cancel"
@@ -388,6 +393,7 @@ func _run() -> void:
 				_check(bool(game_ui.call("is_pause_visible")), "settings back returns to pause instead of the main menu")
 			_progress.set("language", original_pause_language)
 			game_ui.call("_rebuild_for_language")
+		await process_frame
 			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "restoring the original language keeps the game paused")
 		var pause_resume := game_ui.find_child("PauseResume", true, false) as Button
 		_check(pause_resume != null, "pause screen provides a resume action")
