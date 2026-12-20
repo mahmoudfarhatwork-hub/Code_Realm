@@ -22,13 +22,13 @@ concurrency:
 
 jobs:
   resolve-sources:
-    name: Resolve exact source revisions for both project trees
+    name: Resolve the exact unified source revision for runtime and delivery jobs
     runs-on: ubuntu-latest
     outputs:
       main_ref: ${{ steps.refs.outputs.main_ref }}
       dev_ref: ${{ steps.refs.outputs.dev_ref }}
     steps:
-      - name: Resolve main and development source SHAs
+      - name: Resolve the main/runtime and delivery source refs
         id: refs
         env:
           PR_BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
@@ -48,12 +48,12 @@ jobs:
           dev_ref=""
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             # For pull requests, test the actual GitHub merge candidate. The
-            # source branch alone contains only one of the two Godot projects.
+            # unified root project and delivery tooling use this same snapshot.
             main_ref="$GITHUB_SHA"
             dev_ref="$GITHUB_SHA"
           elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "development/full-game" ]]; then
-            # Once the integration PR is merged, both project roots live in
-            # the same repository snapshot. Test that exact snapshot twice.
+            # The root Godot project and delivery tooling now share one repository
+            # snapshot. Pass the same exact commit to both validation jobs.
             main_ref="$GITHUB_SHA"
             dev_ref="$GITHUB_SHA"
           elif [[ "$REF_NAME" == "qa/unified-repository-validation-main" ]]; then
@@ -278,7 +278,7 @@ jobs:
             -s "$DEVELOPMENT_PROJECT_ROOT/GAME_DELIVERY/Development_Tools/tests" \
             -v
 
-      - name: Verify integration contracts across both project trees
+      - name: Verify contracts for the single root Godot project and delivery pipeline
         shell: bash
         run: |
           set -euo pipefail
