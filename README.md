@@ -31,7 +31,8 @@ Lesson completion is saved in the same local profile used by the game, and rewar
 
 1. Install Godot 4.8 stable.
 2. Open this repository root as a Godot project.
-3. Press Run. Godot starts `res://scenes/main.tscn`.
+3. Press Run. Godot starts `res://scenes/main.tscn`. If LimboAI is unavailable, the game automatically uses its native Godot navigation/AI fallback.
+4. On Windows, to enable LimboAI behavior trees, run `powershell -ExecutionPolicy Bypass -File .\GAME_DELIVERY\Development_Tools\prepare_limboai_windows.ps1` once before opening the project. The startup autoload loads the verified extension before gameplay scripts are initialized.
 
 Windows V1 exports and installs through the verified pipeline in `GAME_DELIVERY/Development_Tools/build_windows_v1.ps1`.
 
