@@ -66,7 +66,7 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 	if not (requires is Array):
 		return {"valid": false, "message": "requires must be an array."}
 	for required_id: Variant in requires:
-		if not (required_id is String) or not SAVE_MANAGER.is_valid_id(required_id):
+		if not (required_id is String) or not IdValidatorScript.is_valid_id(String(required_id)):
 			return {"valid": false, "message": "Invalid required lesson ID."}
 	if not data.has("translations") or not (data["translations"] is Dictionary):
 		return {"valid": false, "message": "translations must be a dictionary."}
