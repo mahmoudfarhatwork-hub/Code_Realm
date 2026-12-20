@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ProgressStoreScript = preload("res://systems/progress_store.gd")
+const PlayerControllerScript = preload("res://scripts/player_controller.gd")
 const _LimboAIFactoryScript = preload("res://systems/limbo_ai_factory.gd")
 const PythonLessonCatalog = preload("res://scripts/lesson_catalog.gd")
 const PythonLessonValidator = preload("res://scripts/lesson_validator.gd")
@@ -24,6 +25,7 @@ func _run() -> void:
 	_check(_progress != null, "project progress autoload initializes")
 	_test_python_learning_foundation()
 	_test_xp_progression()
+	_test_player_health_lifecycle()
 	_test_starter_dialogue_content()
 	_check(ClassDB.class_exists("BehaviorTree"), "LimboAI BehaviorTree native class registers")
 	_check(ClassDB.class_exists("BTPlayer"), "LimboAI BTPlayer native class registers")
@@ -36,6 +38,10 @@ func _run() -> void:
 	var npc_tree_probe: BehaviorTree = _LimboAIFactoryScript.make_npc_tree()
 	_check(npc_tree_probe != null and npc_tree_probe.root_task is BTAction, "NPC AI builds a LimboAI wander action")
 	_check(GameCatalog.WORLDS.size() == 10, "catalog defines ten learning worlds")
+	_check(GameCatalog.NPC_MODEL_PATHS.size() == 40, "NPC catalog explicitly lists all forty export-safe models")
+	for npc_path in GameCatalog.NPC_MODEL_PATHS:
+		_check(ResourceLoader.exists(npc_path), "NPC model path is available: " + npc_path)
+		_check(load(npc_path) is PackedScene, "NPC model imports as a PackedScene: " + npc_path)
 	for id in GameCatalog.WORLDS.size():
 		var definition := GameCatalog.world(id)
 		_check(not String(definition.model).is_empty(), "world %02d has an environment model" % (id + 1))
@@ -64,6 +70,11 @@ func _run() -> void:
 	var decoded_save: Variant = JSON.parse_string(JSON.stringify(save_snapshot))
 	_check(bool(_progress.call("load_from_data", decoded_save)), "versioned save data round-trips through JSON")
 	_check(not bool(_progress.call("load_from_data", {"version": 999})), "save loader rejects unknown future versions")
+	var future_lesson_save: Dictionary = save_snapshot.duplicate(true)
+	future_lesson_save["completed_python_lessons"] = ["lesson_01", "lesson_04"]
+	_check(bool(_progress.call("load_from_data", future_lesson_save)), "save loader accepts a valid lesson ID added after an older game version")
+	_check(_progress.get("completed_python_lessons").has("lesson_04"), "future lesson completion is preserved instead of invalidating the whole profile")
+	_progress.call("load_from_data", save_snapshot)
 	var missing_fields := {"version": 1}
 	_check(not bool(_progress.call("load_from_data", missing_fields)), "save loader rejects incomplete profiles")
 	var fractional_world := save_snapshot.duplicate(true)
@@ -238,7 +249,9 @@ func _run() -> void:
 		game_ui.call("refresh", 0)
 		var hud_level_label := game_ui.find_child("HudLevelProgress", true, false) as Label
 		var hud_xp_bar := game_ui.find_child("HudXPBar", true, false) as ProgressBar
+		var hud_health := game_ui.find_child("HudHealth", true, false) as Label
 		_check(hud_level_label != null and hud_level_label.text.contains(str(_progress.get("level"))), "HUD displays the current level and XP")
+		_check(hud_health != null and hud_health.text.contains("3/3"), "HUD displays the current player health")
 		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.max_value, float(int(_progress.call("xp_required_for_next_level")))), "HUD XP bar uses the current level threshold")
 		_check(hud_xp_bar != null and is_equal_approx(hud_xp_bar.value, float(int(_progress.call("xp_progress_in_level")))), "HUD XP bar displays current level progress")
 		game_ui.call("show_reward")
@@ -578,6 +591,21 @@ func _test_python_learning_foundation() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_file))
 	python_progress.free()
 	restored_python_progress.free()
+
+func _test_player_health_lifecycle() -> void:
+	var probe := PlayerControllerScript.new()
+	var death_events := 0
+	probe.died.connect(func(): death_events += 1)
+	probe.take_damage(1)
+	probe.take_damage(1)
+	probe.take_damage(1)
+	_check(int(probe.get("health")) == 0 and death_events == 1, "player death is emitted exactly once when health reaches zero")
+	probe.take_damage(1)
+	_check(death_events == 1, "additional damage cannot retrigger death while the player is defeated")
+	probe.restore_health()
+	_check(int(probe.get("health")) == PlayerControllerScript.MAX_HEALTH, "respawn restores the player's full health")
+	probe.free()
+
 
 func _test_xp_progression() -> void:
 	var xp_path := "user://code_realm_xp_test_%d.json" % Time.get_ticks_usec()
