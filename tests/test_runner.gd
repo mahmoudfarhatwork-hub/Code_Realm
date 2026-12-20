@@ -272,8 +272,46 @@ func _run() -> void:
 		_check(reward_details != null and reward_details.text.contains("400") and (reward_details.text.contains("شارة") or reward_details.text.contains("Badge")), "starter quest result displays its bonus XP and unique badge")
 		game_ui.call("show_mentor_dialogue", 0)
 		_check(active_quest_objective != null and active_quest_objective.text.contains("اكتملت"), "mentor dialogue displays the completed quest state")
+
+		# Verify the same quest states through the rebuilt English UI, not only translation files.
+		var not_started_english_profile: Dictionary = quest_stage_snapshot.duplicate(true)
+		not_started_english_profile["starter_quest_stage"] = 0
+		not_started_english_profile["completed_worlds"] = []
+		not_started_english_profile["language"] = "en"
+		_check(bool(_progress.call("load_from_data", not_started_english_profile)), "English UI fixture loads a not-started quest profile")
+		game_ui.call("_rebuild_for_language")
+		game_ui.call("refresh", 0)
+		var not_started_quest_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		_check(not_started_quest_en != null and not_started_quest_en.text.contains("Quest: Talk"), "English HUD renders the not-started quest state")
+
+		var active_quest_english_profile: Dictionary = active_quest_profile.duplicate(true)
+		active_quest_english_profile["language"] = "en"
+		_check(bool(_progress.call("load_from_data", active_quest_english_profile)), "English UI fixture loads an active quest profile")
+		game_ui.call("_rebuild_for_language")
+		game_ui.call("refresh", 0)
+		var active_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		_check(active_quest_hud_en != null and active_quest_hud_en.text.contains("Quest: Complete"), "English HUD renders the active quest state")
+		game_ui.call("show_mentor_dialogue", 0)
+		var active_quest_objective_en := game_ui.find_child("MentorDialogueObjective", true, false) as Label
+		_check(active_quest_objective_en != null and active_quest_objective_en.text.contains("Active quest:"), "English mentor dialogue renders the active quest objective")
+
+		var completed_quest_english_profile: Dictionary = completed_quest_profile.duplicate(true)
+		completed_quest_english_profile["language"] = "en"
+		_check(bool(_progress.call("load_from_data", completed_quest_english_profile)), "English UI fixture loads a completed quest profile")
+		game_ui.call("_rebuild_for_language")
+		game_ui.call("refresh", 0)
+		var completed_quest_hud_en := game_ui.find_child("HudStarterQuest", true, false) as Label
+		_check(completed_quest_hud_en != null and completed_quest_hud_en.text.contains("Quest complete"), "English HUD renders the completed quest state")
+		game_ui.call("show_mentor_dialogue", 0)
+		var completed_quest_objective_en := game_ui.find_child("MentorDialogueObjective", true, false) as Label
+		_check(completed_quest_objective_en != null and completed_quest_objective_en.text.contains("Quest complete."), "English mentor dialogue renders the completed quest objective")
+		game_ui.call("show_reward")
+		var english_reward_details := game_ui.find_child("RewardDetails", true, false) as Label
+		_check(english_reward_details != null and english_reward_details.text.contains("+400 XP") and english_reward_details.text.contains("Beacon Badge"), "English quest reward displays bonus XP and the unique badge")
+
 		_check(bool(_progress.call("load_from_data", quest_stage_snapshot)), "quest UI test restores the original shared progression")
 		_progress.set("save_path_override", original_quest_save_override)
+		game_ui.call("_rebuild_for_language")
 		for quest_path in [quest_ui_save_path, quest_ui_save_path + ".tmp", quest_ui_save_path + ".bak"]:
 			if FileAccess.file_exists(quest_path):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(quest_path))
@@ -331,17 +369,26 @@ func _run() -> void:
 		if pause_settings != null:
 			pause_settings.pressed.emit()
 			_check(bool(game_ui.call("is_settings_visible")), "pause settings opens the settings screen")
+			var original_pause_language := String(_progress.get("language"))
+			_progress.set("language", "en" if original_pause_language != "en" else "ar")
+			game_ui.call("_rebuild_for_language")
+			_check(bool(game_ui.call("is_settings_visible")) and app.get_tree().paused, "language rebuild preserves settings overlay and paused gameplay")
 			var escape_settings := InputEventAction.new()
 			escape_settings.action = "ui_cancel"
 			escape_settings.pressed = true
 			app.call("_unhandled_input", escape_settings)
-			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "Escape closes settings back to the paused game")
-			pause_settings.pressed.emit()
+			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "Escape closes settings back to the paused game after language rebuild")
+			var pause_settings_after_language := game_ui.find_child("PauseSettings", true, false) as Button
+			if pause_settings_after_language != null:
+				pause_settings_after_language.pressed.emit()
 			var settings_back := game_ui.find_child("SettingsBack", true, false) as Button
-			_check(settings_back != null, "settings screen provides a back action")
+			_check(settings_back != null, "settings screen provides a back action after language rebuild")
 			if settings_back != null:
 				settings_back.pressed.emit()
 				_check(bool(game_ui.call("is_pause_visible")), "settings back returns to pause instead of the main menu")
+			_progress.set("language", original_pause_language)
+			game_ui.call("_rebuild_for_language")
+			_check(bool(game_ui.call("is_pause_visible")) and app.get_tree().paused, "restoring the original language keeps the game paused")
 		var pause_resume := game_ui.find_child("PauseResume", true, false) as Button
 		_check(pause_resume != null, "pause screen provides a resume action")
 		if pause_resume != null:
@@ -539,6 +586,16 @@ func _test_xp_progression() -> void:
 	quest_reloaded.load_game()
 	_check(int(quest_reloaded.get("starter_quest_stage")) == 2 and quest_reloaded.get("inventory").has("logic_beacon_badge"), "quest completion and unique badge survive a fresh profile reload")
 	quest_reloaded.free()
+
+	# Failed disk writes must roll back in-memory progression instead of awarding unsaved rewards.
+	var failed_save_store := ProgressStoreScript.new()
+	failed_save_store.save_path_override = "user://code_realm_missing_save_parent_%d/profile.json" % Time.get_ticks_usec()
+	_check(not bool(failed_save_store.start_starter_quest()), "starter quest refuses to advance when its save cannot be opened")
+	_check(int(failed_save_store.get("starter_quest_stage")) == 0, "failed starter quest save rolls back the active quest state")
+	_check(not bool(failed_save_store.complete_world(0)), "world completion refuses rewards when its save cannot be opened")
+	_check(failed_save_store.get("completed_worlds").is_empty() and int(failed_save_store.get("experience")) == 0 and int(failed_save_store.get("stars")) == 0 and int(failed_save_store.get("gems")) == 0, "failed world save rolls back completion and all rewards")
+	failed_save_store.free()
+
 	var world_xp := int(xp_store.get("experience"))
 	_check(bool(xp_store.complete_world(0)) and int(xp_store.get("experience")) == world_xp, "replaying a completed world cannot duplicate XP")
 	_check(bool(xp_store.complete_python_lesson("lesson_01")), "Python completion awards its XP reward")
