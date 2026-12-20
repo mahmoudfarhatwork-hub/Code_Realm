@@ -473,6 +473,18 @@ func _run() -> void:
 		_check(bool(app.call("load_world", id)), "runtime loads world model and mentor %02d" % (id + 1))
 		await process_frame
 	_progress.set("unlocked_world", saved_unlock)
+
+	# Rejected transitions must leave the active scene and world identity untouched.
+	var retained_world_id := int(app.get("current_world_id"))
+	var retained_world_root: Node = app.get("_world_root")
+	var original_unlock_for_transition := int(_progress.get("unlocked_world"))
+	_progress.set("unlocked_world", 0)
+	_check(not bool(app.call("load_world", -1)), "world transition rejects a negative world id")
+	_check(not bool(app.call("load_world", GameCatalog.WORLDS.size())), "world transition rejects an out-of-range world id")
+	_check(not bool(app.call("load_world", GameCatalog.WORLDS.size() - 1)), "world transition rejects a locked destination")
+	_check(int(app.get("current_world_id")) == retained_world_id and app.get("_world_root") == retained_world_root and is_instance_valid(retained_world_root), "rejected world transitions preserve the current playable world")
+	_progress.set("unlocked_world", original_unlock_for_transition)
+
 	var original_player := load("res://assets/models/player/player_character_v1.glb") as PackedScene
 	if original_player != null:
 		var original_node := original_player.instantiate()
