@@ -4,6 +4,11 @@ const SAVE_MANAGER = preload("res://scripts/save_manager.gd")
 const SUPPORTED_SCHEMA_VERSION := 1
 const SUPPORTED_EXERCISE_TYPES := ["print_string", "variable_print", "integer_addition"]
 const REQUIRED_STRING_FIELDS := ["id", "title", "content", "initial_code", "expected_output", "hint"]
+const DEFAULT_LESSON_PATHS: Array[String] = [
+	"res://data/lessons/lesson_01.json",
+	"res://data/lessons/lesson_02.json",
+	"res://data/lessons/lesson_03.json"
+]
 
 static func load_paths(paths: Array[String]) -> Dictionary:
 	var lessons: Dictionary = {}
@@ -28,6 +33,18 @@ static func load_paths(paths: Array[String]) -> Dictionary:
 			continue
 		lessons[lesson_id] = parsed
 	return {"success": errors.is_empty(), "lessons": lessons, "errors": errors}
+
+static func lesson_ids(lessons: Dictionary) -> Array[String]:
+	var ids: Array[String] = []
+	for lesson_id in lessons.keys():
+		ids.append(String(lesson_id))
+	ids.sort()
+	return ids
+
+
+static func load_default_lessons() -> Dictionary:
+	return load_paths(DEFAULT_LESSON_PATHS)
+
 
 static func validate_lesson(data: Dictionary) -> Dictionary:
 	for field in REQUIRED_STRING_FIELDS:
