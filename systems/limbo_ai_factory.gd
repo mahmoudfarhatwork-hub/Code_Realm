@@ -54,13 +54,9 @@ static func attach_player(agent: Node, behavior_tree: Variant) -> Node:
 	return player
 
 
-static func _new_task(path: String) -> Node:
+static func _new_task(path: String) -> Variant:
 	var task_script := load(path) as Script
 	if task_script == null:
 		push_error("LimboAI task script could not be loaded: " + path)
-		return Node.new()
-	var task := task_script.new() as Node
-	if task == null:
-		push_error("LimboAI task did not instantiate as a Node: " + path)
-		return Node.new()
-	return task
+		return null
+	return task_script.new()
