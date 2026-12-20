@@ -54,9 +54,12 @@ The GitHub Actions workflows also import/parse the project, test gameplay and pe
 
 ## Release status
 
-The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The last fully inspected successful baseline is run [50521985337](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985337) from 2026-12-19: 449 Godot checks passed, the Windows EXE and Setup were built, and install/launch/uninstall smoke checks passed. Later PR #12 commits add more test coverage; those additions need a fresh CI run before being called verified.
+The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The latest fully inspected successful run (2026-12-20, source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`) recorded 478 Godot checks passed with zero failures, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline.
 
-Manual keyboard/mouse play, Arabic shaping/RTL, display scaling/accessibility, clean-profile save/reload, minimum-device performance, upgrade/uninstall review, and asset-license review remain separate acceptance work.
+- [Godot V1 validation run 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094)
+- [Unified Windows release-candidate run 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097)
+
+Manual keyboard/mouse play on a physical Windows PC, Arabic shaping/RTL, display scaling/accessibility, clean-profile save/reload, minimum-device performance, upgrade/save-retention review, and asset-license review remain separate acceptance gates.
 
 ## Current limitations
 
@@ -71,5 +74,5 @@ Manual keyboard/mouse play, Arabic shaping/RTL, display scaling/accessibility, c
 - `GAME_DELIVERY/Documentation/STATUS.md` — current verified status and limitations.
 - `GAME_DELIVERY/Documentation/ARCHITECTURE.md` — unified runtime architecture.
 - `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md` — Windows build and release-candidate process.
-- `docs/testing/v1-acceptance.md` — manual and automated release acceptance gates.
+- `docs/testing/v1-acceptance.md` — automated and manual release acceptance gates.
 - `docs/technical/PYTHON_WORKBENCH_ROADMAP.md` — architecture and acceptance gates for the complete Python learning environment.
