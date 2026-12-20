@@ -5,14 +5,10 @@ signal closed
 
 const LessonCatalog = preload("res://scripts/lesson_catalog.gd")
 const LessonValidator = preload("res://scripts/lesson_validator.gd")
-const LESSON_PATHS: Array[String] = [
-	"res://data/lessons/lesson_01.json",
-	"res://data/lessons/lesson_02.json",
-	"res://data/lessons/lesson_03.json"
-]
-const LESSON_ORDER: Array[String] = ["lesson_01", "lesson_02", "lesson_03"]
+const LESSON_PATHS: Array[String] = LessonCatalog.DEFAULT_LESSON_PATHS
 
 var lessons: Dictionary = {}
+var lesson_order: Array[String] = []
 var current_lesson_id := ""
 var current_lesson: Dictionary = {}
 var _root: Control
@@ -34,6 +30,7 @@ func _ready() -> void:
 	layer = 10
 	var catalog_result := LessonCatalog.load_paths(LESSON_PATHS)
 	lessons = catalog_result.get("lessons", {})
+	lesson_order = LessonCatalog.lesson_ids(lessons)
 	if not bool(catalog_result.get("success", false)):
 		for error_message in catalog_result.get("errors", []):
 			push_error(str(error_message))
@@ -87,8 +84,8 @@ func _build_ui() -> void:
 	var lesson_row := HBoxContainer.new()
 	lesson_row.add_theme_constant_override("separation", 8)
 	column.add_child(lesson_row)
-	for index in LESSON_ORDER.size():
-		var lesson_id := LESSON_ORDER[index]
+	for index in lesson_order.size():
+		var lesson_id := lesson_order[index]
 		var button := Button.new()
 		button.name = "PythonLessonButton_%02d" % (index + 1)
 		button.custom_minimum_size = Vector2(140, 42)
@@ -224,7 +221,7 @@ func _can_open_lesson(lesson_id: String) -> bool:
 	return not definition.is_empty()
 
 func _next_available_lesson_id() -> String:
-	for lesson_id in LESSON_ORDER:
+	for lesson_id in lesson_order:
 		if not ProgressStore.completed_python_lessons.has(lesson_id) and _can_open_lesson(lesson_id):
 			return lesson_id
 	return ""
@@ -246,7 +243,7 @@ func _select_lesson(lesson_id: String) -> void:
 func _refresh_lesson_buttons() -> void:
 	var is_arabic := ProgressStore.language == "ar"
 	for index in _lesson_buttons.size():
-		var lesson_id := LESSON_ORDER[index]
+		var lesson_id := lesson_order[index]
 		var completed := ProgressStore.completed_python_lessons.has(lesson_id)
 		_lesson_buttons[index].disabled = not _can_open_lesson(lesson_id)
 		var state := " ✓" if completed else ""
