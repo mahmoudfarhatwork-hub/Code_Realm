@@ -1,6 +1,6 @@
 extends RefCounted
 
-const SAVE_MANAGER = preload("res://scripts/save_manager.gd")
+const IdValidatorScript = preload("res://scripts/id_validator.gd")
 const SUPPORTED_SCHEMA_VERSION := 1
 const SUPPORTED_EXERCISE_TYPES := ["print_string", "variable_print", "integer_addition"]
 const REQUIRED_STRING_FIELDS := ["id", "title", "content", "initial_code", "expected_output", "hint"]
@@ -55,7 +55,7 @@ static func validate_lesson(data: Dictionary) -> Dictionary:
 		return {"valid": false, "message": "Missing or invalid schema_version."}
 	if int(schema_version) != SUPPORTED_SCHEMA_VERSION:
 		return {"valid": false, "message": "Unsupported lesson schema version."}
-	if not SAVE_MANAGER.is_valid_id(str(data["id"])):
+	if not IdValidatorScript.is_valid_id(str(data["id"])):
 		return {"valid": false, "message": "Invalid lesson ID."}
 	if not data.has("exercise_type") or not SUPPORTED_EXERCISE_TYPES.has(str(data["exercise_type"])):
 		return {"valid": false, "message": "Unsupported exercise_type."}
