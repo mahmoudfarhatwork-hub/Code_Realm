@@ -44,6 +44,7 @@ static func attach_player(agent: Node, behavior_tree: Variant) -> Node:
 	player.name = "LimboAI"
 	player.set("agent_node", NodePath(".."))
 	player.set("behavior_tree", behavior_tree)
+	player.set("update_mode", ClassDB.class_get_integer_constant("BTPlayer", "PHYSICS"))
 	var scene_root: Node = agent.get_tree().current_scene
 	if scene_root == null:
 		scene_root = agent.get_parent()
