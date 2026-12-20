@@ -286,6 +286,8 @@ func _run() -> void:
 		_check(not_started_quest_en != null and not_started_quest_en.text.contains("Quest: Talk"), "English HUD renders the not-started quest state")
 
 		var active_quest_english_profile: Dictionary = active_quest_profile.duplicate(true)
+		active_quest_english_profile["starter_quest_stage"] = 1
+		active_quest_english_profile["completed_worlds"] = []
 		active_quest_english_profile["language"] = "en"
 		_check(bool(_progress.call("load_from_data", active_quest_english_profile)), "English UI fixture loads an active quest profile")
 		game_ui.call("_rebuild_for_language")
