@@ -16,7 +16,7 @@ The final vision is broad; the first release is intentionally narrow. Do not con
 **Exit:** a beginner can complete the lesson loop; incorrect answers produce useful feedback and hints.
 
 ## Phase 2 — Vertical slice
-**Outputs:** one polished starter zone, short quest chain, player movement, interaction, save/resume, lesson progression, code editor workflow, portfolio artifact, and smoke tests.
+**Outputs:** one starter hub, a first mentor quest, player movement, interaction, a constrained lesson-practice interface, persisted lesson/progression results, save/resume, and automated smoke tests. A general-purpose code editor and portfolio artifact are later product capabilities, not completed V1 scope.
 
 **Exit:** end-to-end playability, recorded performance/usability results, and no learner code executing in the trusted client process.
 
