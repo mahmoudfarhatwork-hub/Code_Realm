@@ -358,7 +358,7 @@ func load_from_data(parsed: Variant) -> bool:
 	completed_python_lessons.clear()
 	for item in data.get("completed_python_lessons", []):
 		var lesson_id := String(item)
-		if ["lesson_01", "lesson_02", "lesson_03"].has(lesson_id) and not completed_python_lessons.has(lesson_id):
+		if SaveManagerScript.is_valid_id(lesson_id) and not completed_python_lessons.has(lesson_id):
 			completed_python_lessons.append(lesson_id)
 	stars = maxi(0, int(data.get("stars", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
