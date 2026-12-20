@@ -163,9 +163,10 @@ func show_lab() -> void:
 	visible = true
 	_apply_language()
 	var next_id := _next_available_lesson_id()
-	if next_id.is_empty():
-		next_id = LESSON_ORDER[0]
-	_select_lesson(next_id)
+	if next_id.is_empty() and not lesson_order.is_empty():
+		next_id = lesson_order[0]
+	if not next_id.is_empty():
+		_select_lesson(next_id)
 
 func close_lab() -> void:
 	if not visible:
