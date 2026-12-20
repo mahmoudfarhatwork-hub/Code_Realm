@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
-	if not is_instance_valid(target) or not target.is_inside_tree() or target.health <= 0:
+	if not is_instance_valid(target) or not target.is_inside_tree() or target.health <= 0 or not target.can_control:
 		_stop_horizontal(delta)
 		move_and_slide()
 		return
@@ -85,7 +85,7 @@ func _stop_horizontal(delta: float) -> void:
 func try_attack_target() -> bool:
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return false
-	if target.health <= 0 or _attack_timer > 0.0:
+	if target.health <= 0 or not target.can_control or _attack_timer > 0.0:
 		return false
 	var offset := target.global_position - global_position
 	offset.y = 0.0
