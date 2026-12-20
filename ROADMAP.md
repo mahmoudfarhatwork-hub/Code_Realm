@@ -52,9 +52,9 @@ Add and retire curricula, languages, tools, realms, and projects based on eviden
 
 The repository now contains one unified Godot 4.8 Windows-first V1 project at the root. It has a playable shared hub, player/camera foundation, ten realm and mentor definitions, portals, LimboAI enemy/NPC behavior, bilingual UI, local progression, a Logic Beacon starter quest, pause/settings flow, and a three-lesson Python Foundations Lab.
 
-A Windows V1 release candidate has been built by GitHub Actions. The last fully inspected successful baseline (2026-12-19, commit `3d84a49ba2fd46223cb4000900cf31c3c7cee86a0a5fbfec2152be16406838a9`) recorded 449 Godot checks passed with zero failures, seven main-project structure tests, six delivery-tooling tests, seven repository-contract tests, and a successful Windows export/installer/install/launch/uninstall pipeline. See `GAME_DELIVERY/Documentation/STATUS.md` and `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md`.
+A Windows V1 release candidate has been built by GitHub Actions. The latest fully inspected successful run (2026-12-20, PR #12 source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`) recorded **478 Godot checks passed, 0 failed**, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline. See `GAME_DELIVERY/Documentation/STATUS.md` and `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md`.
 
-PR #12 subsequently adds further tests for English quest UI states, pause/settings language rebuilding, failed-save rollback, and a corrected Windows test-result summary. Those latest commits still require a new CI run; the earlier green baseline does not verify them. V1 is therefore a **Windows release candidate, not an approved final release**.
+Latest runs: Godot validation [50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094) and unified Windows integration [50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097). PR #12 remains a Draft and is not merged. V1 is therefore a **Windows release candidate, not an approved final release**; physical-device manual acceptance, accessibility/performance review, and asset-license sign-off remain open.
 
 The current Python lesson validator remains restricted and deterministic; there is no general Python interpreter or learner-code sandbox. No production backend, multiplayer service, or online account system is represented as complete.
 
@@ -67,7 +67,7 @@ The phases above describe the product's delivery sequence. This section maps the
 
 | Release | Name | Main outcome | Planned status |
 |---|---|---|---|
-| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | In progress; not approved |
+| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | Windows release candidate; manual acceptance pending |
 | V2 | Mobile Adaptation + Realm Expansion | Android/iOS support, touch UI, then broader regions and lessons | Planned |
 | V3 | Real Coding & Advanced Learning | Secure real code evaluation and deeper learning paths | Planned |
 | V4 | Connected World | Accounts, social features, and multiplayer | Planned |
