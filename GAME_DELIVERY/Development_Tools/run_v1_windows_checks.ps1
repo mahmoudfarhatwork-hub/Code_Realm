@@ -77,7 +77,7 @@ Raw logs:
 This validation is necessary but not sufficient for final release. The Windows build pipeline separately exports the game, launches the exported build, installs and launches the NSIS installer output, and tests uninstallation. Manual visual gameplay and clean-machine acceptance remain required.
 "@
 Set-Content -Path $ReportPath -Value $Report -Encoding UTF8
-Write-Output "V1_WINDOWS_RESULT | import=$ImportExit | import_errors=$ImportHasErrors | tests=$TestExit | passed=$Passed | failed=$Failed"
+Write-Output "V1_WINDOWS_RESULT | import_exit=$ImportExit | import_errors=$ImportHasErrors | test_exit=$TestExit | passed=$Passed | failed=$Failed"
 Write-Output "Report: $ReportPath"
 
 if (-not $Overall) {
