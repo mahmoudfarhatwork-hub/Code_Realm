@@ -9,7 +9,7 @@ Build and test the one Godot project rooted at the repository root. Windows-only
 1. Downloads the exact source snapshot and prepares a local SHA-1 Git index for delivery-manifest tools.
 2. Acquires the official Godot 4.8 Windows x86_64 editor package and verifies its pinned SHA-256.
 3. Acquires the official Godot 4.8 export templates, verifies their pinned SHA-256, and extracts the Windows x86_64 release template.
-4. Runs `GAME_DELIVERY/Development_Tools/prepare_limboai_windows.ps1`, which downloads the pinned official LimboAI v1.9.0 Godot 4.8 package, verifies the archive hash, and places the required Windows DLLs under root `addons/limboai/bin`.
+4. Runs `GAME_DELIVERY/Development_Tools/prepare_limboai_windows.ps1`, which downloads the pinned official LimboAI v1.9.0 Godot 4.8 package, verifies its archive hash, and places the required Windows DLLs under root `addons/limboai/bin`.
 5. Imports the root `project.godot` in headless Godot and runs `res://tests/test_runner.gd`.
 6. Stages the verified root LimboAI DLLs, generates the SHA-256 delivery manifest from the Git index, verifies staged delivery files, and creates a deterministic source archive.
 7. Exports `CodeRealm.exe` using the root `export_presets.cfg`.
@@ -28,18 +28,31 @@ The `Unified Repository Integration` workflow validates the single Godot project
 
 The workflow validates a single source snapshot; it does not represent two separate Godot projects. The former `GAME_DELIVERY/Game_Project` folder is no longer part of the project structure.
 
-## Verified release-candidate evidence
+## Verified release-candidate evidence — 2026-12-20
 
-The last fully inspected Windows pipeline was the PR #12 unified run on 2026-12-19, source commit `3d84a49ba2fd46223cb4000900cf31c3c7cee86a0a5fbfec2152be16406838a9`:
+Source commit: `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`.
 
-- Godot 4.8 import and LimboAI v1.9.0 dependency setup passed.
-- Godot integration suite: **449 passed, 0 failed**.
-- Delivery manifest and Git-index verification passed.
+- Godot 4.8 import and LimboAI v1.9.0 provisioning/hash verification passed.
+- Godot runtime integration: **478 passed, 0 failed**.
+- Main-project structure tests: **7 passed**.
+- Delivery-tooling tests: **6 passed**.
+- Repository contract tests: **8 passed**.
+- Main menu and gameplay headless startup passed.
+- Windows validation summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
 - Windows x86_64 EXE export and headless smoke launch passed.
-- NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall passed.
-- Release-candidate artifact: [CodeRealm-Unified-Windows-V1, run 50521985337](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985337).
+- NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall pipeline passed.
+- Delivery manifest, Git-index verification, source/portable packaging, and artifact upload passed.
 
-The commits subsequently added to PR #12 extend tests for English quest rendering, pause/settings language changes, failed-save rollback, and Windows summary naming. They do not yet have a verified fresh CI run. Do not reuse the earlier green run as evidence for those later changes.
+Runs:
+- [Godot V1 validation — 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
+- [Unified Repository Integration — 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
+
+Artifact:
+- `CodeRealm-Unified-Windows-V1` — 130,476,040 bytes (about 130.5 MB).
+- SHA-256: `d3c32cbddeb81cb779b02e005eb5455674a300b846fe37339b3ab915103e84b8`.
+- GitHub retention expiry: 2027-01-03 21:10 UTC.
+
+The headless Godot process printed a non-fatal `1 resources still in use at exit` diagnostic after the successful 478/0 result. The workflow remained green; cleanup is a minor follow-up, not a failing test.
 
 ## Release output
 
@@ -49,6 +62,6 @@ The pipeline produces a release candidate, not a final public release:
 - `CodeRealm-Windows-x64-portable.zip`.
 - `CodeRealm-source-delivery.zip`.
 - `SHA256SUMS.txt`.
-- Windows build report and raw diagnostics.
+- Windows build report and raw diagnostics (inside the uploaded CI artifact).
 
 No public v1.0.0 tag or release is created automatically. Manual visual playthrough, clean-profile save/reload, accessibility/scaling review, minimum-hardware profiling, upgrade/uninstall review, and asset-license review remain separate acceptance work.
