@@ -4,34 +4,36 @@
 
 A single-project, desktop-first, single-player 3D programming-learning RPG. The whole game opens from the repository-root `project.godot` and `scenes/main.tscn`. V1 targets Windows x86_64 and includes the 3D adventure foundation plus a three-lesson bilingual Python foundations path. It does not include a general Python runtime or online service.
 
-## Automated checks with a verified baseline
+## Automated acceptance — verified current PR head
 
-The following are supported by successful GitHub Actions run 50521985337 on 2026-12-19, source commit `3d84a49ba2fd46223cb4000900cf31c3c7cee86a0a5fbfec2152be16406838a9`:
+The following checks passed on 2026-12-20 for source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`:
 
 - [x] Exactly one Godot project exists at the repository root; the old nested project is absent.
 - [x] Godot 4.8 imports/parses the project without script/parser or extension-load errors.
 - [x] Root main scene and gameplay scene start headlessly.
 - [x] LimboAI 1.9.0 native classes, enemy/NPC behavior trees, and live BTPlayer instances initialise.
-- [x] All ten realm models/mentor definitions are loadable through the shared hub runtime.
-- [x] The test harness exercises save schema validation, version 1/2 migration, corruption recovery, backup preservation, and save/reload.
-- [x] World/lesson rewards, XP progression, replay protection, and starter-quest progression are covered by automated assertions.
+- [x] Ten realm models/mentor definitions load through the shared hub runtime.
+- [x] Save schema validation, version 1/2 migration, corruption recovery, backup preservation, and save/reload are covered by automated tests.
+- [x] Failed-save rollback is covered for quest start, world completion, Python lesson completion, item collection, preferences, tutorial completion, and current-world selection.
+- [x] Invalid and locked world transitions are rejected without replacing the active world.
+- [x] World/lesson rewards, XP progression, replay protection, starter-quest progression, and Arabic/English quest UI rendering are covered.
+- [x] Pause/settings language rebuild preserves the active overlay and paused game state.
 - [x] Python foundations lessons are bilingual, ordered, persisted, and replay-safe; the checker remains deliberately restricted.
 - [x] Delivery-tool tests validate source archives, GLB inventory, manifests, packaging, and integrity failure cases.
-- [x] Windows Godot import, LimboAI provisioning/hash verification, EXE export, headless launch, NSIS Setup build, silent install, installed launch, and uninstall passed.
+- [x] Repository contracts validate the single root project, entry scene/autoloads, LimboAI path/version, bilingual resources, and result-summary labels.
+- [x] Windows Godot import and LimboAI provisioning/hash verification passed.
+- [x] Windows x86_64 EXE export and headless launch passed.
+- [x] NSIS Setup build, silent install, installed EXE launch, and silent uninstall pipeline passed.
 
-Baseline output: **449 Godot checks passed, 0 failed**. Main-project structure suite: 7 passed. Delivery-tooling suite: 6 passed. Repository contracts: 7 passed. [Unified Windows run 50521985337](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985337).
+Latest results:
 
-**Important:** PR #12 has subsequent test additions for English quest-state rendering, pause/settings language rebuilding, failed-save rollback, and Windows result-summary labeling. Those newer changes are not covered by the baseline above until a fresh run succeeds on the current PR head.
-
-## Current gameplay and Python acceptance scope
-
-The following are part of the current V1 implementation and automated test coverage. Latest additions to English quest rendering and failed-save rollback still await a fresh CI result as stated above.
-
-- Three bilingual Python starter lessons: string output, variable output, and integer addition.
-- Logic Beacon quest starts from the mentor interaction; completion grants +100 bonus XP and a unique badge.
-- The pause overlay freezes gameplay and supports resume, settings, and return-to-menu routing.
-- Progression and local preferences use the shared versioned save.
-- The ten realm definitions share one hub-style playable environment; they are not ten distinct playable regions.
+- Godot runtime integration: **478 passed, 0 failed**.
+- Main-project structure tests: **7 passed**.
+- Delivery-tooling tests: **6 passed**.
+- Repository contract tests: **8 passed**.
+- Windows summary: `import_exit=0`, `import_errors=False`, `test_exit=0`, `passed=478`, `failed=0`.
+- [Godot V1 validation run 50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094).
+- [Unified Windows run 50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097).
 
 ## Manual Windows acceptance — still pending
 
@@ -39,7 +41,7 @@ The following are part of the current V1 implementation and automated test cover
 - [ ] Arabic shaping, RTL layout, English LTR, and code-editor LTR verified visually.
 - [ ] Window resizing, common display scaling, and accessibility options reviewed on screen.
 - [ ] Fresh Windows user-profile save/reload and corruption recovery tested on a physical machine.
-- [ ] Upgrade over a previous install, uninstall, and save-data retention behavior reviewed.
+- [ ] Upgrade over a previous install, uninstall, and save-data retention behavior reviewed on a clean physical machine.
 - [ ] Minimum supported hardware performance and stability reviewed.
 - [ ] Redistribution license review completed for all supplied assets and add-ons.
 
@@ -48,3 +50,7 @@ The following are part of the current V1 implementation and automated test cover
 - The Python Foundations Lab is a lesson UI with three deterministic restricted checkers. It is not CPython, a persistent REPL, general terminal, package manager, debugger, or arbitrary code execution environment. See `docs/technical/PYTHON_WORKBENCH_ROADMAP.md`.
 - Android/iOS touch adaptation belongs to V2.
 - Separate authored realm regions, expanded quests/NPC roles/combat, production weighted character rigs, and final art polish remain later game work.
+
+## Release decision
+
+The automated Windows V1 release-candidate pipeline is green on the current PR head. This does not constitute final V1 approval. Complete the physical-device/manual checklist, review asset redistribution rights, then perform code review and release sign-off before creating a `v1.0.0` tag.
