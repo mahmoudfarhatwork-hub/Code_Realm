@@ -36,6 +36,7 @@ var _hud_quest: Label
 var _hud_level_progress: Label
 var _hud_xp_bar: ProgressBar
 var _hud_progress: Label
+var _hud_health: Label
 var _reward_details: Label
 var _status: Label
 var _tutorial_status: Label
@@ -164,6 +165,8 @@ func _build_hud() -> Control:
 	_hud_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_col.add_child(_hud_xp_bar)
 	_hud_progress = _label(top_col, "", 15, Color(0.84, 0.9, 1.0))
+	_hud_health = _label(top_col, "", 15, Color(1.0, 0.62, 0.62))
+	_hud_health.name = "HudHealth"
 	var right := VBoxContainer.new()
 	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	right.anchor_left = 1.0
@@ -547,9 +550,15 @@ func refresh(world_id: int) -> void:
 	_hud_level_progress.text = "%s %d   %s %d/%d" % [level_label, ProgressStore.level, xp_label, ProgressStore.xp_progress_in_level(), ProgressStore.xp_required_for_next_level()]
 	_hud_xp_bar.max_value = ProgressStore.xp_required_for_next_level()
 	_hud_xp_bar.value = ProgressStore.xp_progress_in_level()
-	_hud_progress.text = "★ %d   ◆ %d   🎒 %d   🧪 %d/3" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size()]
+	_hud_progress.text = "★ %d   ◆ %d   🎒 %d   🧪 %d/%d" % [ProgressStore.stars, ProgressStore.gems, ProgressStore.inventory.size(), ProgressStore.completed_python_lessons.size(), ProgressStore.python_lesson_total()]
 	_refresh_atlas()
 	_apply_accessibility()
+
+func set_health(current: int, maximum: int) -> void:
+	if _hud_health != null:
+		var label := _t("health_short", "Health")
+		_hud_health.text = "%s %d/%d" % [label, clampi(current, 0, maximum), maxi(1, maximum)]
+
 
 func set_status(message: String) -> void:
 	if _status != null:
