@@ -16,12 +16,12 @@ Code Realm is an Arabic-first 3D programming-learning RPG built with Godot 4.8. 
 
 The unified game contains the larger 3D adventure foundation: third-person movement, the shared realm hub, ten realm/mentor definitions, portals, NPCs, enemy behavior through LimboAI, local progression, settings, bilingual UI, and audio.
 
+The first playable hub includes a persisted Logic Beacon starter quest: talk to the Logic Guide, complete the first-world instruction challenge, restore the beacon, and earn a unique badge. The HUD and mentor dialogue show quest progress. World completion grants +300 XP; completing the active starter quest adds +100 bonus XP and the badge. Python lessons grant +50 XP each. The game also has a level/XP bar, pause/settings flow, and versioned save migration.
+
 The main menu and HUD also open a Python Foundations Lab with three sequenced bilingual starter lessons:
 1. `print()` and text output.
 2. Variables and printing a variable.
 3. Integer addition.
-
-The first playable hub also includes a persisted Logic Beacon starter quest: talk to the Logic Guide, complete the first-world instruction challenge, restore the beacon, and earn a unique badge. The HUD and mentor dialogue show quest progress. World completion grants +300 XP; completing the active starter quest adds +100 bonus XP and the badge. Python lessons grant +50 XP each. A level/XP bar, pause/settings flow, and save migration are included.
 
 Lesson completion is saved in the same local profile used by the game, and rewards are protected against duplicate completion.
 
@@ -39,22 +39,30 @@ Windows V1 exports and installs through the verified pipeline in `GAME_DELIVERY/
 
 Python structure and delivery tooling checks:
 
-    python -m unittest discover -s tests -v
-    python -m unittest discover -s GAME_DELIVERY/Development_Tools/tests -v
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s GAME_DELIVERY/Development_Tools/tests -v
+```
 
 Godot runtime integration tests:
 
-    godot --headless --path . --script res://tests/test_runner.gd
+```bash
+godot --headless --path . --script res://tests/test_runner.gd
+```
 
-The unified GitHub Actions workflow also imports/parses the project, tests the gameplay systems and Python foundation path, audits source assets, verifies delivery manifests, builds Windows EXE/Setup/Portable outputs, installs the Setup, launches the installed game, and uninstalls it.
+The GitHub Actions workflows also import/parse the project, test gameplay and persistence systems, audit source assets, verify delivery manifests, build Windows EXE/Setup/Portable outputs, install the Setup, launch the installed game, and uninstall it.
 
-A green CI run is evidence for automated checks only. Manual keyboard/mouse play, visual accessibility review, clean-profile save/reload, minimum-device profiling, and asset-license review remain separate acceptance work.
+## Release status
+
+The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The last fully inspected successful baseline is run [50521985337](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50521985337) from 2026-12-19: 449 Godot checks passed, the Windows EXE and Setup were built, and install/launch/uninstall smoke checks passed. Later PR #12 commits add more test coverage; those additions need a fresh CI run before being called verified.
+
+Manual keyboard/mouse play, Arabic shaping/RTL, display scaling/accessibility, clean-profile save/reload, minimum-device performance, upgrade/uninstall review, and asset-license review remain separate acceptance work.
 
 ## Current limitations
 
 - Ten realm models are available, but the game still uses a shared hub-style environment rather than ten individually authored playable worlds.
 - The current character auto-rigging uses rigid-part attachments; it is not production weighted skinning.
-- The single V1 Logic Beacon starter quest is implemented. Broader quest chains, expanded NPC roles/dialogue, combat balancing, and final animation/art polish remain incomplete.
+- The single V1 Logic Beacon starter quest is implemented. Broader quest chains, expanded NPC roles/dialogue, combat balancing, and final art/animation polish remain incomplete.
 - The Python learning path is currently three introductory exercises; the real interpreter, workspace, terminal, debugger, package manager, and execution sandbox are planned work.
 - V1 targets Windows desktop. Android/iOS and touch adaptation remain V2.
 
@@ -63,4 +71,5 @@ A green CI run is evidence for automated checks only. Manual keyboard/mouse play
 - `GAME_DELIVERY/Documentation/STATUS.md` — current verified status and limitations.
 - `GAME_DELIVERY/Documentation/ARCHITECTURE.md` — unified runtime architecture.
 - `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md` — Windows build and release-candidate process.
+- `docs/testing/v1-acceptance.md` — manual and automated release acceptance gates.
 - `docs/technical/PYTHON_WORKBENCH_ROADMAP.md` — architecture and acceptance gates for the complete Python learning environment.
