@@ -206,9 +206,9 @@ def run_project(request: dict[str, Any]) -> dict[str, Any]:
                 process.wait(timeout=1.0)
             input_thread.join(timeout=0.5)
             duration_ms = round((time.monotonic() - started) * 1000)
-            stdout_bytes = _read_limited(stdout_file, MAX_OUTPUT_BYTES)
+            stdout_bytes = _read_limited(stdout_file, MAX_OUTPUT_BYTES).replace(b"\r\n", b"\n")
             stderr_budget = max(0, MAX_OUTPUT_BYTES - len(stdout_bytes))
-            stderr_bytes = _read_limited(stderr_file, stderr_budget)
+            stderr_bytes = _read_limited(stderr_file, stderr_budget).replace(b"\r\n", b"\n")
 
         return {
             "success": process.returncode == 0 and not timed_out and not output_limited,
