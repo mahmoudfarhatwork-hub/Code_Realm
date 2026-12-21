@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - feat/python-workbench-p0
+  pull_request:
+    branches:
+      - v1/starter-world-content
   workflow_dispatch:
 
 permissions:
