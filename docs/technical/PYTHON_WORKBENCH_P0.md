@@ -33,7 +33,9 @@ All lesson reference solutions are executed with actual CPython against every fi
 - Total: **16 passed, 0 failed** on local CPython 3.13.5.
 - All **28 exercise fixtures** matched their expected stdout in real CPython runs.
 - Includes execution, stdin, multi-file imports, syntax failures, timeouts, output bounds, disabled-by-default behavior, traversal rejection, protocol validation, and course schema regression tests.
-- External CI with pinned CPython 3.14.11 on both Linux and Windows remains pending.
+- Pinned CPython 3.14.11 CI passed on both Linux and Windows after fixing Windows CRLF normalization.
+- Push validation: https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50793083434
+- Pull-request validation: https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50793093085
 
 ## Not included yet
 
