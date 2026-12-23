@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coderealm.local/schemas/learner-profile.schema.json",
+  "title": "Code Realm Learner Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "display_name",
+    "locale",
+    "accessibility",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "maxLength": 5
+    },
+    "avatar_id": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captions_enabled",
+        "reduced_motion",
+        "high_contrast",
+        "text_scale"
+      ],
+      "properties": {
+        "captions_enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "reduced_motion": {
+          "type": "boolean",
+          "default": false
+        },
+        "high_contrast": {
+          "type": "boolean",
+          "default": false
+        },
+        "text_scale": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.5,
+          "default": 1
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visibility",
+        "friend_requests_enabled",
+        "direct_messages_enabled",
+        "portfolio_sharing_enabled"
+      ],
+      "properties": {
+        "visibility": {
+          "enum": [
+            "private",
+            "cohort",
+            "public"
+          ],
+          "default": "private"
+        },
+        "friend_requests_enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "direct_messages_enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "portfolio_sharing_enabled": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coderealm.local/schemas/lab-session.schema.json",
+  "title": "Code Realm Isolated Lab Session (control plane)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "profile_id",
+    "template_id",
+    "template_version",
+    "status",
+    "resource_profile_id",
+    "network_policy_id",
+    "created_at_utc",
+    "expires_at_utc",
+    "reset_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "template_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "template_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "provisioning",
+        "ready",
+        "running",
+        "stopping",
+        "stopped",
+        "expired",
+        "failed"
+      ]
+    },
+    "resource_profile_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "network_policy_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reset_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

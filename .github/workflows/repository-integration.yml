@@ -391,11 +391,17 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "GODOT_VERSION=$version" -Encoding utf8
           Write-Output "GODOT_TOOLCHAIN_READY | $version"
 
-      - name: Parse-check all PowerShell delivery scripts
+      - name: Parse-check delivery and IDE spike PowerShell scripts
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $files = Get-ChildItem -LiteralPath "GAME_DELIVERY/Development_Tools" -Filter "*.ps1" -File -Recurse
+          $scriptRoots = @(
+            "GAME_DELIVERY/Development_Tools",
+            "spikes/ide_host"
+          )
+          $files = foreach ($root in $scriptRoots) {
+            Get-ChildItem -LiteralPath $root -Filter "*.ps1" -File -Recurse
+          }
           foreach ($file in $files) {
             $tokens = $null
             $errors = $null
@@ -404,7 +410,7 @@ jobs:
               $details = ($errors | ForEach-Object { $_.Message }) -join "; "
               throw "PowerShell parse failure in $($file.FullName): $details"
             }
-            Write-Output "POWERSHELL_PARSE_PASS | $($file.Name)"
+            Write-Output "POWERSHELL_PARSE_PASS | $($file.FullName)"
           }
 
       - name: Run complete Windows V1 build and installer acceptance

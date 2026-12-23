@@ -1,0 +1,51 @@
+{
+  "private": true,
+  "name": "@coderealm/ide-spike",
+  "version": "0.1.0",
+  "license": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "theia": {
+    "target": "browser",
+    "frontend": {
+      "config": {
+        "applicationName": "Code Realm IDE Spike",
+        "preferences": {
+          "files.enableTrash": false,
+          "security.workspace.trust.enabled": true
+        }
+      }
+    },
+    "backend": {
+      "config": {
+        "frontendConnectionTimeout": 3000,
+        "configureProxyFromPreferences": false
+      }
+    }
+  },
+  "dependencies": {
+    "@theia/core": "1.78.0",
+    "@theia/editor": "1.78.0",
+    "@theia/filesystem": "1.78.0",
+    "@theia/markers": "1.78.0",
+    "@theia/messages": "1.78.0",
+    "@theia/monaco": "1.78.0",
+    "@theia/navigator": "1.78.0",
+    "@theia/output": "1.78.0",
+    "@theia/preferences": "1.78.0",
+    "@theia/search-in-workspace": "1.78.0",
+    "@theia/workspace": "1.78.0"
+  },
+  "scripts": {
+    "clean": "theiaext clean",
+    "build": "theiaext build && npm run -s bundle",
+    "build:production": "theiaext build && npm run -s bundle:production",
+    "bundle": "theia build --mode development",
+    "bundle:production": "theia build --mode production",
+    "start": "theia start"
+  },
+  "devDependencies": {
+    "@theia/cli": "1.78.0"
+  }
+}

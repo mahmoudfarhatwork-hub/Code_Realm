@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coderealm.local/schemas/external-provider-connector.schema.json",
+  "title": "Code Realm External Learning Provider Connector",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "connector_id",
+    "provider_id",
+    "connector_version",
+    "status",
+    "capabilities",
+    "authorization_basis",
+    "content_rights"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "connector_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "provider_id": {
+      "enum": [
+        "tryhackme",
+        "hackthebox",
+        "cybertalents",
+        "other"
+      ]
+    },
+    "connector_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "disabled",
+        "available",
+        "temporarily_unavailable",
+        "revoked"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "link_out",
+          "official_sso",
+          "official_api",
+          "progress_exchange",
+          "classroom_sync",
+          "event_registration",
+          "licensed_embed"
+        ]
+      }
+    },
+    "authorization_basis": {
+      "enum": [
+        "provider_terms_allow_linkout",
+        "official_api_terms",
+        "official_sso_terms",
+        "written_agreement",
+        "content_license"
+      ]
+    },
+    "content_rights": {
+      "enum": [
+        "no_republication",
+        "link_only",
+        "embed_authorized",
+        "licensed_distribution"
+      ]
+    },
+    "reviewed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "credential_ref": {
+      "type": "string",
+      "maxLength": 128
+    }
+  }
+}
