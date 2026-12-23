@@ -118,6 +118,15 @@ class SingleProjectContractTests(unittest.TestCase):
         self.assertIn("$ProjectRoot = $WorkspaceRoot", build)
         self.assertIn('Join-Path $DeliveryRoot ".."', checks)
 
+    def test_windows_test_summary_separates_exit_code_from_test_counts(self) -> None:
+        checks = (
+            self.repo_root / "GAME_DELIVERY/Development_Tools/run_v1_windows_checks.ps1"
+        ).read_text(encoding="utf-8")
+        self.assertIn("test_exit=$TestExit", checks)
+        self.assertIn("passed=$Passed", checks)
+        self.assertIn("failed=$Failed", checks)
+        self.assertNotIn("tests=$TestExit", checks)
+
     def test_release_scope_documents_remain_clear(self) -> None:
         plan = (self.repo_root / "GAME_DELIVERY/Documentation/PLATFORM_RELEASE_PLAN.md").read_text(encoding="utf-8")
         status = (self.repo_root / "GAME_DELIVERY/Documentation/STATUS.md").read_text(encoding="utf-8")

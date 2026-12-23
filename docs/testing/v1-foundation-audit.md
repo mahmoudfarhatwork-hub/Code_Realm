@@ -1,5 +1,7 @@
 # V1 Foundation — Source Audit and First Repair Pass
 
+> **Historical archive audit (2026-12-14).** This document describes the original `Code_Realm_V1.zip` archive, not the current repository. The root Godot 4.8 project, main menu, HUD, lesson UI, assets, persistence, tests, LimboAI integration, and Windows release pipeline were added after this archive review. Do not interpret the historical blockers below as current blockers. For the current state, use [STATUS](../../GAME_DELIVERY/Documentation/STATUS.md), [V1 acceptance](v1-acceptance.md), and [Windows pipeline](../../GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md). The latest CI snapshot on 2026-12-20 passed 478 Godot checks and the Windows release-candidate pipeline; physical-device and visual acceptance remain pending.
+
 - **Date:** 2026-12-14
 - **Source reviewed:** `Code_Realm_V1.zip` supplied for this task
 - **Archive SHA-256:** `9db19884d97968d3796a0b74d94b6aedb042d402af609660af7c6bf205841e3a`
@@ -33,11 +35,9 @@ The archive contained 6 GDScript files, 3 `.tscn` scenes, and 1 lesson JSON file
 - Replaced substring-based lesson checking with a deliberately limited deterministic checker for one simple `print("text")` or `print('text')` statement. It does **not** execute Python.
 - Added structural tests for scene resource paths, required project files, and lesson data.
 
-## 4. Validation status
+## 4. Validation status — original archive only
 
-The local Python structural test suite passes **4/4** tests. The ZIP integrity check and UTF-8 checks also passed.
-
-Godot was not installed in the review environment, so the project has **not yet** been opened, imported, parsed, or run by the Godot engine. No gameplay, frame-rate, Android export, or APK test is claimed. Those remain release gates before V1 can be called complete.
+The local Python structural test suite and ZIP/UTF-8 checks recorded here apply only to the supplied 2026-12-14 archive. The statement that Godot had not yet been run is historical and no longer describes the current repository. The current verification record is maintained in `GAME_DELIVERY/Documentation/STATUS.md` and `docs/testing/v1-acceptance.md`.
 
 ## 5. Deliberate V1 limitations
 
@@ -46,7 +46,11 @@ Godot was not installed in the review environment, so the project has **not yet*
 - No third-party models, textures, audio, or fonts were added.
 - Android export and real-device testing remain pending; this branch does not include user-specific SDK paths or signing credentials.
 
-## 6. Next acceptance gates
+## 6. Next acceptance gates from the original archive review
+
+These were proposed for the original archive and are superseded by the current acceptance checklist in `docs/testing/v1-acceptance.md`.
+
+
 
 1. Open and import the project with Godot 4.8 stable; fix all parser, resource, and runtime errors.
 2. Run the menu → gameplay → NPC → lesson → correct/incorrect answer journey.

@@ -16,7 +16,7 @@ The final vision is broad; the first release is intentionally narrow. Do not con
 **Exit:** a beginner can complete the lesson loop; incorrect answers produce useful feedback and hints.
 
 ## Phase 2 — Vertical slice
-**Outputs:** one polished starter zone, short quest chain, player movement, interaction, save/resume, lesson progression, code editor workflow, portfolio artifact, and smoke tests.
+**Outputs:** one starter hub, a first mentor quest, player movement, interaction, a constrained lesson-practice interface, persisted lesson/progression results, save/resume, and automated smoke tests. A general-purpose code editor and portfolio artifact are later product capabilities, not completed V1 scope.
 
 **Exit:** end-to-end playability, recorded performance/usability results, and no learner code executing in the trusted client process.
 
@@ -49,7 +49,14 @@ The final vision is broad; the first release is intentionally narrow. Do not con
 Add and retire curricula, languages, tools, realms, and projects based on evidence. Optimize for learning outcomes rather than session length alone.
 
 ## Current status
-Phase 1 (Learning Prototype) has an early Godot 4.8 playable foundation in the repository, including a shared hub, player movement, mentor/NPC prototypes, lessons, local progression, and LimboAI-driven prototype behavior. It has not passed a clean, reproducible acceptance run and is not yet a complete vertical slice. No production backend, multiplayer service, or real learner-code execution service is represented as complete.
+
+The repository now contains one unified Godot 4.8 Windows-first V1 project at the root. It has a playable shared hub, player/camera foundation, ten realm and mentor definitions, portals, LimboAI enemy/NPC behavior, bilingual UI, local progression, a Logic Beacon starter quest, pause/settings flow, and a three-lesson Python Foundations Lab.
+
+A Windows V1 release candidate has been built by GitHub Actions. The latest fully inspected successful run (2026-12-20, PR #12 source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`) recorded **478 Godot checks passed, 0 failed**, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline. See `GAME_DELIVERY/Documentation/STATUS.md` and `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md`.
+
+Latest runs: Godot validation [50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094) and unified Windows integration [50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097). PR #12 remains a Draft and is not merged. V1 is therefore a **Windows release candidate, not an approved final release**; physical-device manual acceptance, accessibility/performance review, and asset-license sign-off remain open.
+
+The current Python lesson validator remains restricted and deterministic; there is no general Python interpreter or learner-code sandbox. No production backend, multiplayer service, or online account system is represented as complete.
 
 
 ---
@@ -60,7 +67,7 @@ The phases above describe the product's delivery sequence. This section maps the
 
 | Release | Name | Main outcome | Planned status |
 |---|---|---|---|
-| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | In progress; not approved |
+| V1 | Windows Desktop Foundation / Vertical Slice | One complete playable learning loop on Windows PC | Windows release candidate; manual acceptance pending |
 | V2 | Mobile Adaptation + Realm Expansion | Android/iOS support, touch UI, then broader regions and lessons | Planned |
 | V3 | Real Coding & Advanced Learning | Secure real code evaluation and deeper learning paths | Planned |
 | V4 | Connected World | Accounts, social features, and multiplayer | Planned |
@@ -74,89 +81,77 @@ A release is not complete because its files exist or its code has been written. 
 
 **Goal:** deliver a small, stable Godot game that proves the core learning loop: start game → enter the first world → move → interact with a mentor → open a lesson → submit an answer → receive feedback/reward → save and resume.
 
-**Target project structure (adapt after inspecting the actual repository):**
+**Current repository structure (key entry points, not an exhaustive file listing):**
 
 ```text
 Code_Realm/
 ├── project.godot
-├── README.md
-├── scenes/
-│   ├── main.tscn
-│   ├── player.tscn
-│   ├── npc.tscn
-│   ├── world/
-│   │   └── world_01.tscn
-│   └── ui/
-│       ├── main_menu.tscn
-│       ├── hud.tscn
-│       ├── dialogue_ui.tscn
-│       ├── lesson_ui.tscn
-│       ├── pause_menu.tscn
-│       └── result_screen.tscn
+├── scenes/main.tscn
 ├── scripts/
-│   ├── autoload/
-│   │   ├── game_manager.gd
-│   │   └── save_manager.gd
-│   ├── player/player.gd
-│   ├── npc/npc.gd
-│   ├── lessons/
-│   │   ├── lesson_manager.gd
-│   │   └── lesson_validator.gd
-│   ├── ui/
-│   └── systems/
-│       ├── xp_system.gd
-│       ├── level_system.gd
-│       └── interaction_system.gd
-├── assets/
-│   ├── models/
-│   ├── textures/
-│   ├── materials/
-│   ├── animations/
-│   ├── audio/
-│   ├── fonts/
-│   └── icons/
-├── data/
-│   ├── lessons/
-│   ├── dialogues/
-│   └── worlds/
+│   ├── main_game.gd
+│   ├── game_ui.gd
+│   ├── player_controller.gd
+│   ├── enemy_ai.gd
+│   ├── npc_navigation.gd
+│   └── python_lab.gd
+├── systems/
+│   ├── progress_store.gd
+│   ├── game_catalog.gd
+│   ├── lesson_engine.gd
+│   ├── limbo_ai_factory.gd
+│   └── ai_tasks/
+├── assets/models/
+│   ├── player/
+│   ├── mentors/
+│   ├── npcs/
+│   ├── worlds/
+│   └── enemies/
+├── addons/limboai/
+├── localization/
+├── data/lessons/
 ├── tests/
+├── GAME_DELIVERY/
 └── docs/
 ```
 
-This is a target structure, not a claim that every listed file currently exists. Keep the architecture proportionate; do not create empty folders or unnecessary abstractions without a concrete use.
+The repository contains one Godot project at the root. `GAME_DELIVERY/` contains source packages, delivery documentation, verification tools, and the Windows release pipeline; it is not another Godot project.
 
 **Functional scope**
 - Godot project configuration, input map, main scene, and correct resource references.
 - 3D player movement, camera, and interaction controls.
-- One starter world and spawn point.
+- One shared playable hub and ten realm/mentor definitions with portals. The ten definitions are not ten independently authored playable regions.
 - Mentor NPC, dialogue, and interaction flow.
 - Arabic UI shell with RTL support where needed.
 - Main menu, HUD, pause/settings, lesson, and result interfaces.
-- One beginner Python lesson with deterministic validation.
+- Three sequenced bilingual Python foundation lessons with deterministic validation.
 - Be explicit that V1's lesson validation is not a full Python interpreter.
-- XP, level progression, and duplicate-reward prevention.
+- A persisted Logic Beacon starter quest, mentor dialogue, and HUD quest state.
+- XP, level progression, a one-time quest badge/reward, and duplicate-reward prevention.
 - Local save/resume with validation and safe handling of missing or corrupt data.
 - Basic audio and usable placeholder visuals.
 - Windows x86_64 export configuration, tested EXE, installer, and clean-machine validation. Android and iOS export, touch controls, and mobile device testing are explicitly V2 work.
 
-**V1 acceptance checklist**
-- [ ] Project opens in the selected Godot 4 version without critical errors.
-- [ ] Main scene and all referenced resources load.
-- [ ] Input actions are configured and player movement/camera work.
-- [ ] NPC interaction and dialogue work; UI state does not leave controls stuck.
-- [ ] Lesson opens, accepts an answer, validates it, and gives clear feedback.
-- [ ] Rewards cannot be claimed repeatedly by replaying completion callbacks.
-- [ ] XP handles crossing multiple level thresholds in one award.
-- [ ] Save/resume survives closing and reopening the game.
-- [ ] Invalid or outdated save data is handled without crashing.
-- [ ] Arabic text and layout are readable.
-- [ ] No critical runtime errors during a documented smoke-test session.
-- [ ] Exported Windows x86_64 build installs and launches on a clean Windows machine.
-- [ ] Windows installer completes install, launch, and uninstall checks.
-- [ ] Build, export, and test steps are documented.
+**V1 acceptance checklist and evidence**
 
-**V1 exit:** all mandatory checks pass, known limitations are documented, and a release tag such as `v1.0.0` is created.
+The automated items below were exercised by the successful baseline run on 2026-12-19 (commit `3d84a49ba2fd46223cb4000900cf31c3c7cee86a0a5fbfec2152be16406838a9`). They must be rerun on the latest PR head before final approval.
 
+- [x] Project opens in Godot 4.8 stable with a successful headless import/parser pass.
+- [x] Root main scene, gameplay scene, LimboAI extension, and required runtime resources initialise in CI.
+- [x] The hub runtime loads the ten realm/mentor definitions and creates ten portals.
+- [x] Mentor dialogue, lesson flow, HUD, pause/settings routing, and progression are covered by Godot tests.
+- [x] Three bilingual Python foundation lessons use deterministic validation, with explicit disclosure that this is not a full Python interpreter.
+- [x] XP handles crossing multiple level thresholds in one award.
+- [x] Completed worlds, quest rewards, and Python lesson rewards are protected against duplicate claims.
+- [x] Save validation, corrupt-primary recovery, backup preservation, and version 1/2 to version 3 migration are covered by automated tests.
+- [x] Windows x86_64 EXE export and headless startup passed.
+- [x] Windows NSIS installer build, silent install, installed launch, and uninstall passed in GitHub Actions.
+- [ ] Latest PR #12 additions (English quest-state UI, pause/settings language rebuild, forced save-write rollback, and test-summary regression) must pass a fresh CI run.
+- [ ] Player movement, camera feel, and interaction controls have a complete visual/manual Windows playthrough.
+- [ ] Arabic text shaping/RTL readability and overall UI accessibility pass a visual review.
+- [ ] Clean-machine Windows install and save/reload acceptance pass on physical hardware.
+- [ ] Minimum supported hardware performance and asset redistribution rights are reviewed.
+
+**V1 exit:** automated checks pass on the final candidate, all required manual Windows acceptance items pass, known limitations are documented, and a release tag such as `v1.0.0` is prepared.
 ### V2 — Mobile adaptation (Android/iOS) and Realm Expansion
 
 **Goal:** adapt the accepted Windows V1 game to Android/iOS with touch controls and responsive layouts, then expand content after the core learning loop is reliable.
@@ -278,8 +273,8 @@ This is a target structure, not a claim that every listed file currently exists.
 ## Repository and release workflow
 
 - `main`: stable, reviewed release line.
-- `develop`: optional integration branch when parallel development requires it.
-- `feature/<name>`: isolated feature work.
+- `development/full-game`: integration branch used for the unified game while the final release line is reviewed.
+- `feature/<name>` or `v1/<name>`: isolated feature work.
 - `fix/<name>`: focused bug fix.
 - `docs/<name>`: documentation-only changes.
 - Significant changes are proposed through Pull Requests; do not auto-merge.
@@ -303,7 +298,7 @@ Use semantic versioning: major for incompatible/release milestones, minor for co
 
 | Release | Status | Exit condition |
 |---|---|---|
-| V1 | In progress / not approved | All V1 acceptance checks pass |
+| V1 | Windows release candidate / not approved | Current-head CI, manual Windows acceptance, and release sign-off pass |
 | V2 | Planned | V1 approved, then all V2 checks pass |
 | V3 | Planned | V2 approved, then security and learning checks pass |
 | V4 | Planned | V3 approved, then online safety/operations checks pass |

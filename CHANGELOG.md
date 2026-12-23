@@ -4,6 +4,22 @@ Notable repository changes are recorded here. Entries describe source changes, n
 
 ## Unreleased
 
+### Runtime hardening — 2026-12-20
+- Added early LimboAI extension loading and native Godot navigation/AI fallbacks for systems without the native extension.
+- Made Python lesson IDs and HUD totals catalog-driven; valid future lesson completions no longer invalidate older save files.
+- Added player health display, one-time death handling, respawn, and safe enemy targeting while gameplay controls are disabled.
+- Replaced runtime NPC directory enumeration with an explicit 40-model export catalog and resource validation.
+- Removed the unused duplicate SaveManager persistence implementation and extracted shared ID validation.
+- Consolidated automatic validation into the unified workflow, added fork-aware source archive resolution, and pinned the manual Godot workflow's toolchain hash.
+- Latest full verification: 567 Godot checks, 7 main-project structure tests, 6 delivery-tooling tests, 8 repository-contract tests, and Windows EXE/Setup/install/launch/uninstall all passed.
+
+
+### Verification — 2026-12-20
+- Added English quest-state UI coverage, pause/settings language-rebuild checks, failed-save rollback checks for persisted progression actions, and rejected-world-transition checks.
+- Corrected the Windows validation summary to distinguish process exit codes from assertion counts.
+- Latest PR #12 CI passed: 567 Godot checks, 7 main-project structure tests, 6 delivery-tooling tests, and 8 repository-contract tests.
+- Windows V1 EXE export, Setup creation, silent installation, installed launch, and silent-uninstall pipeline passed. The uploaded output is a release candidate, not a final V1 release.
+
 ### Single Godot project integration
 - Consolidated the larger 3D adventure and the compact Python starter path into one Godot 4.8 project at the repository root.
 - Moved the former nested game scenes, scripts, systems, assets, audio, localization, LimboAI addon, export preset, and runtime tests into the root project.

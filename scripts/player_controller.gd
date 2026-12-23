@@ -5,10 +5,12 @@ signal moved(is_moving: bool)
 signal interacted
 signal jumped
 signal health_changed(health: int)
+signal died
 
 const SPEED := 5.2
 const JUMP_VELOCITY := 5.4
-var health := 3
+const MAX_HEALTH := 3
+var health := MAX_HEALTH
 
 var can_control := false
 var _was_moving := false
@@ -65,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		_travel_animation("Walk" if moving else "Idle")
 
 func set_enabled(enabled: bool) -> void:
-	can_control = enabled
+	can_control = enabled and health > 0
 	if not enabled:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -82,7 +84,19 @@ func _on_animation_finished(animation_name: StringName) -> void:
 		_travel_animation("Walk" if _was_moving else "Idle")
 
 func take_damage(amount: int = 1) -> void:
-	health = maxi(0, health - maxi(0, amount))
+	if health <= 0 or amount <= 0:
+		return
+	health = maxi(0, health - amount)
+	health_changed.emit(health)
+	if health == 0:
+		set_enabled(false)
+		died.emit()
+
+
+func restore_health() -> void:
+	if health == MAX_HEALTH:
+		return
+	health = MAX_HEALTH
 	health_changed.emit(health)
 
 func camera_target() -> Node3D:

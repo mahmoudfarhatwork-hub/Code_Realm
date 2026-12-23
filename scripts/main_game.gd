@@ -17,10 +17,13 @@ var _world_root: Node3D
 var _portal_root: Node3D
 var _mentor_body: NPCNavigation
 var _mentor_close := false
+var _lesson_submission_pending := false
+var _lesson_submission_sequence := 0
 var _navigation_region: NavigationRegion3D
 var _world_instances: Dictionary = {}
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	randomize()
 	_ensure_map_input()
 	_build_environment()
@@ -39,36 +42,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		python_lab.close_lab()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("open_atlas") and ui != null:
+	if event.is_action_pressed("ui_cancel") and ui != null:
+		if ui.is_settings_visible():
+			ui.close_settings()
+		elif ui.is_mentor_dialogue_visible() or ui.is_reward_visible() or ui.is_pause_visible() or ui.is_lesson_visible() or ui.is_atlas_visible():
+			_resume_game()
+		elif ui.is_hud_visible():
+			_pause_game()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("open_atlas") and ui != null and ui.is_hud_visible():
 		ui.show_atlas()
 		player.set_enabled(false)
 		get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_cancel") and ui != null:
-		if ui.is_lesson_visible():
-			ui.show_hud()
-			player.set_enabled(true)
+		return
+	if event.is_action_pressed("interact") and _mentor_close and ui != null and ui.is_hud_visible():
+		_open_mentor_dialogue()
 		get_viewport().set_input_as_handled()
-	if event.is_action_pressed("interact") and _mentor_close:
-		_open_lesson()
 
 func load_world(world_id: int, initial: bool = false) -> bool:
 	if world_id < 0 or world_id >= GameCatalog.WORLDS.size():
 		return false
 	if world_id > ProgressStore.unlocked_world:
 		if ui != null:
-			ui.set_status("أكمل التحدي السابق لفتح هذا العالم.")
+			ui.set_status(_localized("locked_world_message", "أكمل تحدي العالم السابق لفتح هذه البوابة."))
 		return false
 
 	# Prepare the required world scene before replacing the currently playable world.
 	var world_asset := _instantiate_world_asset(world_id)
 	if world_asset == null:
 		if ui != null:
-			ui.set_status("تعذر تحميل ملفات هذا العالم. لم يتم تغيير العالم الحالي.")
+			ui.set_status(_localized("world_load_failed", "تعذر تحميل العالم. لم يتم تغيير تقدمك."))
 		return false
 
 	var previous_world_root := _world_root
 	current_world_id = world_id
+	_mentor_close = false
 	_world_root = Node3D.new()
+	_world_root.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_world_root.name = "World_" + String(GameCatalog.world(world_id).key)
 	add_child(_world_root)
 	_world_root.add_child(world_asset)
@@ -83,6 +94,7 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 	if player != null:
 		player.global_position = Vector3(0, 0.2, 0)
 		player.velocity = Vector3.ZERO
+		player.restore_health()
 	if ui != null:
 		ui.refresh(world_id)
 		if not initial:
@@ -164,6 +176,7 @@ func _build_nav_mesh() -> void:
 func _build_portals() -> void:
 	_portal_root = Node3D.new()
 	_portal_root.name = "WorldPortals"
+	_portal_root.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_portal_root)
 	for item in GameCatalog.WORLDS:
 		var id := int(item.id)
@@ -217,9 +230,12 @@ func _build_portals() -> void:
 
 func _build_player() -> void:
 	player = PlayerController.new()
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	player.position = Vector3(0, 0.2, 0)
 	player.set_script(PlayerScript)
 	add_child(player)
+	player.health_changed.connect(_on_player_health_changed)
+	player.died.connect(_on_player_died)
 	player.jumped.connect(func():
 		if audio != null:
 			audio.call("play_sfx", "jump")
@@ -228,26 +244,36 @@ func _build_player() -> void:
 func _build_audio() -> void:
 	audio = Node.new()
 	audio.name = "AudioManager"
+	audio.process_mode = Node.PROCESS_MODE_PAUSABLE
 	audio.set_script(load("res://systems/audio_manager.gd"))
 	add_child(audio)
 
 func _build_ui() -> void:
 	ui = GameUI.new()
+	ui.name = "GameUI"
+	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	ui.start_requested.connect(_on_start)
 	ui.atlas_requested.connect(func(): player.set_enabled(false))
 	ui.world_requested.connect(_on_world_requested)
-	ui.lesson_requested.connect(_open_lesson)
+	ui.lesson_requested.connect(_open_mentor_dialogue)
+	ui.mentor_challenge_requested.connect(_open_lesson)
 	ui.lesson_submitted.connect(_on_lesson_submitted)
 	ui.lesson_closed.connect(_on_lesson_closed)
+	ui.resume_requested.connect(_resume_game)
+	ui.menu_requested.connect(_return_to_menu)
 	ui.settings_changed.connect(_on_settings_changed)
 	ui.python_lab_requested.connect(_open_python_lab)
+	ui.tutorial_completed_requested.connect(_on_tutorial_completed)
 	python_lab = PythonLabScript.new()
 	python_lab.name = "PythonLab"
+	python_lab.process_mode = Node.PROCESS_MODE_ALWAYS
 	python_lab.layer = 10
 	python_lab.closed.connect(_on_python_lab_closed)
 	add_child(python_lab)
 	ProgressStore.progress_changed.connect(func(): _refresh_hud(current_world_id))
+	ProgressStore.level_up.connect(_on_level_up)
+	ui.set_health(player.health, PlayerController.MAX_HEALTH)
 
 func _instantiate_world_asset(world_id: int) -> Node3D:
 	var path := GameCatalog.world_model_path(world_id)
@@ -302,33 +328,32 @@ func _add_mentor(world_id: int) -> void:
 	sensor.body_entered.connect(func(body: Node3D):
 		if body == player:
 			_mentor_close = true
-			ui.set_status("اضغط E للتحدث إلى المرشد وبدء التحدي.")
+			ui.set_status(_localized("mentor_interaction_hint", "اضغط E للتحدث إلى المرشد وبدء المهمة."))
 	)
 	sensor.body_exited.connect(func(body: Node3D):
 		if body == player:
 			_mentor_close = false
-			ui.set_status("WASD للحركة • Space للقفز • E للتفاعل • M للخريطة")
+			ui.set_status(_localized("controls_hint", "WASD للحركة • Space للقفز • E للتفاعل • M للخريطة"))
 	)
 	_mentor_body.add_child(sensor)
 
 func _add_npcs(world_id: int) -> void:
-	var files := DirAccess.get_files_at("res://assets/models/npcs")
-	files.sort()
-	var model_paths: Array[String] = []
-	for file_name in files:
-		if String(file_name).to_lower().ends_with(".glb"):
-			model_paths.append("res://assets/models/npcs/" + String(file_name))
+	var model_paths: Array[String] = GameCatalog.NPC_MODEL_PATHS
 	for slot in 4:
 		var model_index := world_id * 4 + slot
 		if model_index >= model_paths.size():
 			break
+		var model_path := model_paths[model_index]
+		if not ResourceLoader.exists(model_path):
+			push_error("Exported NPC model is missing: " + model_path)
+			continue
 		var npc := NPCNavigation.new()
 		npc.name = "NPC_%02d" % (model_index + 1)
 		npc.set_script(NpcScript)
 		npc.position = Vector3(-5.2 + float(slot) * 3.4, 0.15, 5.4)
 		npc.walk_speed = 0.9 + float(slot % 3) * 0.18
 		_world_root.add_child(npc)
-		var packed := _cached_model(model_paths[model_index])
+		var packed := _cached_model(model_path)
 		if packed == null:
 			continue
 		var source := packed.instantiate() as Node3D
@@ -413,7 +438,7 @@ func _add_pickups(world_id: int) -> void:
 		mesh.material_override = mat
 		pickup.add_child(mesh)
 		pickup.collected.connect(func(item: String):
-			ui.set_status("جمعت البلورة: " + item)
+			ui.set_status(_localized("crystal_collected_prefix", "جمعت البلورة: ") + item)
 			ui.refresh(current_world_id)
 			audio.call("play_sfx", "collect")
 		)
@@ -439,6 +464,41 @@ func _update_portals() -> void:
 		var open := int(portal.world_id) <= ProgressStore.unlocked_world
 		portal.monitoring = open
 
+func _pause_game() -> void:
+	if ui == null or player == null or not ui.is_hud_visible():
+		return
+	player.set_enabled(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
+	get_tree().paused = true
+	ui.show_pause()
+
+func _resume_game() -> void:
+	if ui == null or player == null:
+		return
+	get_tree().paused = false
+	ui.show_hud()
+	player.set_enabled(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+
+func _return_to_menu() -> void:
+	if ui == null or player == null:
+		return
+	get_tree().paused = false
+	ui.show_menu()
+	player.set_enabled(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+
+func _on_tutorial_completed() -> void:
+	if ui == null or player == null:
+		return
+	ui.show_hud()
+	player.set_enabled(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+
 func _on_start() -> void:
 	if not ProgressStore.tutorial_seen:
 		ui.show_tutorial()
@@ -449,27 +509,28 @@ func _on_start() -> void:
 
 func _on_portal_entered(world_id: int) -> void:
 	if world_id > ProgressStore.unlocked_world:
-		ui.set_status("أكمل تحدي العالم السابق لفتح هذه البوابة.")
+		ui.set_status(_localized("locked_world_message", "أكمل تحدي العالم السابق لفتح هذه البوابة."))
 		return
 	_on_world_requested(world_id)
 
 func _on_world_requested(world_id: int) -> void:
 	var previous_world_id := ProgressStore.current_world
 	if not load_world(world_id):
-		ui.set_status("تعذر تحميل العالم. لم يتم تغيير تقدمك.")
+		ui.set_status(_localized("world_load_failed", "تعذر تحميل العالم. لم يتم تغيير تقدمك."))
 		return
 	if not ProgressStore.set_current_world(world_id):
 		# The save failed: restore the previously selected world and its scene.
 		load_world(previous_world_id)
-		ui.set_status("تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق.")
+		ui.set_status(_localized("world_save_failed", "تعذر حفظ انتقال العالم. أُعيدت إلى العالم السابق."))
 		return
 
 func _on_lesson_closed() -> void:
+	_lesson_submission_pending = false
+	_lesson_submission_sequence += 1
 	player.set_enabled(true)
 	player.set_talking(false)
 	if is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
-	_mentor_close = false
 
 func _open_python_lab() -> void:
 	if ui == null or python_lab == null:
@@ -505,6 +566,18 @@ func _on_python_lab_closed() -> void:
 	if _python_lab_return_screen == "hud" and is_instance_valid(_mentor_body):
 		_mentor_body.set_active(true)
 
+func _open_mentor_dialogue() -> void:
+	if ui == null or player == null:
+		return
+	if current_world_id == 0 and not ProgressStore.start_starter_quest():
+		ui.set_status(_localized("starter_quest_save_failed", "تعذر حفظ بداية المهمة. حاول مرة أخرى."))
+		return
+	player.set_enabled(false)
+	player.set_talking(true)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
+	ui.show_mentor_dialogue(current_world_id)
+
 func _open_lesson() -> void:
 	if ui == null:
 		return
@@ -514,29 +587,73 @@ func _open_lesson() -> void:
 	ui.show_lesson(current_world_id)
 
 func _on_lesson_submitted(world_id: int, steps: Array[String]) -> void:
-	var result := LessonEngine.evaluate(world_id, steps)
+	if _lesson_submission_pending:
+		return
+	var result := LessonEngine.evaluate(world_id, steps, ProgressStore.language)
 	ui.set_lesson_feedback(String(result.message), bool(result.ok))
 	if not bool(result.ok):
 		audio.call("play_sfx", "error")
 		return
+	var already_completed := ProgressStore.completed_worlds.has(world_id)
 	if not ProgressStore.complete_world(world_id, int(result.stars)):
-		ui.set_lesson_feedback("تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى.", false)
+		ui.set_lesson_feedback(_localized("lesson_progress_save_failed", "تم حل التحدي، لكن تعذر حفظ تقدمك. حاول مرة أخرى."), false)
 		audio.call("play_sfx", "error")
 		return
+	if already_completed:
+		ui.set_lesson_feedback(_localized("challenge_already_completed", "Challenge completed again. No additional rewards were granted."), true)
+		return
+	_lesson_submission_pending = true
+	var submission_sequence := _lesson_submission_sequence
 	_update_portals()
 	player.celebrate()
 	audio.call("play_sfx", "success")
 	await get_tree().create_timer(1.2).timeout
+	if submission_sequence != _lesson_submission_sequence or not ui.is_lesson_visible():
+		_lesson_submission_pending = false
+		return
 	ui.show_reward()
-	player.set_enabled(true)
-	_mentor_body.set_active(true)
+	player.set_enabled(false)
+	player.set_talking(false)
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(false)
 
 func _on_settings_changed(key: String, value: Variant) -> void:
 	if not ProgressStore.set_preference(key, value):
-		ui.set_status("تعذر حفظ الإعداد. تحقق من مساحة التخزين.")
+		ui.set_status(_localized("settings_save_failed", "تعذر حفظ الإعداد. تحقق من مساحة التخزين."))
 		return
 	if key == "sound_enabled" and audio != null:
 		audio.call("set_music_enabled", bool(value))
+
+func _localized(key: String, fallback: String) -> String:
+	return ui.translate_text(key, fallback) if ui != null else fallback
+
+func _on_player_health_changed(health: int) -> void:
+	if ui != null:
+		ui.set_health(health, PlayerController.MAX_HEALTH)
+
+
+func _on_player_died() -> void:
+	if player == null:
+		return
+	player.set_enabled(false)
+	if ui != null:
+		ui.set_status(_localized("player_defeated", "انتهت المحاولة. ستعود إلى نقطة البداية بعد لحظات."))
+	await get_tree().create_timer(2.0).timeout
+	if not is_instance_valid(player):
+		return
+	player.global_position = Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	player.restore_health()
+	player.set_enabled(ui != null and ui.is_hud_visible())
+	if is_instance_valid(_mentor_body):
+		_mentor_body.set_active(true)
+	if ui != null:
+		ui.set_status(_localized("player_respawned", "عدت إلى نقطة البداية واستُعيدت صحتك."))
+
+
+func _on_level_up(_previous_level: int, new_level: int) -> void:
+	var message := _localized("level_up_message", "ارتقيت إلى المستوى %d!")
+	ui.set_status(message % new_level)
 
 func _refresh_hud(_world_id: int) -> void:
 	if ui != null:
