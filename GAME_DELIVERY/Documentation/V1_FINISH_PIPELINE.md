@@ -28,12 +28,13 @@ The `Unified Repository Integration` workflow validates the single Godot project
 
 The workflow validates a single source snapshot; it does not represent two separate Godot projects. The former `GAME_DELIVERY/Game_Project` folder is no longer part of the project structure.
 
-## Verified release-candidate evidence — 2026-12-20
+## Verified release-candidate evidence — 2026-12-25
 
-Source commit: `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`.
+Latest inspected source: Draft PR #14 commit `cf3d1dfa47a0aa5b03ae279c27f867e76925a735847f0b833225b81d1f60191d`, based on merged `main` commit `9e7cb538b4db4d24ad7609cf120096e56dda889fadc3a3529228f9aa88c11160`.
 
 - Godot 4.8 import and LimboAI v1.9.0 provisioning/hash verification passed.
 - Godot runtime integration: **567 passed, 0 failed**.
+- Actual-project asset audit: **92/92 GLBs imported and instantiated**, 2,215 MeshInstance3D nodes, 2,215 surfaces, zero failures.
 - Main-project structure tests: **7 passed**.
 - Delivery-tooling tests: **6 passed**.
 - Repository contract tests: **8 passed**.
@@ -43,16 +44,16 @@ Source commit: `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536
 - NSIS Setup build, silent install, installed EXE smoke launch, and silent uninstall pipeline passed.
 - Delivery manifest, Git-index verification, source/portable packaging, and artifact upload passed.
 
-Runs:
-- [Godot V1 validation — 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
-- [Unified Repository Integration — 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966).
+Run:
+- [Unified Repository Integration — 51779868772](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/51779868772).
 
 Artifact:
-- `CodeRealm-Unified-Windows-V1` — 130,474,858 bytes (about 130.5 MB).
-- SHA-256: `7cf88dac030f5a77606190e0745202c42218e7dd180e4b91aaabe5b1b647c49a`.
-- GitHub retention expiry: 2027-01-03 21:38 UTC.
+- `CodeRealm-Unified-Windows-V1` — 130,480,996 bytes.
+- SHA-256: `ffd1b9b9dca52cf7cc150ea3e1126b4895c03851b3e75098a12063c0727576df`.
+- GitHub retention expiry: 2027-01-08 11:46 UTC.
 
-The headless Godot process printed a non-fatal `1 resources still in use at exit` diagnostic after the successful 478/0 result. The workflow remained green; cleanup is a minor follow-up, not a failing test.
+PR #14 remains Draft and is not merged. The all-model import audit is verified for its proposed head, not yet part of `main`. This is a release candidate, not final commercial V1 approval.
+
 
 ## Release output
 
