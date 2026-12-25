@@ -55,12 +55,16 @@ The GitHub Actions workflows also import/parse the project, test gameplay and pe
 
 ## Release status
 
-The Windows V1 pipeline has produced a verified **release candidate**, not a final V1 release. The latest fully verified run (2026-12-20, source commit `196051e0029bea9216fd72bb323c5d50eb3767ac39a8015ebd32272923797536`) recorded 567 Godot checks passed with zero failures, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline.
+The unified Windows V1 pipeline has produced a verified release candidate, not a final V1 release. PR #12 was merged into `main` on 2026-12-23. The current `main` baseline is `9e7cb538b4db4d24ad7609cf120096e56dda889fadc3a3529228f9aa88c11160`.
 
-- [Unified Repository Integration run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966)
-- [Unified Windows release-candidate run 50683158966](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50683158966)
+**Verified Draft PR evidence — 2026-12-25:** PR #14 source commit `cf3d1dfa47a0aa5b03ae279c27f867e76925a735847f0b833225b81d1f60191d`, tested by [Unified Repository Integration run 51779868772](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/51779868772). This run passed 567 Godot checks, imported and instantiated all 92 existing project GLBs (2,215 MeshInstance3D nodes and 2,215 surfaces, zero failures), and passed Linux project/delivery validation plus Windows EXE/Setup/install/launch/uninstall acceptance. PR #14 remains Draft, so its new asset-audit workflow is not yet in `main`.
+
+The Windows artifact `CodeRealm-Unified-Windows-V1` is 130,480,996 bytes, SHA-256 `ffd1b9b9dca52cf7cc150ea3e1126b4895c03851b3e75098a12063c0727576df`, retained by GitHub until 2027-01-08 11:46 UTC. It remains a release candidate, not a signed final release.
+
+Open work remains: PR #14 (Draft) adds the real-project GLB import audit; PR #13 (Draft) adds a standalone CPython worker proof and expanded curriculum, but it is not integrated into the game or an approved secure code-execution product. PR #11 (Draft) is a platform foundation proposal. None of these Draft PRs is merged.
 
 Manual keyboard/mouse play on a physical Windows PC, Arabic shaping/RTL, display scaling/accessibility, clean-profile save/reload, minimum-device performance, upgrade/save-retention review, and asset-license review remain separate acceptance gates.
+
 
 ## Current limitations
 

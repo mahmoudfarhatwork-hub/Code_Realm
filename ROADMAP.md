@@ -50,13 +50,13 @@ Add and retire curricula, languages, tools, realms, and projects based on eviden
 
 ## Current status
 
-The repository now contains one unified Godot 4.8 Windows-first V1 project at the root. It has a playable shared hub, player/camera foundation, ten realm and mentor definitions, portals, LimboAI enemy/NPC behavior, bilingual UI, local progression, a Logic Beacon starter quest, pause/settings flow, and a three-lesson Python Foundations Lab.
+The repository contains one unified Godot 4.8 Windows-first V1 project. The merged V1 baseline includes a playable shared hub, third-person player/camera, ten realm and mentor definitions, portals, LimboAI enemy/NPC behavior, bilingual UI, local progression, one Logic Beacon starter quest, pause/settings, and a three-exercise restricted-checker Python Foundations Lab.
 
-A Windows V1 release candidate has been built by GitHub Actions. The latest fully inspected successful run (2026-12-20, PR #12 source commit `a7ab7c1c6ca55c0125676f13846cb2f5b6a1fd7d29068ca13b0e14c8ef0cbb4c`) recorded **478 Godot checks passed, 0 failed**, seven main-project structure tests, six delivery-tooling tests, eight repository-contract tests, and a successful Windows EXE/Setup/install/launch/uninstall pipeline. See `GAME_DELIVERY/Documentation/STATUS.md` and `GAME_DELIVERY/Documentation/V1_FINISH_PIPELINE.md`.
+PR #12 was merged on 2026-12-23. The current `main` baseline is `9e7cb538b4db4d24ad7609cf120096e56dda889fadc3a3529228f9aa88c11160`. The latest end-to-end evidence is on Draft PR #14 commit `cf3d1dfa47a0aa5b03ae279c27f867e76925a735847f0b833225b81d1f60191d`: [Unified Repository Integration run 51779868772](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/51779868772). It passed 567 Godot checks, imported all 92 existing GLB files inside the actual game project (2,215 MeshInstance3D nodes, 2,215 surfaces, zero failures), and passed Linux validation plus Windows EXE/Setup/install/launch/uninstall acceptance.
 
-Latest runs: Godot validation [50680184094](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184094) and unified Windows integration [50680184097](https://github.com/mahmoudfarhatwork-hub/Code_Realm/actions/runs/50680184097). PR #12 remains a Draft and is not merged. V1 is therefore a **Windows release candidate, not an approved final release**; physical-device manual acceptance, accessibility/performance review, and asset-license sign-off remain open.
+PR #14 remains Draft and is not merged. PR #13 remains Draft and contains a standalone CPython worker proof and expanded curriculum; it is not integrated into the Godot game and is not a hardened, user-facing sandbox. PR #11 also remains Draft. The project is still a Windows release candidate, not an approved commercial release. Physical-device manual acceptance, visual/accessibility/performance review, commercial asset-license sign-off, final PR review, and release sign-off remain open.
 
-The current Python lesson validator remains restricted and deterministic; there is no general Python interpreter or learner-code sandbox. No production backend, multiplayer service, or online account system is represented as complete.
+The current Python lesson validator in `main` remains restricted and deterministic. It does not execute arbitrary learner Python. No production backend, multiplayer service, or online account system is represented as complete.
 
 
 ---
