@@ -207,6 +207,17 @@ jobs:
           fi
           grep -Eq 'TEST_RESULT[[:space:]]*\|[[:space:]]*passed=[0-9]+[[:space:]]*\|[[:space:]]*failed=0' <<< "$output"
 
+      - name: Import and instantiate every GLB in the actual Code Realm project
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$("$GODOT_BIN" --headless --path "$MAIN_PROJECT_ROOT" --script res://tests/asset_import_validation.gd --quit-after 2400 2>&1)" || {
+            printf '%s\\n' "$output"
+            exit 1
+          }
+          printf '%s\\n' "$output"
+          grep -Eq 'ASSET_IMPORT_RESULT \\| files=[0-9]+ \\| loaded=[0-9]+ \\| mesh_nodes=[0-9]+ \\| surfaces=[0-9]+ \\| failed=0' <<< "$output"
+
       - name: Launch main menu and gameplay scenes headlessly
         shell: bash
         run: |

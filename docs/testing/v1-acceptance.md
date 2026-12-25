@@ -20,6 +20,7 @@ The following checks passed on 2026-12-20 for source commit `196051e0029bea9216f
 - [x] Pause/settings language rebuild preserves the active overlay and paused game state.
 - [x] Python foundations lessons are bilingual, ordered, persisted, and replay-safe; the checker remains deliberately restricted.
 - [x] Delivery-tool tests validate source archives, GLB inventory, manifests, packaging, and integrity failure cases.
+- [x] A Godot 4.8 headless asset audit imports and instantiates every GLB under `assets/models/`, and verifies non-empty `MeshInstance3D` surface resources in the actual Code Realm project. This is an engine compatibility gate, not a visual-quality sign-off.
 - [x] Repository contracts validate the single root project, entry scene/autoloads, LimboAI path/version, bilingual resources, and result-summary labels.
 - [x] Windows Godot import and LimboAI provisioning/hash verification passed.
 - [x] Windows x86_64 EXE export and headless launch passed; explicit NPC model resources are validated.
