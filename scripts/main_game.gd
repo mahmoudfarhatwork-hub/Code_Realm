@@ -7,6 +7,8 @@ const PickupScript = preload("res://scripts/pickup.gd")
 const EnemyScript = preload("res://scripts/enemy_ai.gd")
 const PythonLabScript = preload("res://scripts/python_lab.gd")
 
+const PLAYER_START_POSITION := Vector3(-2.3, 0.2, 4.0)
+
 var player: PlayerController
 var ui: GameUI
 var python_lab: PythonLab
@@ -92,7 +94,7 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 	if is_instance_valid(previous_world_root):
 		previous_world_root.queue_free()
 	if player != null:
-		player.global_position = Vector3(0, 0.2, 0)
+		player.global_position = PLAYER_START_POSITION
 		player.velocity = Vector3.ZERO
 		player.restore_health()
 	if ui != null:
@@ -231,7 +233,7 @@ func _build_portals() -> void:
 func _build_player() -> void:
 	player = PlayerController.new()
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	player.position = Vector3(0, 0.2, 0)
+	player.position = PLAYER_START_POSITION
 	player.set_script(PlayerScript)
 	add_child(player)
 	player.health_changed.connect(_on_player_health_changed)
@@ -648,7 +650,7 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(2.0).timeout
 	if not is_instance_valid(player):
 		return
-	player.global_position = Vector3(0, 0.2, 0)
+	player.global_position = PLAYER_START_POSITION
 	player.velocity = Vector3.ZERO
 	player.restore_health()
 	player.set_enabled(ui != null and ui.is_hud_visible())
