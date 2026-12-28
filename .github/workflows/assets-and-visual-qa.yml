@@ -36,7 +36,7 @@ jobs:
       PACK_URL: "https://opengameart.org/sites/default/files/kenney_animated-characters-retro.zip"
     steps:
       - name: Checkout exact feature or pull request revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           persist-credentials: true
