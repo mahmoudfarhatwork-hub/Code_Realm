@@ -127,6 +127,8 @@ func _add_visual() -> void:
 	if imported == null:
 		push_error("Player GLB root is not Node3D: " + avatar_path)
 		return
+	# The source GLB is authored Z-up; convert to Godot's Y-up before building the rig.
+	imported.rotation.x = -PI * 0.5
 	var result := HumanoidAutoRigger.build(imported)
 	var rig := result.root as Node3D
 	rig.name = "PlayerHumanoidRig"

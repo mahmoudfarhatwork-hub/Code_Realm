@@ -7,6 +7,8 @@ const PickupScript = preload("res://scripts/pickup.gd")
 const EnemyScript = preload("res://scripts/enemy_ai.gd")
 const PythonLabScript = preload("res://scripts/python_lab.gd")
 
+const PLAYER_START_POSITION := Vector3(-2.3, 0.2, 4.0)
+
 var player: PlayerController
 var ui: GameUI
 var python_lab: PythonLab
@@ -92,7 +94,7 @@ func load_world(world_id: int, initial: bool = false) -> bool:
 	if is_instance_valid(previous_world_root):
 		previous_world_root.queue_free()
 	if player != null:
-		player.global_position = Vector3(0, 0.2, 0)
+		player.global_position = PLAYER_START_POSITION
 		player.velocity = Vector3.ZERO
 		player.restore_health()
 	if ui != null:
@@ -231,7 +233,7 @@ func _build_portals() -> void:
 func _build_player() -> void:
 	player = PlayerController.new()
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	player.position = Vector3(0, 0.2, 0)
+	player.position = PLAYER_START_POSITION
 	player.set_script(PlayerScript)
 	add_child(player)
 	player.health_changed.connect(_on_player_health_changed)
@@ -287,6 +289,8 @@ func _instantiate_world_asset(world_id: int) -> Node3D:
 		return null
 	instance.name = "OriginalStaticWorldAsset"
 	instance.set_meta("source_asset_static", true)
+	# Blender-authored world GLBs use Z-up; Godot scenes use Y-up.
+	instance.rotation.x = -PI * 0.5
 	instance.position.y = -0.05
 	instance.scale = Vector3.ONE * 0.95
 	return instance
@@ -305,6 +309,8 @@ func _add_mentor(world_id: int) -> void:
 	var source := packed.instantiate() as Node3D
 	if source == null:
 		return
+	# Mentor character GLBs use the same Z-up authoring convention as the player.
+	source.rotation.x = -PI * 0.5
 	var result := HumanoidAutoRigger.build(source)
 	var rig := result.root as Node3D
 	rig.name = "MentorHumanoidRig"
@@ -359,6 +365,8 @@ func _add_npcs(world_id: int) -> void:
 		var source := packed.instantiate() as Node3D
 		if source == null:
 			continue
+		# NPC GLBs are authored Z-up; convert before measuring and attaching rig segments.
+		source.rotation.x = -PI * 0.5
 		var result := HumanoidAutoRigger.build(source)
 		var rig := result.root as Node3D
 		rig.name = "NPCVisualRig"
@@ -388,6 +396,7 @@ func _add_enemy(world_id: int) -> void:
 		return
 	visual.name = "OriginalStaticEnemyAsset"
 	visual.set_meta("source_asset_static", true)
+	visual.rotation.x = -PI * 0.5
 	visual.scale = Vector3.ONE * 0.72
 	enemy.add_child(visual)
 
@@ -641,7 +650,7 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(2.0).timeout
 	if not is_instance_valid(player):
 		return
-	player.global_position = Vector3(0, 0.2, 0)
+	player.global_position = PLAYER_START_POSITION
 	player.velocity = Vector3.ZERO
 	player.restore_health()
 	player.set_enabled(ui != null and ui.is_hud_visible())
