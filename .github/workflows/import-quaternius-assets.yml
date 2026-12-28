@@ -53,6 +53,42 @@ jobs:
           chmod +x "$godot_bin"
           echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
           "$godot_bin" --version
+      - name: Install checksum-verified LimboAI 1.9.0 GDExtension for Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/limboai-gdextension-4.8.zip"
+          curl --fail --location --retry 3 \
+            "https://github.com/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip" \
+            --output "$archive"
+          expected="c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53"
+          printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -
+          python3 - "$archive" "$GITHUB_WORKSPACE" <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+
+          archive_path = pathlib.Path(sys.argv[1])
+          project_root = pathlib.Path(sys.argv[2])
+          required = (
+              "liblimboai.linux.editor.x86_64.so",
+              "liblimboai.linux.template_release.x86_64.so",
+          )
+          destination = project_root / "addons" / "limboai" / "bin"
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive_path) as archive:
+              names = archive.namelist()
+              for filename in required:
+                  matches = [name for name in names if pathlib.PurePosixPath(name).name == filename]
+                  if len(matches) != 1:
+                      raise SystemExit(f"Expected exactly one {filename}; found {len(matches)}")
+                  data = archive.read(matches[0])
+                  if not data.startswith(b"\x7fELF"):
+                      raise SystemExit(f"{filename} is not an ELF Linux shared library")
+                  target = destination / filename
+                  target.write_bytes(data)
+                  print(f"LIMBOAI_LIBRARY_READY | {filename} | {len(data)} bytes")
+          PY
       - name: Import the existing game and all new GLB assets
         shell: bash
         run: |
