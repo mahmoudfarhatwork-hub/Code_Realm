@@ -1,0 +1,182 @@
+name: Code Realm Asset Intake and Visual QA
+
+on:
+  push:
+    branches: [ "assets/visual-qa-and-rigging" ]
+    paths:
+      - ".github/workflows/assets-and-visual-qa.yml"
+      - "scripts/import_kenney_retro_pack.py"
+      - "scripts/verify_visual_captures.py"
+      - "tests/kenney_pack_validation.gd"
+      - "tests/visual_capture.gd"
+      - "docs/asset-collection-roadmap.md"
+  pull_request:
+    branches: [ "development/full-game" ]
+    paths:
+      - ".github/workflows/assets-and-visual-qa.yml"
+      - "scripts/import_kenney_retro_pack.py"
+      - "scripts/verify_visual_captures.py"
+      - "tests/kenney_pack_validation.gd"
+      - "tests/visual_capture.gd"
+      - "assets/models/third_party/kenney/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: code-realm-assets-visual-qa-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  import-and-visual-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PACK_URL: "https://opengameart.org/sites/default/files/kenney_animated-characters-retro.zip"
+      VISUAL_CAPTURE_DIR: "\${{ runner.temp }}/code-realm-visual-captures"
+    steps:
+      - name: Checkout exact feature or pull request revision
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+
+      - name: Download and safely import the creator's CC0 pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/kenney_animated_characters_retro.zip"
+          curl --fail --location --retry 3 --retry-all-errors \
+            --user-agent "CodeRealm-AssetIntake/1.0" "$PACK_URL" --output "$archive"
+          test -s "$archive"
+          file "$archive"
+          python3 scripts/import_kenney_retro_pack.py --archive "$archive" --project-root "$GITHUB_WORKSPACE"
+
+      - name: Install checksum-pinned Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/godot-4.8.zip"
+          url="https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          expected="df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893"
+          curl --fail --location --retry 3 "$url" --output "$archive"
+          printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q "$archive" -d "$RUNNER_TEMP/godot"
+          godot_bin="$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          test -f "$godot_bin"
+          chmod +x "$godot_bin"
+          "$godot_bin" --headless --version
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
+
+      - name: Install checksum-pinned LimboAI 1.9.0 for the real project
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/limboai-4.8.zip"
+          url="https://github.com/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip"
+          expected="c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53"
+          curl --fail --location --retry 3 "$url" --output "$archive"
+          printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -
+          python3 - "$archive" "$GITHUB_WORKSPACE" <<'PY'
+          import pathlib, sys, zipfile
+          archive, root = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          required = ("liblimboai.linux.editor.x86_64.so", "liblimboai.linux.template_release.x86_64.so")
+          destination = root / "addons" / "limboai" / "bin"
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive) as zipped:
+              for filename in required:
+                  matches = [name for name in zipped.namelist() if pathlib.PurePosixPath(name).name == filename]
+                  if len(matches) != 1:
+                      raise SystemExit(f"Expected exactly one {filename}; found {len(matches)}")
+                  payload = zipped.read(matches[0])
+                  if not payload.startswith(b"\x7fELF"):
+                      raise SystemExit(f"Invalid ELF runtime: {filename}")
+                  (destination / filename).write_bytes(payload)
+          PY
+
+      - name: Import and parse the complete Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$("$GODOT_BIN" --headless --editor --path . --import --quit 2>&1)" || {
+            printf '%s\n' "$output"; exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Godot import reported script/parser errors." >&2
+            exit 1
+          fi
+
+      - name: Validate every character, rig, skeleton, and animation clip
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$("$GODOT_BIN" --headless --path . --script res://tests/kenney_pack_validation.gd 2>&1)" || {
+            printf '%s\n' "$output"; exit 1
+          }
+          printf '%s\n' "$output"
+          grep -Eq 'KENNEY_CHARACTER_IMPORT_RESULT .*failed=0' <<< "$output"
+
+      - name: Run existing gameplay and persistence tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(timeout --signal=TERM --kill-after=5s 120s "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd --quit-after 2400 2>&1)" || {
+            printf '%s\n' "$output"; exit 1
+          }
+          printf '%s\n' "$output"
+          grep -Eq 'TEST_RESULT[[:space:]]*\|[[:space:]]*passed=[0-9]+[[:space:]]*\|[[:space:]]*failed=0' <<< "$output"
+
+      - name: Render actual game with software OpenGL and capture screenshots
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 fonts-noto-core
+          mkdir -p "$VISUAL_CAPTURE_DIR"
+          xvfb-run -a -s "-screen 0 1600x1000x24" \
+            env VISUAL_CAPTURE_DIR="$VISUAL_CAPTURE_DIR" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+            "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --script res://tests/visual_capture.gd --quit-after 2400 2>&1 \
+            | tee "$RUNNER_TEMP/visual-capture.log"
+          grep -Eq 'VISUAL_CAPTURE_RESULT[[:space:]]*\|[[:space:]]*captures=3' "$RUNNER_TEMP/visual-capture.log"
+          test -s "$VISUAL_CAPTURE_DIR/01-main-menu.png"
+          test -s "$VISUAL_CAPTURE_DIR/02-game-hud.png"
+          test -s "$VISUAL_CAPTURE_DIR/03-python-lab.png"
+
+      - name: Check screenshots are decoded, real, and distinct
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 scripts/verify_visual_captures.py --directory "$VISUAL_CAPTURE_DIR"
+
+      - name: Upload screenshots, logs, and manifest for vision review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeRealm-Asset-Visual-QA
+          path: |
+            \${{ runner.temp }}/code-realm-visual-captures/*.png
+            \${{ runner.temp }}/visual-capture.log
+            assets/models/third_party/kenney/manifests/animated_characters_retro.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit imported source assets to the feature branch only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/assets/visual-qa-and-rigging'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GAME_DELIVERY/Original_Assets/kenney_animated_characters_retro.zip \
+            assets/models/third_party/kenney docs/asset-collection-roadmap.md
+          git diff --cached --check
+          if git diff --cached --quiet; then echo "No asset changes."; exit 0; fi
+          git commit -m "Import Kenney CC0 rigged animated character pack"
+          git push origin "HEAD:assets/visual-qa-and-rigging"
