@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: code-realm-assets-visual-qa-\${{ github.ref }}
+  group: code-realm-assets-visual-qa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,12 +34,12 @@ jobs:
     timeout-minutes: 60
     env:
       PACK_URL: "https://opengameart.org/sites/default/files/kenney_animated-characters-retro.zip"
-      VISUAL_CAPTURE_DIR: "\${{ runner.temp }}/code-realm-visual-captures"
+      VISUAL_CAPTURE_DIR: "${{ runner.temp }}/code-realm-visual-captures"
     steps:
       - name: Checkout exact feature or pull request revision
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: true
 
       - name: Download and safely import the creator's CC0 pack
@@ -161,8 +161,8 @@ jobs:
         with:
           name: CodeRealm-Asset-Visual-QA
           path: |
-            \${{ runner.temp }}/code-realm-visual-captures/*.png
-            \${{ runner.temp }}/visual-capture.log
+            ${{ runner.temp }}/code-realm-visual-captures/*.png
+            ${{ runner.temp }}/visual-capture.log
             assets/models/third_party/kenney/manifests/animated_characters_retro.json
           if-no-files-found: warn
           retention-days: 14
