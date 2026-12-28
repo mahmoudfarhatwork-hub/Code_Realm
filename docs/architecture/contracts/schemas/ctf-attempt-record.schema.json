@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coderealm.local/schemas/ctf-attempt-record.schema.json",
+  "title": "Code Realm CTF Attempt Record (server-side)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "attempt_id",
+    "profile_id",
+    "challenge_id",
+    "challenge_version",
+    "idempotency_key",
+    "submitted_at_utc",
+    "outcome",
+    "points_awarded"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "challenge_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "challenge_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "idempotency_key": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "submitted_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "outcome": {
+      "enum": [
+        "pending",
+        "accepted",
+        "rejected",
+        "needs_review"
+      ]
+    },
+    "submission_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "points_awarded": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "verification_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Realm IDE Host Spike</title>
+  <style>
+    :root { color-scheme: dark; font-family: Segoe UI, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #eef2ff;
+      background: #101827;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    main { width: min(900px, 100%); }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 36px); }
+    p { color: #aab7cb; line-height: 1.6; }
+    .panel {
+      margin-top: 22px;
+      padding: 22px;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      background: #172235;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      border: 1px solid #526783;
+      border-radius: 9px;
+      padding: 11px 16px;
+      background: #263a55;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover { background: #345174; }
+    button:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 3px; }
+    #status { margin-top: 14px; color: #b5c5d9; }
+    pre {
+      min-height: 180px;
+      max-height: 320px;
+      overflow: auto;
+      margin: 16px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0b1220;
+      color: #a8e6cf;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .note { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Code Realm — IDE Host Spike</h1>
+    <p>
+      اختبار منفصل لطبقة WebView والاتصال بين JavaScript وGodot.
+      الصفحة محلية بالكامل ولا تحمل أي مكتبات أو ملفات من الإنترنت.
+    </p>
+
+    <section class="panel" aria-labelledby="test-title">
+      <h2 id="test-title">Bridge round-trip test</h2>
+      <div class="actions">
+        <button id="ping" type="button">Send ping</button>
+        <button id="info" type="button">Request host info</button>
+        <button id="clear" type="button">Clear log</button>
+      </div>
+      <div id="status" role="status" aria-live="polite">Waiting for Godot host…</div>
+      <pre id="log" aria-label="Bridge message log"></pre>
+      <p class="note">
+        Passing this test proves only the native WebView host and message bridge.
+        It does not prove Theia integration, code execution, a terminal, or a sandbox.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const PROTOCOL_VERSION = 1;
+    const logElement = document.getElementById("log");
+    const statusElement = document.getElementById("status");
+
+    function writeLog(label, payload) {
+      const line = "[" + new Date().toLocaleTimeString() + "] " +
+        label + ": " + JSON.stringify(payload);
+      logElement.textContent += line + "\n";
+      logElement.scrollTop = logElement.scrollHeight;
+    }
+
+    function sendToGodot(type, values = {}) {
+      if (!window.ipc || typeof window.ipc.postMessage !== "function") {
+        statusElement.textContent = "Godot IPC bridge is unavailable.";
+        return;
+      }
+
+      const payload = {
+        type,
+        protocol_version: PROTOCOL_VERSION,
+        request_id: (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + "-" + String(Math.random()).slice(2),
+        ...values
+      };
+
+      writeLog("JS -> Godot", payload);
+      window.ipc.postMessage(JSON.stringify(payload));
+    }
+
+    document.addEventListener("message", (event) => {
+      try {
+        const payload = JSON.parse(String(event.detail));
+        writeLog("Godot -> JS", payload);
+
+        if (payload.type === "host.ready") {
+          statusElement.textContent = "Connected to the Godot WebView host.";
+        } else if (payload.type === "host.pong") {
+          statusElement.textContent = "Ping round-trip succeeded.";
+        } else if (payload.type === "host.info") {
+          statusElement.textContent = "Host information received.";
+        } else if (payload.type === "host.error") {
+          statusElement.textContent = "Host rejected a message: " + payload.reason;
+        }
+      } catch (error) {
+        writeLog("Invalid host message", String(error));
+      }
+    });
+
+    document.getElementById("ping").addEventListener("click", () => {
+      sendToGodot("spike.ping", { value: "Code Realm bridge check" });
+    });
+
+    document.getElementById("info").addEventListener("click", () => {
+      sendToGodot("spike.request_info");
+    });
+
+    document.getElementById("clear").addEventListener("click", () => {
+      logElement.textContent = "";
+      statusElement.textContent = "Log cleared.";
+    });
+  </script>
+</body>
+</html>
