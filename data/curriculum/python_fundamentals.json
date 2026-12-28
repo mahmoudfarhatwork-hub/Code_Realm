@@ -1,0 +1,1107 @@
+{
+  "course_id": "python_fundamentals",
+  "schema_version": 1,
+  "course_version": "0.1.0",
+  "languages": [
+    "ar",
+    "en"
+  ],
+  "title": {
+    "ar": "أساسيات Python العملية",
+    "en": "Practical Python Fundamentals"
+  },
+  "description": {
+    "ar": "من أول برنامج إلى المتغيرات والإدخال والحساب والمنطق والشروط والحلقات والنصوص والقوائم والقواميس والدوال. يتضمن كل درس أمثلة وتمارين ذات مخرجات متوقعة واختبارات قابلة للتنفيذ.",
+    "en": "From the first program through variables, input, arithmetic, logic, conditionals, loops, strings, lists, dictionaries, and functions. Every lesson includes examples, exercises, expected output, and executable tests."
+  },
+  "lessons": [
+    {
+      "id": "py_001_output",
+      "order": 1,
+      "level": "beginner",
+      "title": {
+        "ar": "أول برنامج: اطبع النتيجة",
+        "en": "First Program: Print Output"
+      },
+      "objective": {
+        "ar": "كتابة برنامج يعرض نصًا ورقمًا على الشاشة.",
+        "en": "Write a program that displays text and a number."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "print()",
+            "en": "print()"
+          },
+          "explanation": {
+            "ar": "دالة مدمجة تكتب القيم إلى المخرجات القياسية.",
+            "en": "A built-in function that writes values to standard output."
+          }
+        },
+        {
+          "name": {
+            "ar": "النصوص",
+            "en": "Strings"
+          },
+          "explanation": {
+            "ar": "تكتب النصوص بين علامتي اقتباس مفردتين أو مزدوجتين.",
+            "en": "Strings are written between matching single or double quotes."
+          }
+        }
+      ],
+      "example": {
+        "ar": "print() تعرض النصوص والأرقام. كل استدعاء مستقل يطبع سطرًا جديدًا.",
+        "en": "print() displays strings and numbers. Each call prints a new line."
+      },
+      "example_code": "print('Hello, Python!')\nprint(2026)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اطبع ثلاث سطور بالترتيب: Code Realm ثم Let's learn Python! ثم 42.",
+          "en": "Print three lines in order: Code Realm, then Let's learn Python!, then 42."
+        },
+        "starter_code": "# Write your program below\n",
+        "solution_code": "print('Code Realm')\nprint(\"Let's learn Python!\")\nprint(42)\n",
+        "tests": [
+          {
+            "name": "three lines",
+            "stdin": "",
+            "stdout": "Code Realm\nLet's learn Python!\n42\n"
+          }
+        ],
+        "hint": {
+          "ar": "استخدم print() مرة لكل سطر. ضع النصوص بين اقتباسين.",
+          "en": "Use print() once per line and put strings in quotes."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ما وظيفة print()؟",
+            "en": "What does print() do?"
+          },
+          "options": [
+            {
+              "ar": "تعرض قيمة",
+              "en": "Displays a value"
+            },
+            {
+              "ar": "تحذف ملفًا",
+              "en": "Deletes a file"
+            },
+            {
+              "ar": "تنشئ حلقة",
+              "en": "Creates a loop"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "تكتب القيم إلى المخرجات القياسية.",
+            "en": "It writes values to standard output."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_002_variables_types",
+      "order": 2,
+      "level": "beginner",
+      "title": {
+        "ar": "المتغيرات وأنواع البيانات",
+        "en": "Variables and Data Types"
+      },
+      "objective": {
+        "ar": "إنشاء متغيرات وفهم النصوص والأعداد والقيم المنطقية.",
+        "en": "Create variables and understand strings, numbers, and booleans."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "المتغير",
+            "en": "Variable"
+          },
+          "explanation": {
+            "ar": "اسم يشير إلى قيمة داخل البرنامج.",
+            "en": "A name that refers to a value in a program."
+          }
+        },
+        {
+          "name": {
+            "ar": "الأنواع",
+            "en": "Types"
+          },
+          "explanation": {
+            "ar": "str للنص وint للصحيح وfloat للعشري وbool للصواب والخطأ.",
+            "en": "str is text, int is whole numbers, float is decimals, and bool is true/false."
+          }
+        }
+      ],
+      "example": {
+        "ar": "استخدم أسماء واضحة للمتغيرات، وعلامة = لإسناد قيمة.",
+        "en": "Use descriptive variable names and = to assign values."
+      },
+      "example_code": "player_name = 'Ada'\nscore = 120\nis_ready = True\nprint(type(player_name).__name__)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "أنشئ متغيرًا للاسم Ada، وآخر للنقاط 120، وثالثًا للحالة True. اطبع القيم بالترتيب.",
+          "en": "Create variables for the name Ada, score 120, and ready state True. Print them in order."
+        },
+        "starter_code": "# Create three variables\n\n# Print them in order\n",
+        "solution_code": "player_name = 'Ada'\nscore = 120\nis_ready = True\nprint(player_name)\nprint(score)\nprint(is_ready)\n",
+        "tests": [
+          {
+            "name": "variable values",
+            "stdin": "",
+            "stdout": "Ada\n120\nTrue\n"
+          }
+        ],
+        "hint": {
+          "ar": "عرّف المتغيرات أولًا، ثم اطبع أسماءها دون اقتباس.",
+          "en": "Assign the variables first, then print their names without quotes."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ما نوع القيمة 3.5؟",
+            "en": "What type is 3.5?"
+          },
+          "options": [
+            {
+              "ar": "int",
+              "en": "int"
+            },
+            {
+              "ar": "float",
+              "en": "float"
+            },
+            {
+              "ar": "str",
+              "en": "str"
+            }
+          ],
+          "answer": 1,
+          "explanation": {
+            "ar": "العدد العشري من النوع float.",
+            "en": "A decimal value is a float."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_003_input_conversion",
+      "order": 3,
+      "level": "beginner",
+      "title": {
+        "ar": "إدخال المستخدم وتحويل الأنواع",
+        "en": "User Input and Type Conversion"
+      },
+      "objective": {
+        "ar": "قراءة البيانات وتحويل النص إلى أرقام قبل الحساب.",
+        "en": "Read input and convert text to numbers before arithmetic."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "input()",
+            "en": "input()"
+          },
+          "explanation": {
+            "ar": "تقرأ سطرًا وتعيده كنص حتى لو كان المدخل أرقامًا.",
+            "en": "Reads a line and returns text, even when digits are entered."
+          }
+        },
+        {
+          "name": {
+            "ar": "int()",
+            "en": "int()"
+          },
+          "explanation": {
+            "ar": "تحول النص الرقمي إلى عدد صحيح.",
+            "en": "Converts numeric text into an integer."
+          }
+        }
+      ],
+      "example": {
+        "ar": "استخدم int(input()) عندما تحتاج إلى إدخال عدد صحيح.",
+        "en": "Use int(input()) when you need an integer from input."
+      },
+      "example_code": "age = int(input())\nprint(age + 1)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ عددين صحيحين من سطرين واطبع مجموعهما.",
+          "en": "Read two integers from separate lines and print their sum."
+        },
+        "starter_code": "# Read two numbers\n\n# Print their sum\n",
+        "solution_code": "first_number = int(input())\nsecond_number = int(input())\nprint(first_number + second_number)\n",
+        "tests": [
+          {
+            "name": "positive",
+            "stdin": "4\n5\n",
+            "stdout": "9\n"
+          },
+          {
+            "name": "negative",
+            "stdin": "-8\n3\n",
+            "stdout": "-5\n"
+          },
+          {
+            "name": "zero",
+            "stdin": "0\n0\n",
+            "stdout": "0\n"
+          }
+        ],
+        "hint": {
+          "ar": "حوّل كل إدخال إلى int قبل الجمع.",
+          "en": "Convert each input to int before adding."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ما نوع القيمة التي تعيدها input()؟",
+            "en": "What type does input() return?"
+          },
+          "options": [
+            {
+              "ar": "str",
+              "en": "str"
+            },
+            {
+              "ar": "int",
+              "en": "int"
+            },
+            {
+              "ar": "bool",
+              "en": "bool"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "input() تعيد نصًا دائمًا.",
+            "en": "input() always returns a string."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_004_arithmetic",
+      "order": 4,
+      "level": "beginner",
+      "title": {
+        "ar": "العمليات الحسابية",
+        "en": "Arithmetic Operators"
+      },
+      "objective": {
+        "ar": "استخدام الضرب والقسمة الصحيحة وباقي القسمة والأسس.",
+        "en": "Use multiplication, floor division, modulo, and exponentiation."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "المعاملات",
+            "en": "Operators"
+          },
+          "explanation": {
+            "ar": "+ للجمع و* للضرب و// للقسمة الصحيحة و% للباقي و** للأس.",
+            "en": "+ adds, * multiplies, // floor-divides, % returns remainder, ** raises powers."
+          }
+        },
+        {
+          "name": {
+            "ar": "الأقواس",
+            "en": "Parentheses"
+          },
+          "explanation": {
+            "ar": "تحدد الأقواس الجزء الذي يُحسب أولًا.",
+            "en": "Parentheses select which expression is evaluated first."
+          }
+        }
+      ],
+      "example": {
+        "ar": "المساحة = الطول × العرض. المحيط = 2 × (الطول + العرض).",
+        "en": "Area = length × width. Perimeter = 2 × (length + width)."
+      },
+      "example_code": "print(17 // 5)\nprint(17 % 5)\nprint(2 ** 3)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ طول مستطيل وعرضه، واطبع المساحة ثم المحيط.",
+          "en": "Read a rectangle's length and width; print its area and perimeter."
+        },
+        "starter_code": "length = int(input())\nwidth = int(input())\n",
+        "solution_code": "length = int(input())\nwidth = int(input())\nprint(length * width)\nprint(2 * (length + width))\n",
+        "tests": [
+          {
+            "name": "rectangle",
+            "stdin": "4\n3\n",
+            "stdout": "12\n14\n"
+          },
+          {
+            "name": "square",
+            "stdin": "5\n5\n",
+            "stdout": "25\n20\n"
+          }
+        ],
+        "hint": {
+          "ar": "استخدم الطول * العرض للمساحة ثم 2 * (الطول + العرض) للمحيط.",
+          "en": "Use length * width for area, then 2 * (length + width) for perimeter."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ما ناتج 17 % 5؟",
+            "en": "What is 17 % 5?"
+          },
+          "options": [
+            {
+              "ar": "3",
+              "en": "3"
+            },
+            {
+              "ar": "2",
+              "en": "2"
+            },
+            {
+              "ar": "5",
+              "en": "5"
+            }
+          ],
+          "answer": 1,
+          "explanation": {
+            "ar": "باقي قسمة 17 على 5 يساوي 2.",
+            "en": "The remainder of 17 divided by 5 is 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_005_comparisons",
+      "order": 5,
+      "level": "beginner",
+      "title": {
+        "ar": "المقارنات والمنطق",
+        "en": "Comparisons and Logic"
+      },
+      "objective": {
+        "ar": "مقارنة الأعداد وبناء شرط مركب باستخدام and.",
+        "en": "Compare numbers and build a compound condition with and."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "المقارنة",
+            "en": "Comparison"
+          },
+          "explanation": {
+            "ar": "تعيد == و!= و< و> و<= و>= قيمة منطقية.",
+            "en": "==, !=, <, >, <=, and >= return boolean values."
+          }
+        },
+        {
+          "name": {
+            "ar": "and",
+            "en": "and"
+          },
+          "explanation": {
+            "ar": "تكون النتيجة True إذا كان الشرطان صحيحين.",
+            "en": "and is True only when both conditions are true."
+          }
+        }
+      ],
+      "example": {
+        "ar": "يمكن كتابة 10 <= number <= 20 للتحقق من وقوع العدد داخل المجال شاملًا الطرفين.",
+        "en": "Use 10 <= number <= 20 to check an inclusive numeric range."
+      },
+      "example_code": "temperature = 22\nprint(temperature >= 18 and temperature <= 26)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ عددًا واطبع True إذا كان بين 10 و20 شاملًا، وإلا False.",
+          "en": "Read a number and print True when it is between 10 and 20 inclusive; otherwise False."
+        },
+        "starter_code": "number = int(input())\n# Check the inclusive range\n",
+        "solution_code": "number = int(input())\nprint(10 <= number <= 20)\n",
+        "tests": [
+          {
+            "name": "lower boundary",
+            "stdin": "10\n",
+            "stdout": "True\n"
+          },
+          {
+            "name": "inside",
+            "stdin": "15\n",
+            "stdout": "True\n"
+          },
+          {
+            "name": "upper boundary",
+            "stdin": "20\n",
+            "stdout": "True\n"
+          },
+          {
+            "name": "outside",
+            "stdin": "21\n",
+            "stdout": "False\n"
+          }
+        ],
+        "hint": {
+          "ar": "استخدم مقارنة مزدوجة: 10 <= number <= 20.",
+          "en": "Use a chained comparison: 10 <= number <= 20."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "متى تكون a and b صحيحة؟",
+            "en": "When is a and b true?"
+          },
+          "options": [
+            {
+              "ar": "عندما يكون الاثنان صحيحين",
+              "en": "When both are true"
+            },
+            {
+              "ar": "عندما يكون أحدهما صحيحًا",
+              "en": "When either is true"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "and تتطلب تحقق الشرطين.",
+            "en": "and requires both conditions to be true."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_006_conditionals",
+      "order": 6,
+      "level": "beginner",
+      "title": {
+        "ar": "الشروط واتخاذ القرار",
+        "en": "Conditionals and Decisions"
+      },
+      "objective": {
+        "ar": "اختيار مسار التنفيذ باستخدام if وelif وelse.",
+        "en": "Choose an execution path using if, elif, and else."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "if",
+            "en": "if"
+          },
+          "explanation": {
+            "ar": "تنفذ الكتلة المزاحة عندما يكون الشرط صحيحًا.",
+            "en": "Runs its indented block when the condition is true."
+          }
+        },
+        {
+          "name": {
+            "ar": "elif وelse",
+            "en": "elif and else"
+          },
+          "explanation": {
+            "ar": "تتيح فحص بدائل وتنفيذ المسار الافتراضي.",
+            "en": "Check alternatives and provide a default path."
+          }
+        }
+      ],
+      "example": {
+        "ar": "ترتيب الشروط مهم؛ ابدأ بالحالة الأعلى ثم الأقل.",
+        "en": "Condition order matters; check the highest threshold first."
+      },
+      "example_code": "score = 85\nif score >= 90:\n    print('Excellent')\nelif score >= 60:\n    print('Pass')\nelse:\n    print('Try again')\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ الدرجة: 90 فأكثر Excellent، و60 فأكثر Pass، وإلا Try again.",
+          "en": "Read a score: 90+ is Excellent, 60+ is Pass, otherwise Try again."
+        },
+        "starter_code": "score = int(input())\n# Add your if / elif / else logic\n",
+        "solution_code": "score = int(input())\nif score >= 90:\n    print('Excellent')\nelif score >= 60:\n    print('Pass')\nelse:\n    print('Try again')\n",
+        "tests": [
+          {
+            "name": "excellent",
+            "stdin": "90\n",
+            "stdout": "Excellent\n"
+          },
+          {
+            "name": "pass",
+            "stdin": "60\n",
+            "stdout": "Pass\n"
+          },
+          {
+            "name": "below",
+            "stdin": "59\n",
+            "stdout": "Try again\n"
+          }
+        ],
+        "hint": {
+          "ar": "افحص score >= 90 قبل score >= 60.",
+          "en": "Check score >= 90 before score >= 60."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "أي كتلة تعمل إذا لم يتحقق if أو elif؟",
+            "en": "Which block runs if no if or elif condition is true?"
+          },
+          "options": [
+            {
+              "ar": "else",
+              "en": "else"
+            },
+            {
+              "ar": "for",
+              "en": "for"
+            },
+            {
+              "ar": "def",
+              "en": "def"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "else تمثل المسار الافتراضي.",
+            "en": "else is the default path."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_007_for_loops",
+      "order": 7,
+      "level": "beginner",
+      "title": {
+        "ar": "حلقة for وrange",
+        "en": "for Loops and range"
+      },
+      "objective": {
+        "ar": "تكرار الأوامر عددًا محددًا من المرات وجمع قيم متتابعة.",
+        "en": "Repeat statements a known number of times and accumulate values."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "for",
+            "en": "for"
+          },
+          "explanation": {
+            "ar": "تمر على عناصر تسلسل أو نطاق.",
+            "en": "Iterates over items in a sequence or range."
+          }
+        },
+        {
+          "name": {
+            "ar": "range()",
+            "en": "range()"
+          },
+          "explanation": {
+            "ar": "تنشئ نطاق أعداد، ونهاية النطاق غير مشمولة.",
+            "en": "Creates a range of numbers; the stop value is excluded."
+          }
+        }
+      ],
+      "example": {
+        "ar": "لجمع الأعداد من 1 إلى n استخدم range(1, n + 1).",
+        "en": "To sum numbers from 1 to n, use range(1, n + 1)."
+      },
+      "example_code": "total = 0\nfor number in range(1, 6):\n    total += number\nprint(total)\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ n واطبع مجموع الأعداد من 1 إلى n.",
+          "en": "Read n and print the sum of integers from 1 through n."
+        },
+        "starter_code": "n = int(input())\ntotal = 0\n# Loop from 1 through n\n",
+        "solution_code": "n = int(input())\ntotal = 0\nfor number in range(1, n + 1):\n    total += number\nprint(total)\n",
+        "tests": [
+          {
+            "name": "five",
+            "stdin": "5\n",
+            "stdout": "15\n"
+          },
+          {
+            "name": "one",
+            "stdin": "1\n",
+            "stdout": "1\n"
+          },
+          {
+            "name": "ten",
+            "stdin": "10\n",
+            "stdout": "55\n"
+          }
+        ],
+        "hint": {
+          "ar": "ابدأ المجموع بصفر واجمع كل number داخل الحلقة.",
+          "en": "Start total at zero and add each number inside the loop."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "هل تشمل range(1, 5) الرقم 5؟",
+            "en": "Does range(1, 5) include 5?"
+          },
+          "options": [
+            {
+              "ar": "نعم",
+              "en": "Yes"
+            },
+            {
+              "ar": "لا",
+              "en": "No"
+            }
+          ],
+          "answer": 1,
+          "explanation": {
+            "ar": "قيمة التوقف غير مشمولة.",
+            "en": "The stop value is excluded."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_008_while_loops",
+      "order": 8,
+      "level": "beginner",
+      "title": {
+        "ar": "حلقة while",
+        "en": "while Loops"
+      },
+      "objective": {
+        "ar": "تكرار التنفيذ ما دام الشرط صحيحًا وتحديث المتغير لتجنب الحلقة اللانهائية.",
+        "en": "Repeat while a condition is true and update variables to avoid infinite loops."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "while",
+            "en": "while"
+          },
+          "explanation": {
+            "ar": "تفحص الشرط قبل كل دورة.",
+            "en": "Checks the condition before each iteration."
+          }
+        },
+        {
+          "name": {
+            "ar": "التحديث",
+            "en": "Updating state"
+          },
+          "explanation": {
+            "ar": "يجب تغيير المتغير المؤثر في الشرط عند الحاجة حتى تنتهي الحلقة.",
+            "en": "Update the variable used by the condition so the loop can finish."
+          }
+        }
+      ],
+      "example": {
+        "ar": "يمكن استخدام while للعد التنازلي حتى الصفر ثم طباعة Go!.",
+        "en": "Use while for a countdown to zero, then print Go!."
+      },
+      "example_code": "count = 3\nwhile count > 0:\n    print(count)\n    count -= 1\nprint('Go!')\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ عددًا n واطبع العد التنازلي حتى 1 ثم Go!.",
+          "en": "Read n and print a countdown through 1, then Go!."
+        },
+        "starter_code": "count = int(input())\n# Use a while loop\n",
+        "solution_code": "count = int(input())\nwhile count > 0:\n    print(count)\n    count -= 1\nprint('Go!')\n",
+        "tests": [
+          {
+            "name": "three",
+            "stdin": "3\n",
+            "stdout": "3\n2\n1\nGo!\n"
+          },
+          {
+            "name": "one",
+            "stdin": "1\n",
+            "stdout": "1\nGo!\n"
+          }
+        ],
+        "hint": {
+          "ar": "اطبع count ثم اطرح 1 في كل دورة.",
+          "en": "Print count, then subtract 1 on each iteration."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "متى تتوقف while؟",
+            "en": "When does while stop?"
+          },
+          "options": [
+            {
+              "ar": "عندما يصبح الشرط False",
+              "en": "When its condition becomes False"
+            },
+            {
+              "ar": "بعد دورة واحدة دائمًا",
+              "en": "Always after one loop"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "تستمر ما دام الشرط True.",
+            "en": "It continues while the condition is True."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_009_strings",
+      "order": 9,
+      "level": "beginner",
+      "title": {
+        "ar": "النصوص ومعالجتها",
+        "en": "Strings and Text Processing"
+      },
+      "objective": {
+        "ar": "تنظيف النصوص وتغيير حالة الأحرف وحساب طول النص.",
+        "en": "Clean strings, change case, and measure string length."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "strip()",
+            "en": "strip()"
+          },
+          "explanation": {
+            "ar": "تحذف المسافات البيضاء من بداية النص ونهايته.",
+            "en": "Removes whitespace from the beginning and end of a string."
+          }
+        },
+        {
+          "name": {
+            "ar": "upper() وlen()",
+            "en": "upper() and len()"
+          },
+          "explanation": {
+            "ar": "upper تحول الأحرف إلى كبيرة وlen تعيد عدد المحارف.",
+            "en": "upper converts letters to uppercase and len returns the character count."
+          }
+        }
+      ],
+      "example": {
+        "ar": "النصوص غير قابلة للتغيير مباشرة؛ الدوال تعيد نصًا جديدًا.",
+        "en": "Strings are immutable; methods return a new string."
+      },
+      "example_code": "message = '  Code Realm  '\nclean = message.strip()\nprint(clean.upper())\nprint(len(clean))\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ اسمًا، أزل المسافات الطرفية، واطبع الاسم بالأحرف الكبيرة وطوله.",
+          "en": "Read a name, trim outer spaces, and print uppercase name and its length."
+        },
+        "starter_code": "name = input()\n# Clean and display the name\n",
+        "solution_code": "name = input().strip()\nprint(name.upper())\nprint(len(name))\n",
+        "tests": [
+          {
+            "name": "mixed case",
+            "stdin": "  Ada Lovelace  \n",
+            "stdout": "ADA LOVELACE\n12\n"
+          },
+          {
+            "name": "single letter",
+            "stdin": "a\n",
+            "stdout": "A\n1\n"
+          }
+        ],
+        "hint": {
+          "ar": "استخدم strip() ثم upper() وlen().",
+          "en": "Use strip(), then upper() and len()."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "هل تشمل text[1:4] الفهرس 4؟",
+            "en": "Does text[1:4] include index 4?"
+          },
+          "options": [
+            {
+              "ar": "نعم",
+              "en": "Yes"
+            },
+            {
+              "ar": "لا",
+              "en": "No"
+            }
+          ],
+          "answer": 1,
+          "explanation": {
+            "ar": "قيمة stop في التقطيع غير مشمولة.",
+            "en": "The slice stop index is excluded."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_010_lists",
+      "order": 10,
+      "level": "beginner",
+      "title": {
+        "ar": "القوائم",
+        "en": "Lists"
+      },
+      "objective": {
+        "ar": "قراءة مجموعة أرقام وتخزينها وحساب مجموعها ومتوسطها.",
+        "en": "Read a group of numbers, store them, and calculate sum and average."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "list",
+            "en": "list"
+          },
+          "explanation": {
+            "ar": "مجموعة مرتبة قابلة للتغيير ويمكن أن تحتوي على عدة قيم.",
+            "en": "An ordered mutable collection that can hold multiple values."
+          }
+        },
+        {
+          "name": {
+            "ar": "append وsum",
+            "en": "append and sum"
+          },
+          "explanation": {
+            "ar": "append تضيف عنصرًا وsum تجمع القيم العددية.",
+            "en": "append adds an item and sum totals numeric values."
+          }
+        }
+      ],
+      "example": {
+        "ar": "اجمع الدرجات ثم اقسم المجموع على عددها لحساب المتوسط.",
+        "en": "Sum the scores, then divide by their count for the average."
+      },
+      "example_code": "scores = [80, 95, 72]\nscores.append(88)\nprint(sum(scores))\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ n درجات صحيحة واطبع المجموع ثم المتوسط.",
+          "en": "Read n integer scores and print the sum, then the average."
+        },
+        "starter_code": "n = int(input())\nscores = []\n# Read n scores\n",
+        "solution_code": "n = int(input())\nscores = [int(input()) for _ in range(n)]\nprint(sum(scores))\nprint(sum(scores) / len(scores))\n",
+        "tests": [
+          {
+            "name": "three scores",
+            "stdin": "3\n80\n90\n100\n",
+            "stdout": "270\n90.0\n"
+          },
+          {
+            "name": "single score",
+            "stdin": "1\n75\n",
+            "stdout": "75\n75.0\n"
+          }
+        ],
+        "hint": {
+          "ar": "استخدم list comprehension أو append() لملء القائمة.",
+          "en": "Use a list comprehension or append() to fill the list."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "أي دالة تجمع عناصر قائمة أرقام؟",
+            "en": "Which function totals a list of numbers?"
+          },
+          "options": [
+            {
+              "ar": "sum()",
+              "en": "sum()"
+            },
+            {
+              "ar": "len()",
+              "en": "len()"
+            },
+            {
+              "ar": "strip()",
+              "en": "strip()"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "sum() تحسب مجموع العناصر.",
+            "en": "sum() calculates the total of the items."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_011_dictionaries",
+      "order": 11,
+      "level": "beginner",
+      "title": {
+        "ar": "القواميس",
+        "en": "Dictionaries"
+      },
+      "objective": {
+        "ar": "تخزين سجلات في أزواج مفتاح وقيمة وحساب مجموع القيم.",
+        "en": "Store records as key-value pairs and total their values."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "dict",
+            "en": "dict"
+          },
+          "explanation": {
+            "ar": "يربط كل مفتاح بقيمة للوصول إلى البيانات بالاسم أو المعرف.",
+            "en": "Maps each key to a value so data can be accessed by name or identifier."
+          }
+        },
+        {
+          "name": {
+            "ar": "values()",
+            "en": "values()"
+          },
+          "explanation": {
+            "ar": "تعيد قيم القاموس ويمكن جمع القيم الرقمية باستخدام sum().",
+            "en": "Returns dictionary values, which can be summed when numeric."
+          }
+        }
+      ],
+      "example": {
+        "ar": "استخدم اسم اللاعب مفتاحًا والنقاط قيمة مرتبطة به.",
+        "en": "Use the player's name as the key and points as the associated value."
+      },
+      "example_code": "player = {'name': 'Ada', 'level': 4}\nplayer['level'] += 1\nprint(player['name'])\n",
+      "exercise": {
+        "instruction": {
+          "ar": "اقرأ عدد اللاعبين، ولكل لاعب الاسم والنقاط في سطرين. اطبع مجموع النقاط.",
+          "en": "Read the number of players; for each, read name and points on separate lines. Print total points."
+        },
+        "starter_code": "count = int(input())\nplayers = {}\n# Read names and scores\n",
+        "solution_code": "count = int(input())\nplayers = {}\nfor _ in range(count):\n    name = input()\n    score = int(input())\n    players[name] = score\nprint(sum(players.values()))\n",
+        "tests": [
+          {
+            "name": "two players",
+            "stdin": "2\nAda\n10\nLin\n15\n",
+            "stdout": "25\n"
+          },
+          {
+            "name": "one player",
+            "stdin": "1\nSam\n7\n",
+            "stdout": "7\n"
+          }
+        ],
+        "hint": {
+          "ar": "خزّن players[name] = score ثم اجمع players.values().",
+          "en": "Store players[name] = score, then sum players.values()."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ماذا يخزن القاموس؟",
+            "en": "What does a dictionary store?"
+          },
+          "options": [
+            {
+              "ar": "أزواج مفتاح وقيمة",
+              "en": "Key-value pairs"
+            },
+            {
+              "ar": "أرقام فقط",
+              "en": "Numbers only"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "كل مفتاح يرتبط بقيمة.",
+            "en": "Each key is associated with a value."
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_012_functions",
+      "order": 12,
+      "level": "beginner",
+      "title": {
+        "ar": "الدوال وإعادة استخدام الكود",
+        "en": "Functions and Code Reuse"
+      },
+      "objective": {
+        "ar": "تعريف دالة تستقبل معاملًا وتعيد نتيجة باستخدام return.",
+        "en": "Define a function that accepts a parameter and returns a result."
+      },
+      "concepts": [
+        {
+          "name": {
+            "ar": "def",
+            "en": "def"
+          },
+          "explanation": {
+            "ar": "تبدأ تعريف دالة وكتلتها تكون مزاحة.",
+            "en": "Starts a function definition whose body is indented."
+          }
+        },
+        {
+          "name": {
+            "ar": "return",
+            "en": "return"
+          },
+          "explanation": {
+            "ar": "تعيد نتيجة إلى المكان الذي استدعى الدالة.",
+            "en": "Returns a result to the place that called the function."
+          }
+        }
+      ],
+      "example": {
+        "ar": "return تعيد قيمة يمكن استخدامها، بينما print تعرضها للمستخدم.",
+        "en": "return provides a value for the program; print displays it."
+      },
+      "example_code": "def rectangle_area(length, width):\n    return length * width\n\nprint(rectangle_area(4, 3))\n",
+      "exercise": {
+        "instruction": {
+          "ar": "عرّف is_even التي تعيد True للعدد الزوجي وFalse للفردي. اقرأ عددًا واطبع النتيجة.",
+          "en": "Define is_even to return True for even numbers and False for odd ones. Read a number and print the result."
+        },
+        "starter_code": "def is_even(number):\n    pass\n\nvalue = int(input())\nprint(is_even(value))\n",
+        "solution_code": "def is_even(number):\n    return number % 2 == 0\n\nvalue = int(input())\nprint(is_even(value))\n",
+        "tests": [
+          {
+            "name": "even",
+            "stdin": "8\n",
+            "stdout": "True\n"
+          },
+          {
+            "name": "odd",
+            "stdin": "7\n",
+            "stdout": "False\n"
+          },
+          {
+            "name": "zero",
+            "stdin": "0\n",
+            "stdout": "True\n"
+          }
+        ],
+        "hint": {
+          "ar": "العدد زوجي عندما number % 2 == 0.",
+          "en": "A number is even when number % 2 == 0."
+        }
+      },
+      "quiz": [
+        {
+          "question": {
+            "ar": "ما الفرق بين return وprint؟",
+            "en": "What is the difference between return and print?"
+          },
+          "options": [
+            {
+              "ar": "return تعيد قيمة وprint تعرضها",
+              "en": "return sends a value back; print displays it"
+            },
+            {
+              "ar": "لا فرق",
+              "en": "No difference"
+            }
+          ],
+          "answer": 0,
+          "explanation": {
+            "ar": "القيمة المعادة يمكن استخدامها في بقية البرنامج.",
+            "en": "A returned value can be used elsewhere in the program."
+          }
+        }
+      ]
+    }
+  ]
+}
