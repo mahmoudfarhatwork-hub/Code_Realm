@@ -287,6 +287,8 @@ func _instantiate_world_asset(world_id: int) -> Node3D:
 		return null
 	instance.name = "OriginalStaticWorldAsset"
 	instance.set_meta("source_asset_static", true)
+	# Blender-authored world GLBs use Z-up; Godot scenes use Y-up.
+	instance.rotation.x = -PI * 0.5
 	instance.position.y = -0.05
 	instance.scale = Vector3.ONE * 0.95
 	return instance
@@ -305,6 +307,8 @@ func _add_mentor(world_id: int) -> void:
 	var source := packed.instantiate() as Node3D
 	if source == null:
 		return
+	# Mentor character GLBs use the same Z-up authoring convention as the player.
+	source.rotation.x = -PI * 0.5
 	var result := HumanoidAutoRigger.build(source)
 	var rig := result.root as Node3D
 	rig.name = "MentorHumanoidRig"
@@ -359,6 +363,8 @@ func _add_npcs(world_id: int) -> void:
 		var source := packed.instantiate() as Node3D
 		if source == null:
 			continue
+		# NPC GLBs are authored Z-up; convert before measuring and attaching rig segments.
+		source.rotation.x = -PI * 0.5
 		var result := HumanoidAutoRigger.build(source)
 		var rig := result.root as Node3D
 		rig.name = "NPCVisualRig"
@@ -388,6 +394,7 @@ func _add_enemy(world_id: int) -> void:
 		return
 	visual.name = "OriginalStaticEnemyAsset"
 	visual.set_meta("source_asset_static", true)
+	visual.rotation.x = -PI * 0.5
 	visual.scale = Vector3.ONE * 0.72
 	enemy.add_child(visual)
 
