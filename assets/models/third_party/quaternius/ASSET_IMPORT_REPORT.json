@@ -1,0 +1,142 @@
+{
+  "asset_count": 13,
+  "assets": [
+    {
+      "asset_id": "quaternius.bookcase-books",
+      "kind": "prop",
+      "license": "CC0-1.0",
+      "name": "BookCaseBooks",
+      "path": "assets/models/third_party/quaternius/props/bookcase-books.glb",
+      "sha256": "0044fc58e70501970b96a65717feeec109f8620d8af079543e31dfb0d39675d1",
+      "size_bytes": 74924,
+      "source_url": "https://quaternius.com/packs/furniture.html"
+    },
+    {
+      "asset_id": "quaternius.building1-small",
+      "kind": "building",
+      "license": "CC0-1.0",
+      "name": "Building1 Small",
+      "path": "assets/models/third_party/quaternius/buildings/building1-small.glb",
+      "sha256": "8f9e4daadc83f81ff0f7dc86945f30b1cf26000b017e87964384fe9348ee38d7",
+      "size_bytes": 672064,
+      "source_url": "https://quaternius.com/packs/buildings.html"
+    },
+    {
+      "asset_id": "quaternius.building2-small",
+      "kind": "building",
+      "license": "CC0-1.0",
+      "name": "Building2 Small",
+      "path": "assets/models/third_party/quaternius/buildings/building2-small.glb",
+      "sha256": "ea2a7c4119c230fadb190ab064e0112aedf92bfa649a5dfcd66f29d653e2ef0f",
+      "size_bytes": 208768,
+      "source_url": "https://quaternius.com/packs/buildings.html"
+    },
+    {
+      "asset_id": "quaternius.building3-small",
+      "kind": "building",
+      "license": "CC0-1.0",
+      "name": "Building3 Small",
+      "path": "assets/models/third_party/quaternius/buildings/building3-small.glb",
+      "sha256": "60bc418d39c84d609b324f671ffe12403a133e7f6f7dc3a3571647ddecfbc01b",
+      "size_bytes": 271616,
+      "source_url": "https://quaternius.com/packs/buildings.html"
+    },
+    {
+      "asset_id": "quaternius.bush-berries-1",
+      "kind": "vegetation",
+      "license": "CC0-1.0",
+      "name": "BushBerries 1",
+      "path": "assets/models/third_party/quaternius/vegetation/bush-berries-1.glb",
+      "sha256": "701718a35ff72d5c6ac72df18867b3a32ebb4b1ebf0ad5f2266f7fd777b69fd2",
+      "size_bytes": 6728,
+      "source_url": "https://quaternius.com/packs/ultimatecrops.html"
+    },
+    {
+      "asset_id": "quaternius.chair",
+      "kind": "prop",
+      "license": "CC0-1.0",
+      "name": "Chair",
+      "path": "assets/models/third_party/quaternius/props/chair.glb",
+      "sha256": "d17c75fe39b226ee516f485e0ec50387625a4d5bff6171668af807a005ee8169",
+      "size_bytes": 10076,
+      "source_url": "https://quaternius.com/packs/furniture.html"
+    },
+    {
+      "asset_id": "quaternius.computer",
+      "kind": "prop",
+      "license": "CC0-1.0",
+      "name": "Computer",
+      "path": "assets/models/third_party/quaternius/props/computer.glb",
+      "sha256": "2d3dc62fde27854184f1abf0a6f92627eed49ccd9772f0e0acc457238f1afdc2",
+      "size_bytes": 23628,
+      "source_url": "https://quaternius.com/packs/cyberpunkgamekit.html"
+    },
+    {
+      "asset_id": "quaternius.flower-1",
+      "kind": "vegetation",
+      "license": "CC0-1.0",
+      "name": "Flower 1",
+      "path": "assets/models/third_party/quaternius/vegetation/flower-1.glb",
+      "sha256": "e0cc1bf907af09d532362ae860529de7d6296cd4112e73fcc6e57f6edb4e31da",
+      "size_bytes": 5508,
+      "source_url": "https://quaternius.com/packs/ultimatecrops.html"
+    },
+    {
+      "asset_id": "quaternius.grass-2",
+      "kind": "vegetation",
+      "license": "CC0-1.0",
+      "name": "Grass 2",
+      "path": "assets/models/third_party/quaternius/vegetation/grass-2.glb",
+      "sha256": "173de2e90d4750f6361666ef62fff05d76218014d1eb4f397bb17347420d9de3",
+      "size_bytes": 4732,
+      "source_url": "https://quaternius.com/packs/ultimatecrops.html"
+    },
+    {
+      "asset_id": "quaternius.house1",
+      "kind": "building",
+      "license": "CC0-1.0",
+      "name": "House1",
+      "path": "assets/models/third_party/quaternius/buildings/house1.glb",
+      "sha256": "ace9761b9b481e544ba5f72ad3befe9e60244d45c9816d8d45fb78794e6f2cad",
+      "size_bytes": 1202412,
+      "source_url": "https://quaternius.com/packs/buildings.html"
+    },
+    {
+      "asset_id": "quaternius.palm-tree-2",
+      "kind": "vegetation",
+      "license": "CC0-1.0",
+      "name": "PalmTree 2",
+      "path": "assets/models/third_party/quaternius/vegetation/palm-tree-2.glb",
+      "sha256": "b84eefd5d95d8ec1a84cf7bf758d5074998c0efa55724a11306f8c950d987aa4",
+      "size_bytes": 44912,
+      "source_url": "https://quaternius.com/packs/ultimatecrops.html"
+    },
+    {
+      "asset_id": "quaternius.rock3",
+      "kind": "environment",
+      "license": "CC0-1.0",
+      "name": "Rock3",
+      "path": "assets/models/third_party/quaternius/environment/rock3.glb",
+      "sha256": "ce1ac7d89780641f3a779e0f1501c940a88f919442a6f1d96ca579740bbd7827",
+      "size_bytes": 3252,
+      "source_url": "https://quaternius.com/packs/simplenature.html"
+    },
+    {
+      "asset_id": "quaternius.table",
+      "kind": "prop",
+      "license": "CC0-1.0",
+      "name": "Table",
+      "path": "assets/models/third_party/quaternius/props/table.glb",
+      "sha256": "5faedd20344648f93e396365edac8a8a714e9c5138d808cc1b3e93d83f16f7b2",
+      "size_bytes": 7612,
+      "source_url": "https://quaternius.com/packs/furniture.html"
+    }
+  ],
+  "batch_id": "quaternius-cc0-starter-2026-12-28",
+  "godot_target": "4.8",
+  "license": "CC0-1.0",
+  "source_assets_commit": "b904c1d6dc0ddbd3f2e049d24030e6c176b0e1d224e691ef6a7ecf18c4c2284a",
+  "source_assets_repository": "mahmoudfarhatwork-hub/Code_Realm_Assets",
+  "status": "imported_pending_visual_and_gameplay_review",
+  "total_bytes": 2536232
+}
