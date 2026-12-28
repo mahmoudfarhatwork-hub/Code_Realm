@@ -114,7 +114,7 @@ jobs:
 
       - name: Python structure tests
         shell: bash
-        run: python3 -m unittest discover -s "$RUNNER_TEMP/main-project/tests" -v
+        run: PYTHONPATH="$RUNNER_TEMP/main-project${PYTHONPATH:+:$PYTHONPATH}" python3 -m unittest discover -s "$RUNNER_TEMP/main-project/tests" -v
 
       - name: Acquire verified Godot 4.8 Linux toolchain
         shell: bash
