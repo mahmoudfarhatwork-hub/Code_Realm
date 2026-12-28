@@ -34,7 +34,6 @@ jobs:
     timeout-minutes: 60
     env:
       PACK_URL: "https://opengameart.org/sites/default/files/kenney_animated-characters-retro.zip"
-      VISUAL_CAPTURE_DIR: "${{ runner.temp }}/code-realm-visual-captures"
     steps:
       - name: Checkout exact feature or pull request revision
         uses: actions/checkout@v4
@@ -132,6 +131,7 @@ jobs:
       - name: Render actual game with software OpenGL and capture screenshots
         shell: bash
         env:
+          VISUAL_CAPTURE_DIR: "${{ runner.temp }}/code-realm-visual-captures"
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |
@@ -150,6 +150,8 @@ jobs:
 
       - name: Check screenshots are decoded, real, and distinct
         shell: bash
+        env:
+          VISUAL_CAPTURE_DIR: "${{ runner.temp }}/code-realm-visual-captures"
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check Pillow
