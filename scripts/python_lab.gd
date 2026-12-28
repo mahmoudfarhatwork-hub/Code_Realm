@@ -234,7 +234,7 @@ func _select_lesson(lesson_id: String) -> void:
 	current_lesson = lessons[lesson_id]
 	var translations: Dictionary = current_lesson.get("translations", {})
 	var localized: Dictionary = translations.get(ProgressStore.language, translations.get("en", {}))
-	_title.text = "%s — %s" % [String(localized.get("title", current_lesson.get("title", lesson_id))), lesson_id]
+	_title.text = String(localized.get("title", current_lesson.get("title", lesson_id)))
 	_intro.text = String(localized.get("content", current_lesson.get("content", "")))
 	_editor.text = String(localized.get("initial_code", current_lesson.get("initial_code", "")))
 	_output.text = ""
