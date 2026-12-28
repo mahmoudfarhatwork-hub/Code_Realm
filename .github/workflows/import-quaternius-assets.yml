@@ -1,0 +1,123 @@
+name: Import Quaternius Assets Into Code Realm
+
+on:
+  push:
+    branches: ["development/full-game"]
+    paths:
+      - ".github/workflows/import-quaternius-assets.yml"
+      - "scripts/import_quaternius_batch.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quaternius-game-import-development-full-game
+  cancel-in-progress: false
+
+jobs:
+  import-and-test:
+    if: github.ref == 'refs/heads/development/full-game'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TARGET_BRANCH: "development/full-game"
+      SOURCE_COMMIT: "b904c1d6dc0ddbd3f2e049d24030e6c176b0e1d224e691ef6a7ecf18c4c2284a"
+    steps:
+      - name: Checkout the game development branch only
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: development/full-game
+          persist-credentials: true
+      - name: Download the exact verified CC0 source batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/code-realm-assets.zip"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/mahmoudfarhatwork-hub/Code_Realm_Assets/zip/$SOURCE_COMMIT" \
+            --output "$archive"
+          python scripts/import_quaternius_batch.py --archive "$archive" --project-root "$GITHUB_WORKSPACE"
+      - name: Download checksum-pinned Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          expected="df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893"
+          curl --fail --location --retry 3 "$url" --output "$RUNNER_TEMP/godot-4.8.zip"
+          printf '%s  %s\n' "$expected" "$RUNNER_TEMP/godot-4.8.zip" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/godot-4.8"
+          unzip -q "$RUNNER_TEMP/godot-4.8.zip" -d "$RUNNER_TEMP/godot-4.8"
+          godot_bin="$RUNNER_TEMP/godot-4.8/Godot_v4.8-stable_linux.x86_64"
+          test -f "$godot_bin"
+          chmod +x "$godot_bin"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
+          "$godot_bin" --version
+      - name: Import the existing game and all new GLB assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$("$GODOT_BIN" --headless --editor --path . --import --quit 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+            echo "Godot import reported script/parser errors." >&2
+            exit 1
+          fi
+      - name: Verify every imported Quaternius asset in Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$("$GODOT_BIN" --headless --path . --script res://tests/third_party_asset_import_validation.gd 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          grep -q "THIRD_PARTY_IMPORT_RESULT | files=13 | loaded=13" <<< "$output"
+          grep -q "failed=0" <<< "$output"
+      - name: Run existing game logic tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(timeout --signal=TERM --kill-after=5s 120s "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd --quit-after 1800 2>&1)" || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          grep -Eq 'TEST_RESULT[[:space:]]*\|[[:space:]]*passed=[0-9]+[[:space:]]*\|[[:space:]]*failed=0' <<< "$output"
+      - name: Launch title screen and gameplay scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          for scene in "" "res://scenes/main.tscn"; do
+            output="$("$GODOT_BIN" --headless --path . $scene --quit-after 3 2>&1)" || {
+              printf '%s\n' "$output"
+              exit 1
+            }
+            printf '%s\n' "$output"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' <<< "$output"; then
+              echo "Game scene launch reported script/parser errors." >&2
+              exit 1
+            fi
+          done
+      - name: Commit the imported CC0 models to the game development branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            assets/models/third_party/quaternius \
+            docs/third_party/quaternius-assets.md \
+            scripts/import_quaternius_batch.py \
+            tests/third_party_asset_import_validation.gd \
+            .github/workflows/import-quaternius-assets.yml
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Import 13 Quaternius CC0 models into Code Realm"
+          git push origin "HEAD:$TARGET_BRANCH"
