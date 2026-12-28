@@ -1,0 +1,93 @@
+name: Python Workbench P0 Validation
+
+on:
+  push:
+    branches:
+      - feat/python-workbench-p0
+  pull_request:
+    branches:
+      - v1/starter-world-content
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-realm-python-workbench-p0-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-cpython:
+    name: CPython 3.14.11 — Linux worker and curriculum tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up pinned CPython
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+
+      - name: Download exact repository snapshot without Git object checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/code-realm-python-workbench.zip"
+          extract="$RUNNER_TEMP/code-realm-python-workbench"
+          mkdir -p "$extract"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract"
+          source_root="$(find "$extract" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          echo "SOURCE_ROOT=$source_root" >> "$GITHUB_ENV"
+
+      - name: Compile worker and curriculum validator
+        shell: bash
+        run: python -m compileall -q "$SOURCE_ROOT/python_workbench"
+
+      - name: Run real CPython worker and curriculum acceptance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          python -m unittest tests.test_python_workbench_worker tests.test_python_curriculum -v
+
+  windows-cpython:
+    name: CPython 3.14.11 — Windows worker and curriculum tests
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Set up pinned CPython
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+
+      - name: Download exact repository snapshot without Git object checkout
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Archive = Join-Path $env:RUNNER_TEMP "code-realm-python-workbench.zip"
+          $ExtractRoot = Join-Path $env:RUNNER_TEMP "code-realm-python-workbench"
+          New-Item -ItemType Directory -Force -Path $ExtractRoot | Out-Null
+          Invoke-WebRequest -Uri "https://codeload.github.com/$env:GITHUB_REPOSITORY/zip/$env:GITHUB_SHA" -OutFile $Archive
+          Expand-Archive -LiteralPath $Archive -DestinationPath $ExtractRoot -Force
+          $SourceRoot = Get-ChildItem -LiteralPath $ExtractRoot -Directory | Select-Object -First 1
+          if ($null -eq $SourceRoot) { throw "Source archive is empty." }
+          "SOURCE_ROOT=$($SourceRoot.FullName)" >> $env:GITHUB_ENV
+
+      - name: Compile worker and curriculum validator
+        shell: pwsh
+        run: python -m compileall -q "$env:SOURCE_ROOT\python_workbench"
+
+      - name: Run real CPython worker and curriculum acceptance tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Push-Location $env:SOURCE_ROOT
+          try {
+            python -m unittest tests.test_python_workbench_worker tests.test_python_curriculum -v
+            if ($LASTEXITCODE -ne 0) { throw "Python Workbench tests failed with exit code $LASTEXITCODE" }
+          } finally {
+            Pop-Location
+          }
