@@ -115,12 +115,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output="$("$GODOT_BIN" --headless --path . --script res://tests/asset_import_validation.gd --quit-after 3600 2>&1)" || {
+          output="$("$GODOT_BIN" --headless --path . --script res://tests/all_game_glb_asset_validation.gd --quit-after 3600 2>&1)" || {
             printf '%s\n' "$output"
             exit 1
           }
           printf '%s\n' "$output"
-          grep -q "failed=0" <<< "$output"
+          grep -Eq "ALL_GAME_GLBS_RESULT \| files=[0-9]+ \| loaded=[0-9]+ \| mesh_nodes=[1-9][0-9]* \| surfaces=[1-9][0-9]* \| failed=0" <<< "$output"
       - name: Run existing game logic and persistence tests
         shell: bash
         run: |
